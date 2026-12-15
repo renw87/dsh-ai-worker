@@ -1,5 +1,5 @@
 {
-  "version": 76,
+  "version": 80,
   "labels": [
     {
       "name": "缺陷",
@@ -200,6 +200,31 @@
           "who": "ai-worker",
           "at": "2026-12-15T08:51:31.495Z",
           "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:55:30.268Z",
+          "text": "手动重试，重新加入执行队列"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:55:30.299Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T08:55:42.355Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:55:42.358Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:57:20.617Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
         }
       ],
       "activity": [
@@ -333,14 +358,49 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T08:55:30.268Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:55:30.299Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:55:42.355Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:55:42.358Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:57:20.617Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 20,
+      "version": 25,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T08:51:31.495Z",
+      "updatedAt": "2026-12-15T08:57:20.617Z",
       "run": null
     }
   ],

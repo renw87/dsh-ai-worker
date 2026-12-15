@@ -135,6 +135,9 @@ export function apply(ctx) {
         let zombie = false
         if (store.state) {
           for (const i of store.state.issues) {
+            // [ai-worker extension] bot-executed issues are adopted/resumed by AI Worker after a
+            // restart; sending them back to todo here would re-dispatch and open a second session
+            if (i.status === 'in_progress' && i.run && i.run.executor === 'bot') continue
             if (i.status === 'in_progress' && i.run && i.run.status === 'running' && (!i.run.subagentId || !agents.get(i.run.subagentId))) {
               i.run = null
               i.status = 'todo'
