@@ -1,5 +1,5 @@
 {
-  "version": 15,
+  "version": 18,
   "labels": [
     {
       "name": "缺陷",
@@ -67,7 +67,7 @@
       "id": "k-mxn4qv9b-1",
       "title": "测试",
       "description": "研发流水线：架构设计 → 开发 → 并行审核与测试\n\n测试",
-      "status": "blocked",
+      "status": "todo",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -146,14 +146,21 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T06:24:53.322Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 7,
+      "version": 8,
       "createdAt": "2026-12-14T10:28:41.279Z",
-      "updatedAt": "2026-12-14T12:19:03.718Z",
+      "updatedAt": "2026-12-15T06:24:53.322Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -166,7 +173,7 @@
       "id": "k-mxn4r1k7-2",
       "title": "架构设计：测试",
       "description": "输出技术方案、数据模型和接口定义，并拆分开发工作。",
-      "status": "blocked",
+      "status": "todo",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -202,6 +209,11 @@
           "who": "ai-team",
           "at": "2026-12-14T12:18:55.631Z",
           "text": "Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中"
+        },
+        {
+          "who": "user",
+          "at": "2026-12-15T06:24:38.940Z",
+          "text": "继续执行"
         }
       ],
       "activity": [
@@ -230,14 +242,21 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T06:25:01.433Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 5,
+      "version": 6,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-14T12:18:55.631Z",
+      "updatedAt": "2026-12-15T06:25:01.433Z",
       "run": {
         "batchId": null,
         "subagentId": null,

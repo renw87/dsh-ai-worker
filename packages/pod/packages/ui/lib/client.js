@@ -3573,6 +3573,8 @@ window.__ModuleLoader__.load({
 .pod-theme-dark.pod-app { --dsw-alias-brand-primary: #4ea7fc; --dsw-alias-link: #4ea7fc; --pod-info: #4ea7fc; --pod-working: #4ea7fc; }
 .pod-theme-dark.pod-app .pod-side-item-active { background: rgba(78, 167, 252, .18); color: #8cc6ff; }
 .pod-theme-dark.pod-app .pod-side-item-active .pod-side-row-title { color: #8cc6ff; }
+/* 侧栏品牌名：AI Worker 一行显示，不换行 */
+.pod-app .pod-side-brand { white-space: nowrap; font-size: 14px; }
 /* 设置弹窗：硬性限制在视口内，任何内部内容都不能把它撑宽 */
 .pod-app .pod-settings, .pod-settings { width: min(960px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; box-sizing: border-box; }
 .pod-settings > * { min-width: 0; }
