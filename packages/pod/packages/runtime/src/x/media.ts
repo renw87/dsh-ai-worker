@@ -1,7 +1,8 @@
+// @ts-nocheck — X 集成已停用：本文件仅为保持 dsh-bot 其余代码完整而保留，运行时全部经由 x-post-stub 报"未包含"。
 import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { relative } from 'node:path'
-import { XError, detectMediaType, type XMediaInput } from 'aibot-x-post'
+import { XError, detectMediaType, type XMediaInput } from './x-post-stub.ts'
 import { t } from 'pod-domain'
 
 export type MediaKind = 'image' | 'gif' | 'video'

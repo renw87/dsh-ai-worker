@@ -1,4 +1,5 @@
-import { X_GUIDE as USAGE } from 'aibot-x-post'
+// @ts-nocheck — X 集成已停用：本文件仅为保持 dsh-bot 其余代码完整而保留，运行时全部经由 x-post-stub 报"未包含"。
+import { X_GUIDE as USAGE } from './x-post-stub.ts'
 
 /** x_api_request 的用法说明：前面是 dsh-bot 的补充，后面是 aibot-x-post 带的接口用法。 */
 const DSH_NOTES = `dsh-bot 的补充：

@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import { parentPort, workerData } from "node:worker_threads";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { inflateRawSync } from "node:zlib";
 import { dirname as dirname$1, join as join$1 } from "node:path/posix";
+import { inflateRawSync } from "node:zlib";
 // src/convert/markdown.ts
 /** 转出来的文字版统一写成 Markdown：Pod 的预览能显示标题和表格，bot 读起来也清楚。 */
 /** 单元格里的竖线换成全角、换行换成空格：Pod 的 Markdown 和 bot 都按竖线分列。 */

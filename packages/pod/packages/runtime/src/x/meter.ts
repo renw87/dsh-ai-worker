@@ -1,4 +1,5 @@
-import { XError } from 'aibot-x-post'
+// @ts-nocheck — X 集成已停用：本文件仅为保持 dsh-bot 其余代码完整而保留，运行时全部经由 x-post-stub 报"未包含"。
+import { XError } from './x-post-stub.ts'
 
 /** 一次访问 X 扣多少：哪个 x_ 工具、读还是写、带几个文件（读 1 次，写 4 次，每个文件另加 2 次）。 */
 export interface XUsage {

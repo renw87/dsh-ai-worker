@@ -1,6 +1,6 @@
 import { defineConfig } from 'tsdown'
 
-// 宿主插件运行在 dsh 进程里：输出 ESM，把 pod-domain、pod-store、读写 X 用的 aibot-x-post 和 jq-wasm 打进来，
+// 宿主插件运行在 dsh 进程里：输出 ESM，把 pod-domain、pod-store 和 jq-wasm 打进来（专有的 aibot-x-post 已由自有存根替代），
 // 不打包任何 dsh 包，dsh 的能力一律通过 ctx 上的服务拿。
 // jq 的 wasm 原样拷到 lib/x/，用到时再读（x/assets.ts）。
 export default defineConfig({
@@ -14,9 +14,9 @@ export default defineConfig({
   dts: false,
   fixedExtension: false,
   deps: {
-    alwaysBundle: ['pod-domain', 'pod-store', 'aibot-x-post', 'jq-wasm'],
-    // node_modules 里只打包这两个（别的都是工作区的包）。
-    onlyBundle: ['aibot-x-post', 'jq-wasm'],
+    alwaysBundle: ['pod-domain', 'pod-store', 'jq-wasm'],
+    // node_modules 里只打包 jq-wasm（别的都是工作区的包）。
+    onlyBundle: ['jq-wasm'],
   },
   copy: [{ from: 'node_modules/jq-wasm/dist/build/jq.wasm', to: 'lib/x' }],
 })

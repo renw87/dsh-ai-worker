@@ -33,7 +33,7 @@ addEnglish(UI_EN)
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => injectStyles(), 'pod-ui: styles')
   // 预加载看板包：让对话标题行的「任务看板」按钮在进入任何会话时都可用（不必先打开 AI Worker）
-  ctx.effect(() => { void ensureKanban(ctx.slots).catch(() => {}) }, 'pod-ui: kanban preload')
+  ctx.effect(() => { void ensureKanban(ctx.slots).catch(() => {}); return () => {} }, 'pod-ui: kanban preload')
 
   // dsh 的界面语言（dsh-client-locale）：dsh-bot 的语言设置是“跟随 dsh”时照它显示。
   const locale: HostLocale = {

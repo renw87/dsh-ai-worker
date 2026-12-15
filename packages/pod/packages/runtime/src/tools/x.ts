@@ -1,4 +1,5 @@
-import { buildRequest, credentialProblem, endpointLines, examples, isWrite, loadCatalog, pathProblem, readChatMessages, readChats, readErrors, type XRequest } from 'aibot-x-post'
+// @ts-nocheck — X 集成已停用：本文件仅为保持 dsh-bot 其余代码完整而保留，运行时全部经由 x-post-stub 报"未包含"。
+import { buildRequest, credentialProblem, endpointLines, examples, isWrite, loadCatalog, pathProblem, readChatMessages, readChats, readErrors, type XRequest } from '../x/x-post-stub.ts'
 import { SITE_MODE_LABELS, xWriteMode, type PodSession } from 'pod-domain'
 import type { ContentBlock, JsonSchema, ToolDefinition } from '../dsh.ts'
 import type { PodRuntime } from '../pod.ts'

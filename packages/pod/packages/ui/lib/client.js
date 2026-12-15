@@ -37408,6 +37408,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			ctx.effect(() => injectStyles(), "pod-ui: styles");
 			ctx.effect(() => {
 				ensureKanban(ctx.slots).catch(() => {});
+				return () => {};
 			}, "pod-ui: kanban preload");
 			const locale = {
 				get() {

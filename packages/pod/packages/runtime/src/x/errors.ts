@@ -1,4 +1,5 @@
-import { XError, type XErrorCode } from 'aibot-x-post'
+// @ts-nocheck — X 集成已停用：本文件仅为保持 dsh-bot 其余代码完整而保留，运行时全部经由 x-post-stub 报"未包含"。
+import { XError, type XErrorCode } from './x-post-stub.ts'
 import { t } from 'pod-domain'
 
 /** X 出错时给人看的说法；英文译文在 locales/en-x.ts。 */
