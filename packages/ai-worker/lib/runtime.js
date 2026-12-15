@@ -65,6 +65,17 @@ export class TaskRuntime {
   }
 
   /** task-board executor hook: try to start one bot-assigned issue right now. */
+  /** A todo issue whose run still says 'running' (no live TaskRun behind it) is a stale marker: clear it. */
+  async clearStaleRun(store, issue) {
+    if (!issue || !issue.run || issue.run.status !== 'running') return issue
+    if (store.runsOf(issue.id).some((r) => ACTIVE_RUN_STATUSES.has(r.status))) return issue
+    try {
+      const ks = await this.kanban.storeOf(issue.workspaceId || store.ws.id)
+      await this.kanban.mutate(ks, (s) => { const c = this.kanban.findIssue(s, issue.id); if (c && c.run && c.run.status === 'running') c.run = null; return { commit: true } })
+      return { ...issue, run: null }
+    } catch (e) { return issue }
+  }
+
   async consider(workspaceId, issueId) {
     if (!this.kanban) return false
     if (!this.registry.available()) {
@@ -78,8 +89,9 @@ export class TaskRuntime {
     if (this.claiming.has(issueId)) return false
     this.claiming.add(issueId)
     try {
-      const issue = await this.kanban.getIssue(workspaceId, issueId)
+      let issue = await this.kanban.getIssue(workspaceId, issueId)
       if (!issue || issue.assigneeType !== 'bot' || store.pipeline(issueId)) return false
+      issue = await this.clearStaleRun(store, issue)
       const all = await this.kanban.listIssues(workspaceId)
       // a parent is a container, never an executable task (covers pipelines created before this guard)
       if (all.some((c) => c.parentId === issueId)) return false
@@ -108,6 +120,7 @@ export class TaskRuntime {
     const parentIds = new Set(Object.values(byId).filter((x) => x.parentId).map((x) => x.parentId))
     for (const issue of issues) {
       if (store.pipeline(issue.id) || parentIds.has(issue.id)) continue // parents are containers
+      await this.clearStaleRun(store, issue)
       if (!readyIssue(issue, byId)) continue
       if (await this.startRun(store, issue)) byId[issue.id] = { ...issue, status: 'in_progress' }
     }

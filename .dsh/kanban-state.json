@@ -1,5 +1,5 @@
 {
-  "version": 26,
+  "version": 29,
   "labels": [
     {
       "name": "缺陷",
@@ -416,6 +416,11 @@
           "who": "system",
           "at": "2026-12-15T06:39:41.213Z",
           "text": "执行派发失败: TypeError: subagents.start is not a function"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:32:45.419Z",
+          "text": "执行派发失败: TypeError: signals[0] is not of type AbortSignal."
         }
       ],
       "activity": [
@@ -444,14 +449,28 @@
           "by": "system",
           "from": "in_progress",
           "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:32:37.353Z",
+          "kind": "status",
+          "by": "system",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T07:32:45.419Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
         }
       ],
-      "retries": 1,
+      "retries": 2,
       "unread": true,
       "archivedAt": null,
-      "version": 5,
+      "version": 7,
       "createdAt": "2026-12-15T06:38:29.524Z",
-      "updatedAt": "2026-12-15T06:39:41.213Z",
+      "updatedAt": "2026-12-15T07:32:45.419Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -574,6 +593,15 @@
       ],
       "startedAt": "2026-12-15T06:39:33.146Z",
       "finishedAt": "2026-12-15T06:39:49.268Z"
+    },
+    {
+      "id": "batch-mxodwapl-1992",
+      "status": "done",
+      "issueIds": [
+        "k-mxobyopg-6"
+      ],
+      "startedAt": "2026-12-15T07:32:37.305Z",
+      "finishedAt": "2026-12-15T07:32:53.477Z"
     }
   ],
   "autoAccept": false,

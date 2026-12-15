@@ -375,12 +375,40 @@ export function apply(ctx) {
     }
 
     function makeSignal() {
+      // [ai-worker extension] startActivation requires a genuine AbortSignal (a plain look-alike object is rejected)
+      if (typeof AbortController === 'function') { const c = new AbortController(); c.signal.throwIfAborted = c.signal.throwIfAborted || (() => {}); return c.signal }
       return {
         aborted: false,
         throwIfAborted() { if (this.aborted) { const e = new Error('aborted'); e.name = 'AbortError'; throw e } },
         addEventListener() {},
         removeEventListener() {},
         dispatchEvent() { return true },
+      }
+    }
+
+    // [ai-worker extension] subagent dispatch compat: DSH ≥ 0.2.2 exposes startActivation(spec)
+    // instead of start('spawn', options). Normalize both to { id, result, dispose, localAgent? }.
+    async function startSubagent(opts) {
+      if (subagents && typeof subagents.start === 'function') return subagents.start('spawn', opts)
+      const { label, prompt, persona, outputSchema, parent, signal, agentOptions } = opts
+      const activation = await subagents.startActivation({
+        provider: 'spawn',
+        label,
+        prompt: persona && prompt && prompt[0] && prompt[0].type === 'text'
+          ? [{ type: 'text', text: persona + '\n\n' + prompt[0].text }, ...prompt.slice(1)]
+          : prompt,
+        outputSchema,
+        parent,
+        signal,
+        agentOptions,
+        delivery: 'caller',
+      })
+      return {
+        id: activation.childId || activation.name,
+        name: activation.name,
+        result: activation.result,
+        dispose: () => activation.dispose(),
+        localAgent: activation.localAgent,
       }
     }
 
@@ -576,7 +604,7 @@ export function apply(ctx) {
       let run = null
       try {
         const auto = (store.state && store.state.autoExec) || {}
-        run = await subagents.start('spawn', {
+        run = await startSubagent({
           label: 'executor-' + issue.id,
           prompt: [{ type: 'text', text: buildExecutorPrompt(issue, ws) }],
           persona: EXECUTOR_PERSONA,
@@ -797,7 +825,7 @@ export function apply(ctx) {
       }
       let run = null
       try {
-        run = await subagents.start('spawn', {
+        run = await startSubagent({
           label: 'acceptance-' + id,
           prompt: [{ type: 'text', text: buildAcceptancePrompt(issue, ws) }],
           persona: ACCEPT_PERSONA,
@@ -954,13 +982,27 @@ export function apply(ctx) {
 
     // ---------------- RPC handlers ----------------
     const handlers = {
-      'kanban.getWorkspaces': async () => {
+      'kanban.getWorkspaces': async (args) => {
         const workspaces = workspaceRegistry ? workspaceRegistry.list().map(w => ({ id: w.id, title: w.title, path: w.path, sessionCount: w.sessionIds.length })) : []
         let defaultWorkspaceId = null
+        // [ai-worker extension] the conversation the user has open: the workspace whose sessionIds contain it
         try {
-          const init = agents && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : undefined
-          const cwd = sessionCwd(init && init.session)
-          if (cwd && workspaceRegistry) {
+          const sid = args && args.sessionId
+          if (sid && workspaceRegistry) {
+            const owner = workspaceRegistry.list().find((w) => (w.sessionIds || []).includes(sid))
+            if (owner) defaultWorkspaceId = owner.id
+          }
+        } catch (e) {}
+        try {
+          // [ai-worker extension] prefer the currently displayed session's cwd (first agent with a cwd);
+          // currentInitiator() may be the lead agent's session instead of what the user is looking at
+          let cwd = null
+          for (const a of (agents && typeof agents.list === 'function' ? agents.list() : [])) { cwd = sessionCwd(a && a.session); if (cwd) break }
+          if (!cwd) {
+            const init = agents && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : undefined
+            cwd = sessionCwd(init && init.session)
+          }
+          if (!defaultWorkspaceId && cwd && workspaceRegistry) {
             const ws = await workspaceRegistry.resolveByPath(cwd)
             if (ws) defaultWorkspaceId = ws.id
           }
@@ -1164,6 +1206,8 @@ export function apply(ctx) {
             cur.run = { batchId: null, subagentId: null, status: 'failed' }
           }
           if (to === 'todo' && from === 'done') cur.run = { batchId: null, subagentId: null, status: 'failed' }
+          // [ai-worker extension] a leftover 'running' marker would make every dispatcher skip the issue forever
+          if (to === 'todo' && cur.run && cur.run.status === 'running') cur.run = null
           if (to === 'done') cur.acceptedAt = new Date().toISOString()
           cur.status = to
           logActivity(cur, 'status', 'user', from, to)

@@ -106,7 +106,7 @@ window.__ModuleLoader__.load({
 		      '.kb-brand-mark { width: 30px; height: 30px; border-radius: 9px; background: var(--kb-accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; }',
 		      '.kb-brand-name { font-size: 14px; font-weight: 800; color: var(--kb-text); line-height: 1.2; }',
 		      '.kb-brand-sub { font-size: 10px; color: var(--kb-text3); }',
-		      '.kb-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--kb-border2); border-radius: 999px; background: var(--kb-surface2); font-size: 12px; color: var(--kb-text2); cursor: pointer; font: inherit; max-width: 250px; }',
+		      '.kb-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--kb-border2); border-radius: 999px; background: var(--kb-surface2); font-size: 12px; color: var(--kb-text2); cursor: pointer; font: inherit; max-width: 250px; white-space: nowrap; flex-shrink: 0; }',
 		      '.kb-chip select { border: none; outline: none; background: transparent; font: inherit; color: var(--kb-text2); cursor: pointer; max-width: 220px; }',
 		      '.kb-spacer { flex: 1; }',
 		      '.kb-switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--kb-text2); cursor: pointer; user-select: none; }',
@@ -1388,11 +1388,12 @@ window.__ModuleLoader__.load({
 		
 		      const refreshMeta = React.useCallback(async () => {
 		        try {
-		          const r = await call('getWorkspaces')
+		          const r = await call('getWorkspaces', store.sessionId ? { sessionId: store.sessionId } : undefined)
 		          if (r && r.ok) {
 		            setView(r)
 		            if (!selWs || !r.workspaces.some(w => w.id === selWs.id)) {
-		              const next = r.workspaces.find(w => w.id === store.selectedWsId) || r.workspaces.find(w => w.id === r.defaultWorkspaceId) || r.workspaces[0] || null
+		              // [ai-worker extension] opening the board selects the current session's workspace first
+		              const next = r.workspaces.find(w => w.id === r.defaultWorkspaceId) || r.workspaces.find(w => w.id === store.selectedWsId) || r.workspaces[0] || null
 		              store.selectedWsId = next ? next.id : null
 		              setSelWs(next || null)
 		            } else {
@@ -2228,7 +2229,8 @@ window.__ModuleLoader__.load({
 		      )
 		    }
 		
-		    function Toggle() {
+		    function Toggle(props) {
+		      try { if (props && props.sessionId) store.sessionId = props.sessionId } catch (e) {}
 		      const open = useOpen()
 		      return el('button', {
 		        className: 'kb-toggle',
@@ -2257,9 +2259,11 @@ window.__ModuleLoader__.load({
 		    try { window.__AI_WORKER_BOARD__ = Board; window.__AI_WORKER_BOARD_OPEN__ = setOpen; window.__AI_WORKER_BOARD_STORE__ = store } catch (e) { /* non-fatal */ }
 		
 		    // 入口：仅保留会话标题行 utilities（Session log 左边）与全屏浮层
+		    // [ai-worker extension] the slot passes the current sessionId to inject(); remember it so the
+		    // board can ask the host which workspace the open conversation belongs to
 		    slots.inject('conversation.session.header.utilities', () => slots.register(
-		      { name: 'conversation.session.header.utilities', id: 'kanban-toggle', order: -10 },
-		      () => el(Toggle),
+		      { name: 'conversation.session.header.utilities', id: 'kanban-toggle', order: -10, inject: (sessionId) => ({ sessionId }) },
+		      (props) => { try { if (props && props.sessionId) store.sessionId = props.sessionId } catch (e) {} ; return el(Toggle, props) },
 		    ))
 		    slots.inject('shell.overlay', () => slots.register(
 		      { name: 'shell.overlay', id: 'kanban-board' },
