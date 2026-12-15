@@ -75,7 +75,7 @@ export function createTools({ runtime, workflow, planner, registry, stores, kanb
         const type = TASK_TYPES.includes(a.type) ? a.type : 'general'
         const bot = (a.assigneeBotId && registry.get(a.assigneeBotId, store)) || registry.pickFor(type, store)
         const deps = Array.isArray(a.dependsOn) ? a.dependsOn : []
-        const out = await kanban.createIssue(store.ws.id, { title: a.title, description: a.description, type, taskType: type, parentId: a.parentId || null, blockedBy: deps, assigneeType: 'bot', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : null, acceptanceCriteria: a.acceptanceCriteria || criteriaFor(type), labels: ['ai-worker', type], status: deps.length ? 'backlog' : 'todo' })
+        const out = await kanban.createIssue(store.ws.id, { title: a.title, description: a.description, type, taskType: type, parentId: a.parentId || null, blockedBy: deps, assigneeType: 'bot', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : null, acceptanceCriteria: a.acceptanceCriteria || criteriaFor(type), labels: ['AI 任务'], status: deps.length ? 'backlog' : 'todo' })
         if (out.ok) void runtime.tick()
         return out
       }),
@@ -95,7 +95,7 @@ export function createTools({ runtime, workflow, planner, registry, stores, kanb
       async (a, exec) => {
         const store = await storeFor(exec, a.workspacePath)
         if (!store || !kanban) return { ok: false, message: '无法解析工作区或看板不可用' }
-        const list = (await kanban.listIssues(store.ws.id, (i) => (i.labels || []).includes('ai-worker') && (!a.parentId || i.parentId === a.parentId) && (!a.status || i.status === a.status)))
+        const list = (await kanban.listIssues(store.ws.id, (i) => (i.labels || []).includes('AI 任务') && (!a.parentId || i.parentId === a.parentId) && (!a.status || i.status === a.status)))
           .map((i) => ({ id: i.id, title: i.title, status: i.status, type: i.taskType, assignee: i.assignee, parentId: i.parentId, blockedBy: i.blockedBy }))
         return { ok: true, count: list.length, issues: list, message: JSON.stringify(list) }
       }),
@@ -124,7 +124,7 @@ export function createTools({ runtime, workflow, planner, registry, stores, kanb
     const type = TASK_TYPES.includes(a.type) ? a.type : 'development'
     const bot = (a.assigneeBotId && registry.get(a.assigneeBotId, store)) || registry.pickFor(type, store)
     const deps = Array.isArray(a.dependsOn) ? a.dependsOn.filter((id) => pipeline && pipeline.childIds.includes(id)) : []
-    const out = await kanban.createIssue(store.ws.id, { title: a.title, description: a.description, taskType: type, parentId: a.parentTaskId, blockedBy: deps, assigneeType: 'bot', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : null, acceptanceCriteria: a.acceptanceCriteria || criteriaFor(type), labels: ['ai-worker', type], status: deps.length ? 'backlog' : 'todo' })
+    const out = await kanban.createIssue(store.ws.id, { title: a.title, description: a.description, taskType: type, parentId: a.parentTaskId, blockedBy: deps, assigneeType: 'bot', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : null, acceptanceCriteria: a.acceptanceCriteria || criteriaFor(type), labels: ['AI 任务'], status: deps.length ? 'backlog' : 'todo' })
     if (out.ok && pipeline) {
       await store.mutate((s) => { const p = s.pipelines[a.parentTaskId]; p.childIds.push(out.issueId); p.children.push({ key: out.issueId, id: out.issueId, type }); s.addEvent({ taskId: a.parentTaskId, eventType: 'subtask.created', actorType: 'BOT', payload: { id: out.issueId, type } }) })
       if (!deps.length) await kanban.setStatus(store.ws.id, a.parentTaskId, 'in_progress', { by: 'system' })

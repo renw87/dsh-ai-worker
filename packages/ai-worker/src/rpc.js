@@ -25,7 +25,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workflow, pl
 
   async function snapshot(store) {
     const wsId = store.ws.id
-    const issues = kanban ? await kanban.listIssues(wsId, (i) => (i.labels || []).includes('ai-worker') || i.assigneeType === 'bot') : []
+    const issues = kanban ? await kanban.listIssues(wsId, (i) => (i.labels || []).includes('AI 任务') || i.assigneeType === 'bot') : []
     const pipelines = Object.values(store.state.pipelines).map((p) => ({
       ...p, processed: undefined,
       parent: issues.find((i) => i.id === p.id) || null,
@@ -107,7 +107,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workflow, pl
         title, description, type, taskType: type, priority: args.priority || 'high',
         assigneeType: bot ? 'bot' : 'agent', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : (args.assignee || null),
         acceptanceCriteria: Array.isArray(args.acceptanceCriteria) ? args.acceptanceCriteria : undefined,
-        labels: ['ai-worker', type], status: 'todo',
+        labels: ['AI 任务'], status: 'todo',
       })
       if (out.ok) { void runtime.tick(); return { ...out, issueId: out.issueId, bot: bot ? { id: bot.id, name: bot.name } : null } }
       return out

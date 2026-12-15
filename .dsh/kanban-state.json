@@ -1,5 +1,5 @@
 {
-  "version": 87,
+  "version": 95,
   "labels": [
     {
       "name": "缺陷",
@@ -121,9 +121,9 @@
         "test"
       ],
       "dueDate": null,
-      "assignee": "Super-agent",
+      "assignee": "测试工程师",
       "assigneeType": "bot",
-      "assigneeId": "bot_lead",
+      "assigneeId": "bot_f42ccad6fd74",
       "taskType": "test",
       "acceptanceCriteria": [
         "编写或补充自动化测试",
@@ -260,6 +260,31 @@
           "who": "ai-worker",
           "at": "2026-12-15T09:31:54.984Z",
           "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:38:33.180Z",
+          "text": "已取消: 改派给测试工程师"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:38:33.258Z",
+          "text": "手动重试，重新加入执行队列"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:38:33.284Z",
+          "text": "已交给 测试工程师 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:39:56.767Z",
+          "text": "完成: STATUS: done"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:49:46.765Z",
+          "text": "已交给 测试工程师 执行"
         }
       ],
       "activity": [
@@ -477,21 +502,69 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T09:38:33.180Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T09:38:33.225Z",
+          "kind": "update",
+          "by": "user"
+        },
+        {
+          "at": "2026-12-15T09:38:33.258Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T09:38:33.284Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T09:39:56.767Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "done"
+        },
+        {
+          "at": "2026-12-15T09:49:46.048Z",
+          "kind": "status",
+          "by": "user",
+          "from": "done",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T09:49:46.765Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 32,
+      "version": 39,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T09:31:54.984Z",
+      "updatedAt": "2026-12-15T09:49:46.765Z",
       "run": {
         "batchId": null,
         "subagentId": null,
         "status": "running",
         "executor": "bot",
-        "assigneeId": "bot_lead"
-      }
+        "assigneeId": "bot_f42ccad6fd74"
+      },
+      "acceptedAt": "2026-12-15T09:39:56.767Z"
     }
   ],
   "batches": [
@@ -519,7 +592,7 @@
   "autoExec": {
     "enabled": true,
     "intervalSec": 60,
-    "model": null,
+    "model": "glm-5.4",
     "provider": null,
     "effort": null,
     "concurrency": 3

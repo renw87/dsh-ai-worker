@@ -6,7 +6,7 @@
 import { ROLE_FOR_TYPE, TASK_TYPES } from './store.js'
 import { criteriaFor } from './planner.js'
 
-export const LABEL = 'ai-worker'
+export const LABEL = 'AI 任务' // the single label AI Worker puts on its tasks
 
 export function isPipelineParent(store, issueId) { return !!store.pipeline(issueId) }
 
@@ -43,7 +43,7 @@ export class WorkflowEngine {
     const parentId = await store.mutate(async (state) => {
       const parent = await this.kanban.createIssue(wsId, {
         title: plan.title || title, description: (plan.summary ? plan.summary + '\n\n' : '') + description, priority,
-        labels: [LABEL, 'pipeline'], status: 'backlog',
+        labels: [LABEL], status: 'backlog',
         assigneeType: 'bot', assigneeId: lead ? lead.id : null, assignee: lead ? lead.name : null, taskType: type,
       })
       if (!parent || !parent.ok) throw new Error('创建父任务失败: ' + (parent && parent.message))
@@ -57,7 +57,7 @@ export class WorkflowEngine {
           blockedBy: (sub.dependsOn || []).map((k) => byKey[k]).filter(Boolean),
           assigneeType: 'bot', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : null,
           taskType, acceptanceCriteria: sub.acceptanceCriteria || criteriaFor(taskType),
-          labels: [LABEL, taskType], status: 'backlog',
+          labels: [LABEL], status: 'backlog',
         })
         if (!created || !created.ok) throw new Error('创建子任务失败: ' + (created && created.message))
         byKey[sub.key] = created.issueId
@@ -104,13 +104,13 @@ export class WorkflowEngine {
       const rework = await this.kanban.createIssue(wsId, {
         title: '返工：' + reviewIssue.title.replace(/^代码审核[:：]/, ''), description: '根据代码审核意见返工。\n\n审核结论：' + verdict + '\n\n审核意见：\n' + findings,
         priority: 'high', parentId: pipeline.id, blockedBy: [], assigneeType: 'bot', assigneeId: dev ? dev.id : null, assignee: dev ? dev.name : null,
-        taskType: 'development', acceptanceCriteria: criteriaFor('development'), labels: [LABEL, 'development', 'rework'], status: 'todo',
+        taskType: 'development', acceptanceCriteria: criteriaFor('development'), labels: [LABEL], status: 'todo',
       })
       if (!rework || !rework.ok) return null
       const review = await this.kanban.createIssue(wsId, {
         title: '复审：' + reviewIssue.title.replace(/^代码审核[:：]/, ''), description: '复审返工后的代码。', priority: 'high', parentId: pipeline.id,
         blockedBy: [rework.issueId], assigneeType: 'bot', assigneeId: reviewer ? reviewer.id : null, assignee: reviewer ? reviewer.name : null,
-        taskType: 'review', acceptanceCriteria: criteriaFor('review'), labels: [LABEL, 'review'], status: 'backlog',
+        taskType: 'review', acceptanceCriteria: criteriaFor('review'), labels: [LABEL], status: 'backlog',
       })
       const p = state.pipelines[pipeline.id]
       p.reworks += 1
