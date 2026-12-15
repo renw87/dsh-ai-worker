@@ -272,7 +272,7 @@ export class TaskRuntime {
         continue
       }
       const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
-      if (!issue) { await this.finishRun(store, run, { status: RUN_STATUS.CANCELLED, error: '看板议题已删除' }); continue }
+      if (!issue) { try { this.adapter.cancel(run, '看板议题已删除') } catch (e) {} ; await this.finishRun(store, run, { status: RUN_STATUS.CANCELLED, error: '看板议题已删除' }); continue }
       if (isDelivered(podTask.status) || podTask.status === 'failed' || podTask.status === 'cancelled' || podTask.status === 'stopped') {
         const result = this.adapter.getResult(podTask)
         // 'review' = the bot delivered and awaits acceptance inside dsh-bot: that is a
@@ -301,7 +301,9 @@ export class TaskRuntime {
       const dispatcher = this.pod && this.pod.dispatcher
       if (!registry || typeof registry.forTask !== 'function') return false
       const sessions = registry.forTask(podTask.id) || []
-      return sessions.some((s) => s.status === 'active' && (!dispatcher || typeof dispatcher.isRunning !== 'function' || dispatcher.isRunning(s.id)))
+      // an active session is live even between turns (a long tool call or a slow model does not
+      // bump the task's updatedAt); only a retired/absent session lets the lease expire
+      return sessions.some((s) => s.status === 'active')
     } catch (e) { return false }
   }
 
