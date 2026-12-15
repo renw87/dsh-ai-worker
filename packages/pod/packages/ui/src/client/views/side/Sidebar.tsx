@@ -202,10 +202,11 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'pipeline' 
       )}
       <div className="pod-side-scroll">
         <div className="pod-side-group" role="group" aria-label={t('工作区')}>
+          {/* 执行动态视图暂时隐藏（任务状态统一在任务看板查看）；恢复时把下面这行的注释去掉即可
           <button type="button" className="pod-side-row" onClick={() => setWorkView('activity')} title={collapsed ? t('执行动态') : undefined}>
             <Icon name="compose" size={18} />
             {collapsed ? null : <span className="pod-side-row-title">{t('执行动态')}</span>}
-          </button>
+          </button> */}
           <button type="button" className="pod-side-row" onClick={() => setWorkView('board')} title={collapsed ? t('任务看板') : undefined}>
             <Icon name="sidebar" size={18} />
             {collapsed ? null : <span className="pod-side-row-title">{t('任务看板')}</span>}

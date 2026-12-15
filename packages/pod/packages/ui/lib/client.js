@@ -36629,23 +36629,11 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "pod-side-scroll",
 						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								className: "pod-side-group",
 								role: "group",
 								"aria-label": t("工作区"),
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-									type: "button",
-									className: "pod-side-row",
-									onClick: () => setWorkView("activity"),
-									title: collapsed ? t("执行动态") : void 0,
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-										name: "compose",
-										size: 18
-									}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-										className: "pod-side-row-title",
-										children: t("执行动态")
-									})]
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+								children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 									type: "button",
 									className: "pod-side-row",
 									onClick: () => setWorkView("board"),
@@ -36657,7 +36645,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 										className: "pod-side-row-title",
 										children: t("任务看板")
 									})]
-								})]
+								})
 							}),
 							sections.pinned.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, {
 								title: tc("置顶", "状态"),
