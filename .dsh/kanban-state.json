@@ -1,5 +1,5 @@
 {
-  "version": 55,
+  "version": 62,
   "labels": [
     {
       "name": "缺陷",
@@ -64,103 +64,6 @@
   ],
   "issues": [
     {
-      "id": "k-mxn4r7tl-3",
-      "title": "开发实现：测试",
-      "description": "按技术方案实现功能，在独立 worktree 中编码并提交到任务分支。",
-      "status": "todo",
-      "priority": "high",
-      "labels": [
-        "ai-team",
-        "development"
-      ],
-      "dueDate": null,
-      "assignee": "Super-agent",
-      "assigneeType": "bot",
-      "assigneeId": "bot_lead",
-      "taskType": "development",
-      "acceptanceCriteria": [
-        "按技术方案实现功能",
-        "运行相关测试并通过",
-        "只在自己的分支上提交，不合并主分支"
-      ],
-      "participants": [],
-      "parentId": "k-mxn4qv9b-1",
-      "blockedBy": [],
-      "blocks": [],
-      "related": [],
-      "comments": [
-        {
-          "who": "ai-worker",
-          "at": "2026-12-15T08:19:07.201Z",
-          "text": "已交给 Super-agent 执行"
-        },
-        {
-          "who": "system",
-          "at": "2026-12-15T08:23:08.048Z",
-          "text": "执行中断（进程重启），已回到待执行"
-        },
-        {
-          "who": "ai-worker",
-          "at": "2026-12-15T08:23:08.049Z",
-          "text": "已交给 Super-agent 执行"
-        },
-        {
-          "who": "ai-worker",
-          "at": "2026-12-15T08:28:16.556Z",
-          "text": "失败（第 1 次）: 执行超过 300 秒无进展且会话已不活跃（租约过期），1 分钟后自动重试"
-        }
-      ],
-      "activity": [
-        {
-          "at": "2026-12-14T10:28:57.562Z",
-          "kind": "create",
-          "by": "user"
-        },
-        {
-          "at": "2026-12-15T08:19:02.966Z",
-          "kind": "status",
-          "by": "user",
-          "from": "backlog",
-          "to": "todo"
-        },
-        {
-          "at": "2026-12-15T08:19:07.201Z",
-          "kind": "status",
-          "by": "ai-worker",
-          "from": "todo",
-          "to": "in_progress"
-        },
-        {
-          "at": "2026-12-15T08:23:08.048Z",
-          "kind": "status",
-          "by": "system",
-          "from": "in_progress",
-          "to": "todo"
-        },
-        {
-          "at": "2026-12-15T08:23:08.049Z",
-          "kind": "status",
-          "by": "ai-worker",
-          "from": "todo",
-          "to": "in_progress"
-        },
-        {
-          "at": "2026-12-15T08:28:16.556Z",
-          "kind": "status",
-          "by": "system",
-          "from": "in_progress",
-          "to": "todo"
-        }
-      ],
-      "retries": 0,
-      "unread": true,
-      "archivedAt": null,
-      "version": 7,
-      "createdAt": "2026-12-14T10:28:57.561Z",
-      "updatedAt": "2026-12-15T08:28:16.556Z",
-      "run": null
-    },
-    {
       "id": "k-mxn4re2w-4",
       "title": "代码审核：测试",
       "description": "审核开发分支的代码。",
@@ -182,9 +85,7 @@
       ],
       "participants": [],
       "parentId": "k-mxn4qv9b-1",
-      "blockedBy": [
-        "k-mxn4r7tl-3"
-      ],
+      "blockedBy": [],
       "blocks": [],
       "related": [],
       "comments": [],
@@ -213,7 +114,7 @@
       "id": "k-mxn4rqkz-5",
       "title": "自动化测试：测试",
       "description": "在开发分支上补充并运行自动化测试。",
-      "status": "backlog",
+      "status": "blocked",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -231,124 +132,56 @@
       ],
       "participants": [],
       "parentId": "k-mxn4qv9b-1",
-      "blockedBy": [
-        "k-mxn4r7tl-3"
-      ],
-      "blocks": [],
-      "related": [],
-      "comments": [],
-      "activity": [
-        {
-          "at": "2026-12-14T10:29:21.875Z",
-          "kind": "create",
-          "by": "user"
-        }
-      ],
-      "retries": 0,
-      "unread": false,
-      "archivedAt": null,
-      "version": 2,
-      "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-14T10:29:21.875Z"
-    },
-    {
-      "id": "k-mxobyopg-6",
-      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "status": "blocked",
-      "priority": "high",
-      "labels": [
-        "改进"
-      ],
-      "dueDate": null,
-      "assignee": null,
-      "assigneeType": null,
-      "assigneeId": null,
-      "taskType": null,
-      "acceptanceCriteria": null,
-      "participants": [],
-      "parentId": null,
       "blockedBy": [],
       "blocks": [],
       "related": [],
       "comments": [
         {
-          "who": "system",
-          "at": "2026-12-15T06:39:41.213Z",
-          "text": "执行派发失败: TypeError: subagents.start is not a function"
+          "who": "ai-worker",
+          "at": "2026-12-15T08:29:20.350Z",
+          "text": "已交给 Super-agent 执行"
         },
         {
-          "who": "system",
-          "at": "2026-12-15T07:32:45.419Z",
-          "text": "执行派发失败: TypeError: signals[0] is not of type AbortSignal."
-        },
-        {
-          "who": "system",
-          "at": "2026-12-15T07:54:14.772Z",
-          "text": "没有可用的宿主会话，无法派发执行"
+          "who": "ai-worker",
+          "at": "2026-12-15T08:29:30.349Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
         }
       ],
       "activity": [
         {
-          "at": "2026-12-15T06:38:29.525Z",
+          "at": "2026-12-14T10:29:21.875Z",
           "kind": "create",
           "by": "user"
         },
         {
-          "at": "2026-12-15T06:39:24.934Z",
+          "at": "2026-12-15T08:29:13.771Z",
           "kind": "status",
           "by": "user",
           "from": "backlog",
           "to": "todo"
         },
         {
-          "at": "2026-12-15T06:39:33.156Z",
+          "at": "2026-12-15T08:29:20.350Z",
           "kind": "status",
-          "by": "system",
+          "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
         },
         {
-          "at": "2026-12-15T06:39:41.213Z",
+          "at": "2026-12-15T08:29:30.349Z",
           "kind": "status",
           "by": "system",
           "from": "in_progress",
-          "to": "todo"
-        },
-        {
-          "at": "2026-12-15T07:32:37.353Z",
-          "kind": "status",
-          "by": "system",
-          "from": "todo",
-          "to": "in_progress"
-        },
-        {
-          "at": "2026-12-15T07:32:45.419Z",
-          "kind": "status",
-          "by": "system",
-          "from": "in_progress",
-          "to": "todo"
-        },
-        {
-          "at": "2026-12-15T07:54:14.772Z",
-          "kind": "status",
-          "by": "system",
-          "from": "todo",
           "to": "blocked"
         }
       ],
-      "retries": 2,
+      "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 8,
-      "createdAt": "2026-12-15T06:38:29.524Z",
-      "updatedAt": "2026-12-15T07:54:14.772Z",
-      "run": {
-        "batchId": null,
-        "subagentId": null,
-        "status": "failed"
-      },
-      "baseBranch": "master"
+      "version": 5,
+      "createdAt": "2026-12-14T10:29:21.875Z",
+      "updatedAt": "2026-12-15T08:29:30.349Z",
+      "run": null
     }
   ],
   "batches": [

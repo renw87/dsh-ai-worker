@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "seq": 15,
+  "runs": [
+    {
+      "id": "run-mxofw7e4-1-3vl",
+      "attempt": 1,
+      "status": "CANCELLED",
+      "steps": [
+        {
+          "id": "step-mxofw7e4-2-7f9",
+          "name": "分配给 Super-agent",
+          "status": "done",
+          "detail": null,
+          "at": "2026-12-15T08:28:32.236Z"
+        },
+        {
+          "id": "step-mxofw7ei-4-3a9",
+          "name": "已交给 dsh-bot",
+          "status": "running",
+          "detail": "task_1342644bdf08",
+          "at": "2026-12-15T08:28:32.250Z"
+        },
+        {
+          "id": "step-mxofwdni-6-3d4",
+          "name": "结束：CANCELLED",
+          "status": "failed",
+          "detail": null,
+          "at": "2026-12-15T08:28:40.350Z"
+        }
+      ],
+      "events": 0,
+      "leaseUntil": "2026-12-15T08:33:40.349Z",
+      "heartbeatAt": "2026-12-15T08:28:40.349Z",
+      "createdAt": "2026-12-15T08:28:32.236Z",
+      "updatedAt": "2026-12-15T08:28:40.350Z",
+      "startedAt": "2026-12-15T08:28:32.250Z",
+      "finishedAt": "2026-12-15T08:28:40.350Z",
+      "result": {
+        "summary": "",
+        "files": [],
+        "assumptions": [],
+        "unverified": [],
+        "verdict": null
+      },
+      "error": null,
+      "podTaskId": "task_1342644bdf08",
+      "sessionId": null,
+      "worktreePath": null,
+      "branch": null,
+      "taskId": "k-mxn4r7tl-3",
+      "workspaceId": "513dda1d-368a-4179-8ecc-d67ad3d808fe",
+      "botId": "bot_lead",
+      "botName": "Super-agent",
+      "executorType": "BOT",
+      "executorId": "bot_lead",
+      "taskType": "development",
+      "prompt": "你是 AI 研发团队中的开发工程师（Super-agent）。请完成下面这项看板任务。\n工作区: dsh-task&bot (/home/sandboxadm/Documents/dsh-task&bot)\n任务: [k-mxn4r7tl-3] 开发实现：测试\n父任务: k-mxn4qv9b-1\n任务类型: development\n任务说明:\n按技术方案实现功能，在独立 worktree 中编码并提交到任务分支。\n验收标准:\n- 按技术方案实现功能\n- 运行相关测试并通过\n- 只在自己的分支上提交，不合并主分支\n工作目录: /home/sandboxadm/Documents/dsh-task&bot（本任务不涉及代码修改）\n要求:\n1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。\n2. 完整报告写入 /home/sandboxadm/Pod/ai-worker/reports/k-mxn4r7tl-3.md（Markdown，该目录在你的工作区内，可直接写入），汇报里只写要点和该文件路径。\n3. 汇报（summary）第一行必须是 STATUS: done 或 STATUS: failed。\n4. 禁止合并到主分支/master，禁止 push 到受保护分支。",
+      "podStatus": "stopped"
+    },
+    {
+      "id": "run-mxofx8je-8-65g",
+      "attempt": 1,
+      "status": "CANCELLED",
+      "steps": [
+        {
+          "id": "step-mxofx8je-9-1d2",
+          "name": "分配给 Super-agent",
+          "status": "done",
+          "detail": null,
+          "at": "2026-12-15T08:29:20.378Z"
+        },
+        {
+          "id": "step-mxofx8js-b-7ep",
+          "name": "已交给 dsh-bot",
+          "status": "running",
+          "detail": "task_f4fcac1896b1",
+          "at": "2026-12-15T08:29:20.392Z"
+        },
+        {
+          "id": "step-mxofxg8d-d-da",
+          "name": "结束：CANCELLED",
+          "status": "failed",
+          "detail": null,
+          "at": "2026-12-15T08:29:30.349Z"
+        }
+      ],
+      "events": 0,
+      "leaseUntil": "2026-12-15T08:34:30.349Z",
+      "heartbeatAt": "2026-12-15T08:29:30.349Z",
+      "createdAt": "2026-12-15T08:29:20.378Z",
+      "updatedAt": "2026-12-15T08:29:30.349Z",
+      "startedAt": "2026-12-15T08:29:20.392Z",
+      "finishedAt": "2026-12-15T08:29:30.349Z",
+      "result": {
+        "summary": "",
+        "files": [],
+        "assumptions": [],
+        "unverified": [],
+        "verdict": null
+      },
+      "error": null,
+      "podTaskId": "task_f4fcac1896b1",
+      "sessionId": null,
+      "worktreePath": null,
+      "branch": null,
+      "taskId": "k-mxn4rqkz-5",
+      "workspaceId": "513dda1d-368a-4179-8ecc-d67ad3d808fe",
+      "botId": "bot_lead",
+      "botName": "Super-agent",
+      "executorType": "BOT",
+      "executorId": "bot_lead",
+      "taskType": "test",
+      "prompt": "你是 AI 研发团队中的测试工程师（Super-agent）。请完成下面这项看板任务。\n工作区: dsh-task&bot (/home/sandboxadm/Documents/dsh-task&bot)\n任务: [k-mxn4rqkz-5] 自动化测试：测试\n父任务: k-mxn4qv9b-1\n任务类型: test\n任务说明:\n在开发分支上补充并运行自动化测试。\n验收标准:\n- 编写或补充自动化测试\n- 运行测试并给出结果\n- 输出测试报告与缺陷清单\n工作目录: /home/sandboxadm/Documents/dsh-task&bot（本任务不涉及代码修改）\n要求:\n1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。\n2. 完整报告写入 /home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md（Markdown，该目录在你的工作区内，可直接写入），汇报里只写要点和该文件路径。\n3. 汇报（summary）第一行必须是 STATUS: done 或 STATUS: failed。\n4. 禁止合并到主分支/master，禁止 push 到受保护分支。",
+      "podStatus": "stopped"
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-mxofw7e4-3-5v9",
+      "at": "2026-12-15T08:28:32.236Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxofw7e4-1-3vl",
+      "payload": {
+        "botId": "bot_lead"
+      },
+      "taskId": "k-mxn4r7tl-3",
+      "eventType": "run.queued"
+    },
+    {
+      "id": "evt-mxofw7ei-5-41j",
+      "at": "2026-12-15T08:28:32.250Z",
+      "actorType": "BOT",
+      "actorId": "bot_lead",
+      "runId": "run-mxofw7e4-1-3vl",
+      "payload": {
+        "podTaskId": "task_1342644bdf08",
+        "worktreePath": null,
+        "branch": null
+      },
+      "taskId": "k-mxn4r7tl-3",
+      "eventType": "run.started"
+    },
+    {
+      "id": "evt-mxofwdni-7-p",
+      "at": "2026-12-15T08:28:40.350Z",
+      "actorType": "BOT",
+      "actorId": "bot_lead",
+      "runId": "run-mxofw7e4-1-3vl",
+      "payload": {
+        "error": null,
+        "files": []
+      },
+      "taskId": "k-mxn4r7tl-3",
+      "eventType": "run.cancelled"
+    },
+    {
+      "id": "evt-mxofx8je-a-7ij",
+      "at": "2026-12-15T08:29:20.378Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxofx8je-8-65g",
+      "payload": {
+        "botId": "bot_lead"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.queued"
+    },
+    {
+      "id": "evt-mxofx8js-c-4ge",
+      "at": "2026-12-15T08:29:20.392Z",
+      "actorType": "BOT",
+      "actorId": "bot_lead",
+      "runId": "run-mxofx8je-8-65g",
+      "payload": {
+        "podTaskId": "task_f4fcac1896b1",
+        "worktreePath": null,
+        "branch": null
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.started"
+    },
+    {
+      "id": "evt-mxofxg8d-e-732",
+      "at": "2026-12-15T08:29:30.349Z",
+      "actorType": "BOT",
+      "actorId": "bot_lead",
+      "runId": "run-mxofx8je-8-65g",
+      "payload": {
+        "error": null,
+        "files": []
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.cancelled"
+    }
+  ],
+  "artifacts": [],
+  "pipelines": {},
+  "config": {
+    "globalConcurrency": 4,
+    "botMaxConcurrency": {
+      "*": 2
+    },
+    "schedulerIntervalSec": 10,
+    "leaseSec": 300,
+    "maxAttempts": 3,
+    "retryBackoffSec": 60,
+    "approvalMode": "auto",
+    "maxReworks": 1,
+    "mergeOnReviewPass": false,
+    "llmPlanning": true,
+    "isolatedWorktrees": true
+  },
+  "botRoles": {
+    "lead": {
+      "botId": null,
+      "keywords": [
+        "负责人",
+        "主管",
+        "lead",
+        "lead bot",
+        "super"
+      ]
+    },
+    "architect": {
+      "botId": null,
+      "keywords": [
+        "架构",
+        "设计",
+        "architect",
+        "design"
+      ]
+    },
+    "developer": {
+      "botId": null,
+      "keywords": [
+        "开发",
+        "编码",
+        "工程师",
+        "develop",
+        "engineer",
+        "coding"
+      ]
+    },
+    "reviewer": {
+      "botId": null,
+      "keywords": [
+        "审核",
+        "审查",
+        "review",
+        "code review"
+      ]
+    },
+    "tester": {
+      "botId": null,
+      "keywords": [
+        "测试",
+        "test",
+        "qa"
+      ]
+    }
+  }
+}

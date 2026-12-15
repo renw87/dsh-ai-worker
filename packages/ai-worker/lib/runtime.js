@@ -85,6 +85,8 @@ export class TaskRuntime {
       try {
         const t = this.pod.tasks.get(r.podTaskId)
         if (t && ['queued', 'running', 'waiting', 'paused'].includes(t.status)) this.adapter.cancel(r, '重新派发前取消旧任务')
+        // retire the old ledger run here so reconcile never mistakes it for the issue's current execution
+        if (r.status !== RUN_STATUS.CANCELLED) await store.mutate((s) => s.updateRun(r.id, { status: RUN_STATUS.CANCELLED, finishedAt: nowIso(), error: '重新派发，旧任务已取消' }), false)
       } catch (e) { /* best effort */ }
     }
   }
@@ -337,6 +339,9 @@ export class TaskRuntime {
       if (uri) await store.mutate((s) => s.addArtifact({ taskId: issue.id, runId: run.id, type: this.adapter.artifactType(issue.taskType), name: issue.title + ' · 执行报告 #' + run.attempt, uri, botId: run.botId }))
     }
     if (!issue) return
+    // a superseded run (a newer dispatch is already active) must not move the issue's status
+    const superseded = store.runsOf(issue.id).some((x) => x.id !== run.id && ACTIVE_RUN_STATUSES.has(x.status))
+    if (superseded) { this.log?.('ai-worker: ' + issue.id + ' 的旧执行 ' + run.id + ' 已被新执行取代，仅更新账本'); return }
     const head = firstLine(result.summary, 140)
     const ref = (await store.artifactsOf(issue.id)).at(-1)?.uri
     const withRef = (t) => t + (ref ? '（详见 ' + ref + '）' : '')
