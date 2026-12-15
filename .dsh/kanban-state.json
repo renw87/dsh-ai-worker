@@ -1,5 +1,5 @@
 {
-  "version": 69,
+  "version": 76,
   "labels": [
     {
       "name": "缺陷",
@@ -165,6 +165,41 @@
           "who": "ai-worker",
           "at": "2026-12-15T08:41:20.119Z",
           "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:47:11.180Z",
+          "text": "手动重试，重新加入执行队列"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:47:11.211Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T08:47:23.111Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:47:23.113Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:49:01.491Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:49:51.480Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:51:31.495Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
         }
       ],
       "activity": [
@@ -242,14 +277,70 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T08:47:11.180Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:47:11.211Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:47:23.111Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:47:23.113Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:49:01.491Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T08:49:45.280Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:49:51.480Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:51:31.495Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 12,
+      "version": 20,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T08:41:20.119Z",
+      "updatedAt": "2026-12-15T08:51:31.495Z",
       "run": null
     }
   ],

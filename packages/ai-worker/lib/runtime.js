@@ -114,24 +114,31 @@ export class TaskRuntime {
 
   /** One dsh-bot task per issue: cancel live pod tasks that no active run references
    *  (left behind by re-dispatches before this rule existed). */
+  /** One dsh-bot task per issue, judged from dsh-bot's own live tasks (never from the ledger,
+   *  whose podTaskId write can lag a dispatch by a moment): for each issue keep the newest live
+   *  task and cancel the rest; cancel all of them only when the issue no longer exists or is
+   *  done/canceled. */
   async sweepOrphanPodTasks(store) {
     if (!this.pod || !this.pod.tasks || typeof this.pod.tasks.roots !== 'function') return
     try {
       const live = this.pod.tasks.roots(100).filter((t) => !t.endedAt && ['queued', 'running', 'waiting', 'paused'].includes(t.status))
-      const referenced = new Set(store.activeRuns().map((r) => r.podTaskId).filter(Boolean))
+      const byIssue = new Map()
       for (const t of live) {
         const m = (t.title || '').match(/\[(k-[a-z0-9-]+)\]/)
-        if (!m || referenced.has(t.id)) continue
-        // grace period: a task created moments ago belongs to a dispatch whose ledger write
-        // (podTaskId) may not have landed yet — never cancel it
-        if (t.createdAt && Date.now() - t.createdAt < 90 * 1000) continue
-        // an in_progress issue always keeps its newest live task (adoption / in-flight dispatch)
-        const issue = await this.kanban.getIssue(store.ws.id, m[1])
-        if (issue && issue.status === 'in_progress') {
-          const newest = live.filter((x) => (x.title || '').includes('[' + m[1] + ']')).at(-1)
-          if (newest && newest.id === t.id) continue
+        if (!m) continue
+        byIssue.set(m[1], [...(byIssue.get(m[1]) || []), t])
+      }
+      for (const [issueId, tasks] of byIssue) {
+        // grace period: a task created moments ago is never touched
+        if (tasks.some((t) => t.createdAt && Date.now() - t.createdAt < 90 * 1000)) continue
+        const issue = await this.kanban.getIssue(store.ws.id, issueId)
+        const gone = !issue || issue.status === 'canceled' || issue.status === 'done' || issue.archivedAt
+        const sorted = [...tasks].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+        const keep = gone ? [] : sorted.slice(-1)
+        for (const t of sorted) {
+          if (keep.includes(t)) continue
+          try { this.adapter.cancel({ podTaskId: t.id }, gone ? '议题已结束，取消遗留任务' : '清理多余的会话'); this.log?.('ai-worker: 取消多余的 dsh-bot 任务 ' + t.id) } catch (e) { /* best effort */ }
         }
-        try { this.adapter.cancel({ podTaskId: t.id }, '清理多余的会话') ; this.log?.('ai-worker: 取消多余的 dsh-bot 任务 ' + t.id) } catch (e) { /* best effort */ }
       }
     } catch (e) { /* best effort */ }
   }
