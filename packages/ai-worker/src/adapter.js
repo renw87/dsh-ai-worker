@@ -176,6 +176,8 @@ export class BotExecutionAdapter {
   }
 
   cancel(run, reason) {
+    // trace every cancel to stderr so wrongful stops can be attributed (pm2 error log)
+    try { console.error('[ai-worker] cancel pod task', run && run.podTaskId, '| reason:', reason, '| caller:', (new Error().stack || '').split('\n')[2]?.trim()) } catch (e) {}
     try { this.pod.tasks.control(run.podTaskId, 'cancel', 'ai-worker', reason || '用户取消') ; return true } catch (e) { this.warn('ai-worker: cancel failed ' + err(e)); return false }
   }
 

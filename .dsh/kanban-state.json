@@ -1,5 +1,5 @@
 {
-  "version": 80,
+  "version": 83,
   "labels": [
     {
       "name": "缺陷",
@@ -225,6 +225,21 @@
           "who": "ai-worker",
           "at": "2026-12-15T08:57:20.617Z",
           "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:05:16.466Z",
+          "text": "手动重试，重新加入执行队列"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:05:16.499Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:15:19.831Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
         }
       ],
       "activity": [
@@ -393,14 +408,35 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T09:05:16.466Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T09:05:16.499Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T09:15:19.831Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 25,
+      "version": 28,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T08:57:20.617Z",
+      "updatedAt": "2026-12-15T09:15:19.831Z",
       "run": null
     }
   ],
