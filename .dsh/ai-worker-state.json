@@ -1,83 +1,26 @@
 {
   "version": 1,
-  "seq": 11,
+  "seq": 4,
   "runs": [
     {
-      "id": "run-mxoieki2-1-6nu",
+      "id": "run-mxoitaqt-1-498",
       "attempt": 1,
-      "status": "CANCELLED",
-      "steps": [
-        {
-          "id": "step-mxoieki2-2-4cg",
-          "name": "接管重启前已在执行的 dsh-bot 任务",
-          "status": "running",
-          "detail": "task_bb336cbe5637",
-          "at": "2026-12-15T09:38:48.266Z"
-        },
-        {
-          "id": "step-mxoig1ct-4-2kj",
-          "name": "交付",
-          "status": "done",
-          "detail": "STATUS: done",
-          "at": "2026-12-15T09:39:56.765Z"
-        }
-      ],
-      "events": 0,
-      "leaseUntil": "2026-12-15T09:44:56.763Z",
-      "heartbeatAt": "2026-12-15T09:39:56.763Z",
-      "createdAt": "2026-12-15T09:38:48.266Z",
-      "updatedAt": "2026-12-15T09:49:46.792Z",
-      "startedAt": "2026-12-15T09:38:48.266Z",
-      "finishedAt": "2026-12-15T09:49:46.792Z",
-      "result": {
-        "summary": "STATUS: done\n\n自动化测试已在开发分支 `at/k-mxn4r7tl-3` 上补充并运行过，结果和缺陷都在报告里；重启后产出完好，但 shell 被禁用，没有再重跑一遍。\n- 新增测试：`packages/ai-worker/test/` 下的 `runtime.test.js`（10 个）、`rpc.test.js`（11 个）、`helpers.js` 夹具，`smoke.test.js` 固定了重试退避参数；已提交为 `26cac02`，只加测试文件，没改 `src/`，没合并 master，没 push。\n- 运行结果（重启前实际运行）：ai-worker 34 个测试，33 通过、0 失败、1 个 todo；pod 74 个，66 通过、8 失败，8 个都是改动前就失败的旧用例（pod-domain 断言上游提示词文本），与本分支无关。\n- 缺陷清单：D1（低）`team.setBotRole` 返回的 mapping 按角色名取 bot，结果错误，已用 todo 用例标出；D2（中，仅在 master 上）重新派发时把已失败的运行记录改成「已取消」，掩盖租约过期的原因；R1 开发分支落后 master 9 个提交，合入前需先变基。\n- 运行方式：仓库根目录 `pnpm test`；pod 用 `pnpm --filter pod test`。\n- 未做：task-board 没有单独补测试（已被 runtime / rpc 用例覆盖）；git worktree / merge 用假 shell 断言命令，没在真实仓库上跑。\n- 重启后（17:38）核对了测试文件、提交 `26cac02` 和分支指针都还在；dsh web 开放公网入口后 dsh-bot 禁用了 shell，所以第 2 条的数字是重启前那次运行的结果，没有重跑。\n\n完整报告：/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md",
-        "files": [
-          "/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md"
-        ],
-        "assumptions": [],
-        "unverified": [],
-        "verdict": "pass"
-      },
-      "error": "重新派发，旧任务已取消",
-      "podTaskId": "task_bb336cbe5637",
-      "sessionId": null,
-      "worktreePath": null,
-      "branch": null,
-      "taskId": "k-mxn4rqkz-5",
-      "workspaceId": "513dda1d-368a-4179-8ecc-d67ad3d808fe",
-      "botId": "bot_f42ccad6fd74",
-      "botName": "测试工程师",
-      "executorType": "BOT",
-      "executorId": "bot_f42ccad6fd74",
-      "taskType": "test",
-      "podStatus": "done"
-    },
-    {
-      "id": "run-mxoisomg-6-5nb",
-      "attempt": 2,
       "status": "RUNNING",
       "steps": [
         {
-          "id": "step-mxoisomg-7-4tl",
-          "name": "分配给 测试工程师",
-          "status": "done",
-          "detail": null,
-          "at": "2026-12-15T09:49:46.792Z"
-        },
-        {
-          "id": "step-mxoisoms-9-3n",
-          "name": "已交给 dsh-bot",
+          "id": "step-mxoitaqt-2-1bb",
+          "name": "接管重启前已在执行的 dsh-bot 任务",
           "status": "running",
           "detail": "task_91b425c4b1f2",
-          "at": "2026-12-15T09:49:46.804Z"
+          "at": "2026-12-15T09:50:15.461Z"
         }
       ],
       "events": 0,
-      "leaseUntil": "2026-12-15T09:54:46.792Z",
-      "heartbeatAt": "2026-12-15T09:49:46.804Z",
-      "createdAt": "2026-12-15T09:49:46.792Z",
-      "updatedAt": "2026-12-15T09:49:46.804Z",
-      "startedAt": "2026-12-15T09:49:46.804Z",
+      "leaseUntil": null,
+      "heartbeatAt": "2026-12-15T09:50:15.461Z",
+      "createdAt": "2026-12-15T09:50:15.461Z",
+      "updatedAt": "2026-12-15T09:50:15.461Z",
+      "startedAt": "2026-12-15T09:50:15.461Z",
       "finishedAt": null,
       "result": null,
       "error": null,
@@ -91,63 +34,21 @@
       "botName": "测试工程师",
       "executorType": "BOT",
       "executorId": "bot_f42ccad6fd74",
-      "taskType": "test",
-      "prompt": "你是 AI 研发团队中的测试工程师（测试工程师）。请完成下面这项看板任务。\n工作区: dsh-task&bot (/home/sandboxadm/Documents/dsh-task&bot)\n任务: [k-mxn4rqkz-5] 自动化测试：测试\n父任务: k-mxn4qv9b-1\n任务类型: test\n任务说明:\n在开发分支上补充并运行自动化测试。\n验收标准:\n- 编写或补充自动化测试\n- 运行测试并给出结果\n- 输出测试报告与缺陷清单\n工作目录: /home/sandboxadm/Documents/dsh-task&bot（本任务不涉及代码修改）\n要求:\n1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。\n2. 完整报告写入 /home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md（Markdown，该目录在你的工作区内，可直接写入），汇报里只写要点和该文件路径。\n3. 汇报（summary）第一行必须是 STATUS: done 或 STATUS: failed。\n4. 禁止合并到主分支/master，禁止 push 到受保护分支。"
+      "taskType": "test"
     }
   ],
   "events": [
     {
-      "id": "evt-mxoieki2-3-7ff",
-      "at": "2026-12-15T09:38:48.266Z",
+      "id": "evt-mxoitaqt-3-3w7",
+      "at": "2026-12-15T09:50:15.461Z",
       "actorType": "SYSTEM",
       "actorId": null,
-      "runId": "run-mxoieki2-1-6nu",
+      "runId": "run-mxoitaqt-1-498",
       "payload": {
-        "podTaskId": "task_bb336cbe5637"
+        "podTaskId": "task_91b425c4b1f2"
       },
       "taskId": "k-mxn4rqkz-5",
       "eventType": "run.adopted"
-    },
-    {
-      "id": "evt-mxoig1ct-5-51c",
-      "at": "2026-12-15T09:39:56.765Z",
-      "actorType": "BOT",
-      "actorId": "bot_f42ccad6fd74",
-      "runId": "run-mxoieki2-1-6nu",
-      "payload": {
-        "error": null,
-        "files": [
-          "/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md"
-        ]
-      },
-      "taskId": "k-mxn4rqkz-5",
-      "eventType": "run.succeeded"
-    },
-    {
-      "id": "evt-mxoisomg-8-48r",
-      "at": "2026-12-15T09:49:46.792Z",
-      "actorType": "SYSTEM",
-      "actorId": null,
-      "runId": "run-mxoisomg-6-5nb",
-      "payload": {
-        "botId": "bot_f42ccad6fd74"
-      },
-      "taskId": "k-mxn4rqkz-5",
-      "eventType": "run.queued"
-    },
-    {
-      "id": "evt-mxoisoms-a-75",
-      "at": "2026-12-15T09:49:46.804Z",
-      "actorType": "BOT",
-      "actorId": "bot_f42ccad6fd74",
-      "runId": "run-mxoisomg-6-5nb",
-      "payload": {
-        "podTaskId": "task_91b425c4b1f2",
-        "worktreePath": null,
-        "branch": null
-      },
-      "taskId": "k-mxn4rqkz-5",
-      "eventType": "run.started"
     }
   ],
   "artifacts": [],

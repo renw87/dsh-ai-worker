@@ -73,6 +73,30 @@ export class TaskRuntime {
   }
 
   /** task-board executor hook: try to start one bot-assigned issue right now. */
+  /** Re-run an issue inside its previous dsh-bot task: dsh-bot's 'retry' reopens the ended task and
+   *  queues a new run; the launcher reuses the task's session when it is still alive, so the bot
+   *  keeps its context. Returns false when there is no reusable task (first run) → normal dispatch. */
+  async reuseExistingPodTask(store, issue, bot, run) {
+    if (!this.pod || !this.pod.tasks || typeof this.pod.tasks.roots !== 'function') return false
+    try {
+      const previous = this.pod.tasks.roots(100)
+        .filter((t) => (t.title || '').includes('[' + issue.id + ']'))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0))
+      const last = previous[previous.length - 1]
+      if (!last) return false
+      if (!last.endedAt && ['queued', 'running', 'waiting', 'paused'].includes(last.status)) return false // already live
+      const out = this.pod.tasks.control(last.id, 'retry', 'ai-worker', '看板任务再次执行')
+      if (!out || out.ok === false) return false
+      await store.mutate((s) => {
+        s.updateRun(run.id, { status: RUN_STATUS.RUNNING, podTaskId: last.id, startedAt: nowIso(), heartbeatAt: nowIso() })
+        s.addStep(run.id, '复用原 dsh-bot 任务（原会话继续）', 'running', last.id)
+        s.addEvent({ taskId: issue.id, runId: run.id, eventType: 'run.reused_pod_task', actorType: 'SYSTEM', payload: { podTaskId: last.id } })
+      })
+      this.log?.('ai-worker: ' + issue.id + ' 复用原任务 ' + last.id + ' 再次执行')
+      return true
+    } catch (e) { return false }
+  }
+
   /** Cancel dsh-bot tasks from earlier runs of this issue that are still active (otherwise each
    *  re-dispatch leaves another live bot session behind). */
   async cancelOrphanPodTasks(store, taskId) {
@@ -234,6 +258,9 @@ export class TaskRuntime {
         s.addEvent({ taskId: issue.id, runId: r.id, eventType: 'run.queued', actorType: 'SYSTEM', payload: { botId: bot.id } })
         return r
       })
+      // re-running an issue reopens its existing dsh-bot task (same session, with its context)
+      // instead of creating a new task and a new session
+      if (await this.reuseExistingPodTask(store, issue, bot, run)) return true
       try {
         const out = await this.adapter.execute({ store, issue, bot, pipeline: store.pipelineOf(issue.id) })
         await store.mutate((s) => {
