@@ -103,7 +103,7 @@ export class BotExecutionAdapter {
   }
 
   /** Compose the brief handed to the bot (pure; exported for tests). */
-  buildBrief({ ws, issue, bot, worktree, upstream = [], pipeline }) {
+  buildBrief({ ws, issue, bot, worktree, upstream = [] }) {
     const type = issue.taskType || 'general'
     const role = ROLE_LABEL[type] || ROLE_LABEL.general
     const lines = [
@@ -111,7 +111,7 @@ export class BotExecutionAdapter {
       '',
       '工作区: ' + (ws.title || '') + ' (' + ws.path + ')',
       '任务: [' + issue.id + '] ' + issue.title,
-      issue.parentId ? '父任务: ' + issue.parentId + (pipeline && pipeline.title ? '（' + pipeline.title + '）' : '') : '',
+      issue.parentId ? '父任务: ' + issue.parentId : '',
       '任务类型: ' + type,
       '',
       '任务说明:',
@@ -131,7 +131,6 @@ export class BotExecutionAdapter {
       lines.push('', '上游交付物（请先阅读）:')
       for (const u of upstream) lines.push('- ' + u)
     }
-    if (pipeline && pipeline.lastDevBranch && type === 'test') lines.push('', '待测分支: ' + pipeline.lastDevBranch)
     lines.push('',
       '要求:',
       '1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。',
@@ -142,14 +141,14 @@ export class BotExecutionAdapter {
     return lines.filter((l) => l !== '').join('\n')
   }
 
-  async execute({ store, issue, bot, pipeline }) {
+  async execute({ store, issue, bot }) {
     const ws = store.ws
     const cfg = store.config()
     const type = issue.taskType || 'general'
     let worktree = null
     const git = cfg.isolatedWorktrees ? await this.isGit(ws) : false
     if (git && type === 'development') worktree = await this.ensureWorktree(ws, issue, { createBranch: true })
-    else if (git && (type === 'test' || type === 'review')) worktree = await this.ensureWorktree(ws, issue, { fromBranch: pipeline && pipeline.lastDevBranch ? 'at/' + pipeline.lastDevIssueId : null, createBranch: false })
+    else if (git && (type === 'test' || type === 'review')) worktree = await this.ensureWorktree(ws, issue, { createBranch: false })
 
     const upstream = []
     for (const depId of issue.blockedBy || []) {
@@ -157,7 +156,7 @@ export class BotExecutionAdapter {
       const dep = await this.kanban.getIssue(ws.id, depId)
       if (dep) for (const c of dep.comments || []) if (c.who === 'ai-worker' || c.who === 'bot') upstream.push('[' + depId + '] ' + c.text)
     }
-    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream, pipeline })
+    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream })
     const deliverable = type === 'design' ? '技术设计文档（Markdown）' : type === 'review' ? '审核报告与结论' : type === 'test' ? '测试报告' : '代码提交（任务分支）与实现说明'
 
     const res = await this.pod.createTask({

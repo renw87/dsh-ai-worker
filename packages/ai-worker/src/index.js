@@ -14,10 +14,8 @@
  */
 import { createStoreManager } from './store.js'
 import { BotRegistry } from './registry.js'
-import { WorkflowEngine } from './workflow.js'
 import { BotExecutionAdapter } from './adapter.js'
 import { TaskRuntime } from './runtime.js'
-import { createPlanner } from './llm-planner.js'
 import { createTools } from './tools.js'
 import { createRpc } from './rpc.js'
 import { registerDevTeamTemplate, ensureDevTeam } from './team-template.js'
@@ -59,21 +57,18 @@ export function apply(ctx, rawConfig) {
   const stores = createStoreManager({ fs, shell, warn })
   const registry = new BotRegistry({ pod, stores })
   const adapter = new BotExecutionAdapter({ shell, fs, pod, kanban, log, warn })
-  const workflow = new WorkflowEngine({ kanban, registry, log })
-  const runtime = new TaskRuntime({ stores, kanban, pod, registry, adapter, workflow, log, warn, workspaceRegistry: ctx.workspaceRegistry })
-  const planner = createPlanner({ get subagents() { return ctx.get('subagents') }, get agents() { return ctx.get('agents') }, warn })
+  const runtime = new TaskRuntime({ stores, kanban, pod, registry, adapter, log, warn, workspaceRegistry: ctx.workspaceRegistry })
 
   // ---- RPC for the browser half ----
-  const rpc = createRpc({ stores, kanban, pod, registry, runtime, workflow, planner, workspaceRegistry: ctx.workspaceRegistry, agents: { get list() { return ctx.get('agents')?.list?.() || [] }, get currentInitiator() { return ctx.get('agents')?.currentInitiator?.() } } })
+  const rpc = createRpc({ stores, kanban, pod, registry, runtime, workspaceRegistry: ctx.workspaceRegistry, agents: { get list() { return ctx.get('agents')?.list?.() || [] }, get currentInitiator() { return ctx.get('agents')?.currentInitiator?.() } } })
   ctx.effect(() => ctx.webServer.register({ kind: 'exact', path: '/dsh-ai-worker', handler: rpc.handle }), 'ai-worker: rpc')
 
   // ---- tools for the main agent ----
-  const tools = createTools({ runtime, workflow, planner, registry, stores, kanban, workspaceRegistry: ctx.workspaceRegistry, agents: { get list() { return ctx.get('agents')?.list?.() || [] }, get currentInitiator() { return ctx.get('agents')?.currentInitiator?.() } } })
-  for (const tool of tools.mainTools) { try { ctx.effect(() => ctx.tools.register(tool), 'ai-worker: tool ' + tool.name) } catch (e) { warn('register tool failed', tool.name, e) } }
+  const tools = createTools({ runtime, registry, stores, kanban, pod, workspaceRegistry: ctx.workspaceRegistry, agents: { get list() { return ctx.get('agents')?.list?.() || [] }, get currentInitiator() { return ctx.get('agents')?.currentInitiator?.() } } })
+  for (const tool of tools) { try { ctx.effect(() => ctx.tools.register(tool), 'ai-worker: tool ' + tool.name) } catch (e) { warn('register tool failed', tool.name, e) } }
 
   // ---- bind to kanban executor hook + dsh-bot extra tool (idempotent, retried until both exist) ----
   let boundKanban = false
-  let unbindPodTool = null
   let unbindTemplate = null
   let devTeamEnsured = false
   function bindServices() {
@@ -92,15 +87,9 @@ export function apply(ctx, rawConfig) {
       if (out.ok) log(out.created ? '已创建内置「AI 研发团队」（5 个岗位 Bot + 团队群）' : '内置「AI 研发团队」已存在')
       else warn('创建内置研发团队失败: ' + out.message)
     }
-    if (!unbindPodTool && live(ctx, 'pod') && typeof pod.registerTool === 'function') {
-      try {
-        unbindPodTool = pod.registerTool(tools.botExtra) || (() => {})
-        log('已向 dsh-bot 注册 create_subtask 工具')
-      } catch (e) { warn('register bot tool failed', e) }
-    }
   }
   bindServices()
-  ctx.effect(() => () => { try { unbindPodTool?.(); unbindTemplate?.() } catch (e) {} }, 'ai-worker: bot tool')
+  ctx.effect(() => () => { try { unbindTemplate?.() } catch (e) {} }, 'ai-worker: team template')
 
   // ---- scheduler ----
   const intervalMs = Math.max(3, Number(config.schedulerIntervalSec) || 10) * 1000
@@ -113,9 +102,9 @@ export function apply(ctx, rawConfig) {
   }, 'ai-worker: startup recovery')
 
   // make the runtime reachable to other plugins / tests
-  try { ctx.effect(() => ctx.provide('aiWorker', { runtime, registry, workflow, stores, rpc: rpc.handlers }), 'ai-worker: service') } catch (e) { /* non-fatal */ }
+  try { ctx.effect(() => ctx.provide('aiWorker', { runtime, registry, stores, rpc: rpc.handlers }), 'ai-worker: service') } catch (e) { /* non-fatal */ }
 
   log('已启动：' + (live(ctx, 'kanban') ? '看板已连接' : '等待扩展版 dsh-task-board') + '，' + (live(ctx, 'pod') ? 'dsh-bot 已连接' : '等待 dsh-bot'))
 }
 
-export { TaskRuntime, BotExecutionAdapter, WorkflowEngine, BotRegistry, createStoreManager }
+export { TaskRuntime, BotExecutionAdapter, BotRegistry, createStoreManager }

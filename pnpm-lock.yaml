@@ -38,15 +38,6 @@ importers:
 
   packages/pod: {}
 
-  packages/pod/packages/bundle:
-    dependencies:
-      pod-runtime:
-        specifier: workspace:*
-        version: link:../runtime
-      pod-ui:
-        specifier: workspace:*
-        version: link:../ui
-
   packages/pod/packages/domain: {}
 
   packages/pod/packages/runtime:

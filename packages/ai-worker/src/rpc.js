@@ -1,9 +1,9 @@
 /** HTTP RPC surface for the browser half: POST { method, args } → JSON. */
 import { TASK_TYPES, DEFAULT_CONFIG, DEFAULT_ROLES } from './store.js'
-import { staticPlan, normalizePlan } from './planner.js'
+import { criteriaFor } from './tools.js'
 import { submitRequirement, listPipelines, getPipeline } from './pipeline.js'
 
-export function createRpc({ stores, kanban, pod, registry, runtime, workflow, planner, workspaceRegistry, agents }) {
+export function createRpc({ stores, kanban, pod, registry, runtime, workspaceRegistry, agents }) {
   function sessionCwd() {
     try {
       const init = agents && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : undefined
@@ -26,11 +26,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workflow, pl
   async function snapshot(store) {
     const wsId = store.ws.id
     const issues = kanban ? await kanban.listIssues(wsId, (i) => (i.labels || []).includes('AI 任务') || i.assigneeType === 'bot') : []
-    const pipelines = Object.values(store.state.pipelines).map((p) => ({
-      ...p, processed: undefined,
-      parent: issues.find((i) => i.id === p.id) || null,
-      children: p.childIds.map((id) => issues.find((i) => i.id === id)).filter(Boolean),
-    }))
+    const pipelines = registry.available() ? listPipelines(pod) : []
     return {
       workspace: { id: wsId, title: store.ws.title, path: store.ws.path },
       issues,
@@ -92,15 +88,8 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workflow, pl
       const description = String((args && args.description) || '')
       const type = TASK_TYPES.includes(args.type) ? args.type : 'development'
       const store2 = store
-      if (args.mode === 'pipeline') {
-        if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用：请先安装 dsh-bot 并创建 Bot' }
-        const plan = args.plan ? normalizePlan(args.plan, { title, description })
-          : (args.useLlm ?? store2.config().llmPlanning) ? await planner.plan({ title, description, type, store: store2, registry })
-          : staticPlan({ title, description, type })
-        const pipeline = await workflow.createPipeline(store2, { title, description, type, priority: args.priority || 'high', plan })
-        void runtime.tick()
-        return { ok: true, parentId: pipeline.id, children: pipeline.children, plan: { summary: plan.summary, subtasks: plan.subtasks }, message: '已创建流水线（' + plan.subtasks.length + ' 个子任务）' }
-      }
+      // hand the requirement to the lead bot: it forms a team and coordinates the subtasks
+      if (args.mode === 'pipeline') return submitRequirement(pod, { title, description })
       const bot = (args.assigneeBotId && registry.get(args.assigneeBotId, store2)) || registry.pickFor(type, store2)
       if (!bot && registry.available()) return { ok: false, message: '没有匹配的 Bot，请先指定 Bot 或调整角色映射' }
       const out = await kanban.createIssue(store2.ws.id, {
@@ -111,15 +100,6 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workflow, pl
       })
       if (out.ok) { void runtime.tick(); return { ...out, issueId: out.issueId, bot: bot ? { id: bot.id, name: bot.name } : null } }
       return out
-    },
-
-    'team.previewPlan': async (args) => {
-      const store = await storeOf(args && args.workspaceId)
-      if (!store) return { ok: false, message: '没有可用的工作区' }
-      const title = String((args && args.title) || '').trim() || '（未命名需求）'
-      if (!args.useLlm || !registry.available()) return { ok: true, plan: staticPlan({ title, description: args.description || '', type: args.type || 'development' }) }
-      const plan = await planner.plan({ title, description: args.description || '', type: args.type || 'development', store, registry })
-      return { ok: true, plan }
     },
 
     'team.assignBot': async (args) => {
@@ -181,7 +161,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workflow, pl
       if (!store || !kanban) return { ok: false, message: '看板不可用' }
       const issue = await kanban.getIssue(store.ws.id, args.issueId)
       if (!issue) return { ok: false, message: '任务不存在' }
-      return { ok: true, issue, runs: store.runsOf(issue.id).reverse(), artifacts: store.artifactsOf(issue.id), events: store.state.events.filter((e) => e.taskId === issue.id).slice(-200).reverse(), pipeline: store.pipelineOf(issue.id) || store.pipeline(issue.id) }
+      return { ok: true, issue, runs: store.runsOf(issue.id).reverse(), artifacts: store.artifactsOf(issue.id), events: store.state.events.filter((e) => e.taskId === issue.id).slice(-200).reverse() }
     },
 
     'team.openBotTask': async (args) => {

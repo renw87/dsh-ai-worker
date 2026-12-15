@@ -1,36 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { staticPlan, normalizePlan, criteriaFor } from '../src/planner.js'
 import { parseVerdict, runStatusFromPod, firstLine } from '../src/pod-status.js'
 import { BotRegistry, scoreBotForRole } from '../src/registry.js'
-import { readyIssue, unblockDependents } from '../src/workflow.js'
 import { BotExecutionAdapter, worktreePathFor, branchFor } from '../src/adapter.js'
 import { WorkspaceStore, DEFAULT_ROLES, RUN_STATUS } from '../src/store.js'
-
-test('staticPlan: development produces design → dev → review + test with acyclic deps', () => {
-  const plan = staticPlan({ title: '权限模块', description: 'x' })
-  assert.equal(plan.subtasks.length, 4)
-  const byKey = Object.fromEntries(plan.subtasks.map((s) => [s.key, s]))
-  assert.deepEqual(byKey.dev.dependsOn, ['design'])
-  assert.deepEqual(byKey.review.dependsOn, ['dev'])
-  assert.deepEqual(byKey.test.dependsOn, ['dev'])
-  assert.ok(byKey.design.acceptanceCriteria.length >= 2)
-})
-
-test('normalizePlan: drops unknown/self/backward deps, fills criteria, dedupes keys', () => {
-  const out = normalizePlan({ subtasks: [
-    { key: 'a', type: 'design', title: 'A', dependsOn: ['zz', 'a'] },
-    { key: 'a', type: 'weird', title: 'B', dependsOn: ['a', 'c'] },
-    { key: 'c', type: 'test', title: 'C', dependsOn: ['a'] },
-  ] }, { title: 'T', description: '' })
-  assert.equal(out.subtasks.length, 3)
-  assert.equal(out.subtasks[1].key, 'a-2')
-  assert.equal(out.subtasks[1].type, 'general')
-  assert.deepEqual(out.subtasks[0].dependsOn, [])
-  assert.deepEqual(out.subtasks[1].dependsOn, ['a']) // 'c' is later → dropped
-  assert.deepEqual(out.subtasks[2].dependsOn, ['a'])
-  assert.deepEqual(out.subtasks[0].acceptanceCriteria, criteriaFor('design'))
-})
 
 test('parseVerdict reads explicit and implicit verdicts', () => {
   assert.equal(parseVerdict('STATUS: done\nVERDICT: fail\n问题很多'), 'fail')
@@ -66,16 +39,6 @@ test('BotRegistry picks bots by pinned id, then keywords, skipping chat-only bot
   store.state.botRoles.reviewer.botId = 'b1'
   assert.equal(reg.pickFor('review', store).id, 'b1', 'pinned id wins even for a talk bot (explicit user choice)')
   assert.ok(scoreBotForRole(bots[1], 'architect', store.state.botRoles) > scoreBotForRole(bots[2], 'architect', store.state.botRoles))
-})
-
-test('readyIssue / unblockDependents implement FINISH_TO_START', () => {
-  const byId = { a: { status: 'done' }, b: { status: 'todo' } }
-  assert.equal(readyIssue({ status: 'todo', blockedBy: ['a'] }, byId), true)
-  assert.equal(readyIssue({ status: 'todo', blockedBy: ['b'] }, byId), false)
-  assert.equal(readyIssue({ status: 'todo', blockedBy: ['a'], run: { status: 'running' } }, byId), false)
-  const issues = [{ id: 'x', status: 'backlog', blockedBy: ['a', 'b'] }, { id: 'y', status: 'backlog', blockedBy: ['a'] }]
-  assert.deepEqual(unblockDependents(issues, 'a'), ['y'])
-  assert.deepEqual(issues[0].blockedBy, ['b'])
 })
 
 test('adapter brief pins the worktree, acceptance criteria and the STATUS/VERDICT contract', () => {

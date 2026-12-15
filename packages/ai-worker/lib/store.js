@@ -71,7 +71,7 @@ export const ACTIVE_RUN_STATUSES = new Set([RUN_STATUS.QUEUED, RUN_STATUS.RUNNIN
 export function emptyState() {
   return {
     version: STORE_VERSION, seq: 1,
-    runs: [], events: [], artifacts: [], pipelines: {},
+    runs: [], events: [], artifacts: [],
     config: { ...DEFAULT_CONFIG, botMaxConcurrency: { ...DEFAULT_CONFIG.botMaxConcurrency } },
     botRoles: JSON.parse(JSON.stringify(DEFAULT_ROLES)),
   }
@@ -87,7 +87,6 @@ export function normalizeState(parsed) {
     runs: Array.isArray(parsed.runs) ? parsed.runs : [],
     events: Array.isArray(parsed.events) ? parsed.events : [],
     artifacts: Array.isArray(parsed.artifacts) ? parsed.artifacts : [],
-    pipelines: parsed.pipelines && typeof parsed.pipelines === 'object' ? parsed.pipelines : {},
     config: { ...base.config, ...cfg, botMaxConcurrency: { ...base.config.botMaxConcurrency, ...(cfg.botMaxConcurrency || {}) } },
     botRoles: { ...base.botRoles, ...(parsed.botRoles || {}) },
   }
@@ -121,7 +120,7 @@ export class WorkspaceStore {
 
   /** Expose the run/event/artifact helpers on the state object itself, so mutate((s) => s.createRun(...)) reads naturally. */
   attach(state) {
-    for (const name of ['createRun', 'updateRun', 'runsOf', 'activeRuns', 'activeRunsByBot', 'addStep', 'addEvent', 'addArtifact', 'artifactsOf', 'pipelineOf', 'pipeline', 'maxConcurrencyFor']) {
+    for (const name of ['createRun', 'updateRun', 'runsOf', 'activeRuns', 'activeRunsByBot', 'addStep', 'addEvent', 'addArtifact', 'artifactsOf', 'maxConcurrencyFor']) {
       Object.defineProperty(state, name, { value: this[name].bind(this), enumerable: false, writable: true })
     }
     return state
@@ -199,26 +198,12 @@ export class WorkspaceStore {
   }
   artifactsOf(taskId) { return this.state.artifacts.filter((a) => a.taskId === taskId) }
 
-  // ---- pipelines ----
-  pipelineOf(childId) {
-    for (const p of Object.values(this.state.pipelines)) if (p.childIds.includes(childId)) return p
-    return null
-  }
-  pipeline(id) { return this.state.pipelines[id] || null }
-
   config() { return this.state.config }
   maxConcurrencyFor(botId) {
     const c = this.state.config.botMaxConcurrency || {}
     const n = Number(botId && c[botId] !== undefined ? c[botId] : c['*'])
     return Number.isFinite(n) && n >= 0 ? n : DEFAULT_CONFIG.botMaxConcurrency['*']
   }
-}
-
-async function writeViaShell(shell, path, text, wsPath) {
-  const b64 = Buffer.from(String(text), 'utf8').toString('base64')
-  const dir = path.slice(0, path.lastIndexOf('/'))
-  const r = await shell.run({ command: 'mkdir -p ' + JSON.stringify(dir) + ' && printf %s ' + JSON.stringify(b64) + ' | base64 -d > ' + JSON.stringify(path), workdir: wsPath, cwd: wsPath, timeoutMs: 20000, stdoutMaxBytes: 4096 })
-  if (r.exitCode !== 0) throw new Error('state write fallback failed: ' + String(r.stderr && r.stderr.text))
 }
 
 export function createStoreManager({ fs, shell, warn }) {

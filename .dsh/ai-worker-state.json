@@ -1,28 +1,100 @@
 {
   "version": 1,
-  "seq": 4,
+  "seq": 14,
   "runs": [
     {
-      "id": "run-mxoitaqt-1-498",
+      "id": "run-mxoiv6bs-1-my",
       "attempt": 1,
-      "status": "RUNNING",
+      "status": "CANCELLED",
       "steps": [
         {
-          "id": "step-mxoitaqt-2-1bb",
+          "id": "step-mxoiv6bt-2-15q",
           "name": "接管重启前已在执行的 dsh-bot 任务",
           "status": "running",
           "detail": "task_91b425c4b1f2",
-          "at": "2026-12-15T09:50:15.461Z"
+          "at": "2026-12-15T09:51:43.049Z"
+        },
+        {
+          "id": "step-mxoixa47-4-12y",
+          "name": "交付",
+          "status": "done",
+          "detail": "STATUS: done",
+          "at": "2026-12-15T09:53:21.271Z"
         }
       ],
       "events": 0,
-      "leaseUntil": null,
-      "heartbeatAt": "2026-12-15T09:50:15.461Z",
-      "createdAt": "2026-12-15T09:50:15.461Z",
-      "updatedAt": "2026-12-15T09:50:15.461Z",
-      "startedAt": "2026-12-15T09:50:15.461Z",
-      "finishedAt": null,
-      "result": null,
+      "leaseUntil": "2026-12-15T09:58:21.269Z",
+      "heartbeatAt": "2026-12-15T09:53:21.269Z",
+      "createdAt": "2026-12-15T09:51:43.048Z",
+      "updatedAt": "2026-12-15T09:53:41.300Z",
+      "startedAt": "2026-12-15T09:51:43.049Z",
+      "finishedAt": "2026-12-15T09:53:41.300Z",
+      "result": {
+        "summary": "STATUS: done\n\n- 开发分支 `at/k-mxn4r7tl-3` 上已补自动化测试并提交（`26cac02`，只加测试文件，未改 src，未合并 master，未 push）：新增 helpers.js、runtime.test.js（10 个）、rpc.test.js（10 个，1 个标 todo），smoke.test.js 固定重试退避参数。\n- 运行结果：ai-worker 34 个，33 通过、0 失败、1 todo（缺陷 D1）；pod 74 个，66 通过、8 失败，8 个失败是改动前就有的 pod-domain 旧用例（断言上游提示词文本），与本分支无关。\n- 缺陷清单：D1（低）`team.setBotRole` 返回的 mapping 按角色名取 bot，结果错误（`packages/ai-worker/src/rpc.js:176`）；D2（中，master 上）重新派发时把已失败的运行记录改成「已取消」，合入 master 后会暴露，已有用例覆盖；R1 开发分支落后 master 9 个提交，合入前需先变基。\n- 本次是重启后的恢复执行：shell 被禁用（dsh web 对外开放），没有重跑测试，上面的数字是重启前实际运行的结果；已核对测试文件和提交都还在。\n- 未覆盖：工作树里的 workflow.test.js（18 个用例）不在上述 34 个之内，没有它的运行结果，本机跑一次 `pnpm test` 即可；task-board 没有单独补测试。\n- 完整报告：/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md",
+        "files": [
+          "/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md"
+        ],
+        "assumptions": [],
+        "unverified": [],
+        "verdict": "pass"
+      },
+      "error": "重新派发，旧任务已取消",
+      "podTaskId": "task_91b425c4b1f2",
+      "sessionId": null,
+      "worktreePath": null,
+      "branch": null,
+      "taskId": "k-mxn4rqkz-5",
+      "workspaceId": "513dda1d-368a-4179-8ecc-d67ad3d808fe",
+      "botId": "bot_f42ccad6fd74",
+      "botName": "测试工程师",
+      "executorType": "BOT",
+      "executorId": "bot_f42ccad6fd74",
+      "taskType": "test",
+      "podStatus": "done"
+    },
+    {
+      "id": "run-mxoixpkk-6-nn",
+      "attempt": 2,
+      "status": "CANCELLED",
+      "steps": [
+        {
+          "id": "step-mxoixpkk-7-d4",
+          "name": "分配给 测试工程师",
+          "status": "done",
+          "detail": null,
+          "at": "2026-12-15T09:53:41.300Z"
+        },
+        {
+          "id": "step-mxoixpl2-9-20u",
+          "name": "复用原 dsh-bot 任务（原会话继续）",
+          "status": "running",
+          "detail": "task_91b425c4b1f2",
+          "at": "2026-12-15T09:53:41.318Z"
+        },
+        {
+          "id": "step-mxoj5n1t-c-2uj",
+          "name": "结束：CANCELLED",
+          "status": "failed",
+          "detail": "STATUS: done",
+          "at": "2026-12-15T09:59:51.281Z"
+        }
+      ],
+      "events": 0,
+      "leaseUntil": "2026-12-15T10:04:51.281Z",
+      "heartbeatAt": "2026-12-15T09:59:51.281Z",
+      "createdAt": "2026-12-15T09:53:41.300Z",
+      "updatedAt": "2026-12-15T09:59:51.281Z",
+      "startedAt": "2026-12-15T09:53:41.318Z",
+      "finishedAt": "2026-12-15T09:59:51.281Z",
+      "result": {
+        "summary": "STATUS: done\n\n- 开发分支 `at/k-mxn4r7tl-3` 上已补自动化测试并提交（`26cac02`，只加测试文件，未改 src，未合并 master，未 push）：新增 helpers.js、runtime.test.js（10 个）、rpc.test.js（10 个，1 个标 todo），smoke.test.js 固定重试退避参数。\n- 运行结果：ai-worker 34 个，33 通过、0 失败、1 todo（缺陷 D1）；pod 74 个，66 通过、8 失败，8 个失败是改动前就有的 pod-domain 旧用例（断言上游提示词文本），与本分支无关。\n- 缺陷清单：D1（低）`team.setBotRole` 返回的 mapping 按角色名取 bot，结果错误（`packages/ai-worker/src/rpc.js:176`）；D2（中，master 上）重新派发时把已失败的运行记录改成「已取消」，合入 master 后会暴露，已有用例覆盖；R1 开发分支落后 master 9 个提交，合入前需先变基。\n- 本次是重启后的恢复执行：shell 被禁用（dsh web 对外开放），没有重跑测试，上面的数字是重启前实际运行的结果；已核对测试文件和提交都还在。\n- 未覆盖：工作树里的 workflow.test.js（18 个用例）不在上述 34 个之内，没有它的运行结果，本机跑一次 `pnpm test` 即可；task-board 没有单独补测试。\n- 完整报告：/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md",
+        "files": [
+          "/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md"
+        ],
+        "assumptions": [],
+        "unverified": [],
+        "verdict": null
+      },
       "error": null,
       "podTaskId": "task_91b425c4b1f2",
       "sessionId": null,
@@ -34,21 +106,89 @@
       "botName": "测试工程师",
       "executorType": "BOT",
       "executorId": "bot_f42ccad6fd74",
-      "taskType": "test"
+      "taskType": "test",
+      "waitingFlagged": true,
+      "podStatus": "stopped"
     }
   ],
   "events": [
     {
-      "id": "evt-mxoitaqt-3-3w7",
-      "at": "2026-12-15T09:50:15.461Z",
+      "id": "evt-mxoiv6bt-3-7js",
+      "at": "2026-12-15T09:51:43.049Z",
       "actorType": "SYSTEM",
       "actorId": null,
-      "runId": "run-mxoitaqt-1-498",
+      "runId": "run-mxoiv6bs-1-my",
       "payload": {
         "podTaskId": "task_91b425c4b1f2"
       },
       "taskId": "k-mxn4rqkz-5",
       "eventType": "run.adopted"
+    },
+    {
+      "id": "evt-mxoixa47-5-6kr",
+      "at": "2026-12-15T09:53:21.271Z",
+      "actorType": "BOT",
+      "actorId": "bot_f42ccad6fd74",
+      "runId": "run-mxoiv6bs-1-my",
+      "payload": {
+        "error": null,
+        "files": [
+          "/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md"
+        ]
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.succeeded"
+    },
+    {
+      "id": "evt-mxoixpkk-8-411",
+      "at": "2026-12-15T09:53:41.300Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxoixpkk-6-nn",
+      "payload": {
+        "botId": "bot_f42ccad6fd74"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.queued"
+    },
+    {
+      "id": "evt-mxoixpl2-a-3fa",
+      "at": "2026-12-15T09:53:41.318Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxoixpkk-6-nn",
+      "payload": {
+        "podTaskId": "task_91b425c4b1f2"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.reused_pod_task"
+    },
+    {
+      "id": "evt-mxoiycp3-b-2gj",
+      "at": "2026-12-15T09:54:11.271Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxoixpkk-6-nn",
+      "payload": {
+        "podStatus": "waiting"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.waiting_input"
+    },
+    {
+      "id": "evt-mxoj5n1t-d-3xs",
+      "at": "2026-12-15T09:59:51.281Z",
+      "actorType": "BOT",
+      "actorId": "bot_f42ccad6fd74",
+      "runId": "run-mxoixpkk-6-nn",
+      "payload": {
+        "error": null,
+        "files": [
+          "/home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md"
+        ]
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.cancelled"
     }
   ],
   "artifacts": [],

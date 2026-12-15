@@ -1,5 +1,5 @@
 {
-  "version": 95,
+  "version": 99,
   "labels": [
     {
       "name": "缺陷",
@@ -12,30 +12,6 @@
     {
       "name": "改进",
       "color": "#4ea7fc"
-    },
-    {
-      "name": "phase-1",
-      "color": "#6f7ce8"
-    },
-    {
-      "name": "phase-2",
-      "color": "#22b889"
-    },
-    {
-      "name": "phase-3",
-      "color": "#f0bf00"
-    },
-    {
-      "name": "phase-4",
-      "color": "#1687f8"
-    },
-    {
-      "name": "phase-5",
-      "color": "#e8833a"
-    },
-    {
-      "name": "phase-6",
-      "color": "#9aa4b2"
     },
     {
       "name": "ai-team",
@@ -114,7 +90,7 @@
       "id": "k-mxn4rqkz-5",
       "title": "自动化测试：测试",
       "description": "在开发分支上补充并运行自动化测试。",
-      "status": "in_progress",
+      "status": "blocked",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -285,6 +261,21 @@
           "who": "ai-worker",
           "at": "2026-12-15T09:49:46.765Z",
           "text": "已交给 测试工程师 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:53:21.273Z",
+          "text": "完成: STATUS: done"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:53:41.273Z",
+          "text": "已交给 测试工程师 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:54:11.271Z",
+          "text": "Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中"
         }
       ],
       "activity": [
@@ -549,14 +540,42 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T09:53:21.273Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "done"
+        },
+        {
+          "at": "2026-12-15T09:53:33.987Z",
+          "kind": "status",
+          "by": "user",
+          "from": "done",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T09:53:41.273Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T09:54:11.271Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 39,
+      "version": 43,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T09:49:46.765Z",
+      "updatedAt": "2026-12-15T09:54:11.271Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -564,7 +583,7 @@
         "executor": "bot",
         "assigneeId": "bot_f42ccad6fd74"
       },
-      "acceptedAt": "2026-12-15T09:39:56.767Z"
+      "acceptedAt": "2026-12-15T09:53:21.273Z"
     }
   ],
   "batches": [

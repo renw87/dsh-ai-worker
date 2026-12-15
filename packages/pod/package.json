@@ -4,8 +4,7 @@
   "description": "aibot-fans/dsh-bot 源码并入（Apache-2.0）。未改动业务代码；剔除了 AGPL 的 Computer Use 小助手与 CC BY-NC-SA 的鲸鱼娘图标（改为通用 SVG）。见 NOTICE 与 VENDORING.md。",
   "type": "module",
   "scripts": {
-    "build": "pnpm -r --filter ./packages/pod/packages/* run build",
-    "test": "node --test \"packages/pod/packages/*/test/*.test.ts\""
+    "build": "pnpm --filter ./packages/* run build"
   },
   "license": "Apache-2.0"
 }
