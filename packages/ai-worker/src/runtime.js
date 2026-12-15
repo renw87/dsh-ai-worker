@@ -65,6 +65,22 @@ export class TaskRuntime {
   }
 
   /** task-board executor hook: try to start one bot-assigned issue right now. */
+  /** Cancel dsh-bot tasks from earlier runs of this issue that are still active (otherwise each
+   *  re-dispatch leaves another live bot session behind). */
+  async cancelOrphanPodTasks(store, taskId) {
+    if (!this.pod || !this.pod.tasks) return
+    for (const r of store.runsOf(taskId)) {
+      if (!r.podTaskId || r.status === RUN_STATUS.RUNNING || r.status === RUN_STATUS.QUEUED) {
+        if (!r.podTaskId) continue
+        // the run is marked active in our ledger but a new dispatch is starting: it is an orphan
+      }
+      try {
+        const t = this.pod.tasks.get(r.podTaskId)
+        if (t && ['queued', 'running', 'waiting', 'paused'].includes(t.status)) this.adapter.cancel(r, '重新派发前取消旧任务')
+      } catch (e) { /* best effort */ }
+    }
+  }
+
   /** A todo issue whose run still says 'running' (no live TaskRun behind it) is a stale marker: clear it. */
   async clearStaleRun(store, issue) {
     if (!issue || !issue.run || issue.run.status !== 'running') return issue
@@ -142,10 +158,15 @@ export class TaskRuntime {
       return false
     }
     if (!this.capacityFor(store, bot)) return false
+    // retry back-off: a failed run schedules the next attempt no earlier than retryNotBefore
+    const lastFailed = store.runsOf(issue.id).filter((r) => r.status === RUN_STATUS.FAILED && r.retryNotBefore).at(-1)
+    if (lastFailed && Date.now() < new Date(lastFailed.retryNotBefore).getTime()) return false
     this.claiming.add(issue.id)
     try {
       const claimed = await this.kanban.claimForBot(store.ws.id, issue.id, bot.id, bot.name)
       if (!claimed || !claimed.ok) return false
+      // one session per task: cancel dsh-bot tasks left active by earlier runs of this issue
+      await this.cancelOrphanPodTasks(store, issue.id)
       const cfg = store.config()
       const run = await store.mutate((s) => {
         const r = s.createRun({ taskId: issue.id, workspaceId: store.ws.id, botId: bot.id, botName: bot.name, executorType: 'BOT', executorId: bot.id, taskType: issue.taskType || 'general', leaseUntil: new Date(Date.now() + cfg.leaseSec * 1000).toISOString() })
@@ -193,6 +214,8 @@ export class TaskRuntime {
       if (since < cfg.leaseSec * 1000 || liveSession) {
         if (since < cfg.leaseSec * 1000) await store.mutate((s) => s.updateRun(run.id, { heartbeatAt: nowIso(), leaseUntil: new Date(Date.now() + cfg.leaseSec * 1000).toISOString() }), false)
       } else if (st.status === RUN_STATUS.RUNNING && !paused) {
+        // the pod task is considered dead: stop it so it cannot linger as an orphan session
+        try { this.adapter.cancel(run, '租约过期') } catch (e) {}
         await this.finishRun(store, run, { status: RUN_STATUS.FAILED, error: '执行超过 ' + cfg.leaseSec + ' 秒无进展且会话已不活跃（租约过期）' })
         continue
       }
@@ -294,8 +317,13 @@ export class TaskRuntime {
       if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
     } else if (status === RUN_STATUS.FAILED) {
       const retry = run.attempt < cfg.maxAttempts
-      await this.kanban.setStatus(run.workspaceId, issue.id, retry ? 'todo' : 'blocked', { by: 'system', resetRun: true, comment: withRef('失败（第 ' + run.attempt + ' 次）: ' + (head || outcome.error || '未知原因')) + (retry ? '，将自动重试' : '，已达最大重试次数，请人工处理') })
-      if (retry) this.kanban.scheduleBatch?.(await this.kanban.storeOf(run.workspaceId))
+      // back-off before the next attempt so a failing bot cannot spin up session after session
+      const base = Number(cfg.retryBackoffSec) || 0
+      const delaySec = base <= 0 ? 0 : base * (run.attempt <= 1 ? 1 : run.attempt === 2 ? 4 : 8)
+      if (retry) await store.mutate((s) => s.updateRun(run.id, { retryNotBefore: new Date(Date.now() + delaySec * 1000).toISOString() }), false)
+      await this.kanban.setStatus(run.workspaceId, issue.id, retry ? 'todo' : 'blocked', { by: 'system', resetRun: true, comment: withRef('失败（第 ' + run.attempt + ' 次）: ' + (head || outcome.error || '未知原因')) + (retry ? (delaySec > 0 ? '，' + (delaySec >= 60 ? Math.round(delaySec / 60) + ' 分钟' : delaySec + ' 秒') + '后自动重试' : '，将自动重试') : '，已达最大重试次数，请人工处理') })
+      // the pod task may still be alive (e.g. lease expiry): stop it so no orphan session remains
+      try { this.adapter.cancel(run, '执行失败，取消旧任务') } catch (e) {}
     } else if (status === RUN_STATUS.CANCELLED) {
       await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', resetRun: true, comment: '已取消: ' + (outcome.error || '用户或 dsh-bot 停止了任务') })
     }

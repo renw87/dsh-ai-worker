@@ -208,7 +208,7 @@ test('rework loop: a failed review creates a rework + re-review task, bounded by
 
 test('failures retry up to maxAttempts then block; waiting input blocks and resumes; cancel works', async () => {
   const { kanban, pod, team, call, store } = await boot()
-  await call('team.setConfig', { workspaceId: WS.id, patch: { maxAttempts: 2 } })
+  await call('team.setConfig', { workspaceId: WS.id, patch: { maxAttempts: 2, retryBackoffSec: 0 } })
   const single = await call('team.createTask', { workspaceId: WS.id, title: '单独任务', description: 'x', mode: 'single', type: 'development' })
   const id = single.issueId
   await team.runtime.tick()
