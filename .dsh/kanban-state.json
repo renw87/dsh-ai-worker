@@ -1,5 +1,5 @@
 {
-  "version": 29,
+  "version": 31,
   "labels": [
     {
       "name": "缺陷",
@@ -173,7 +173,7 @@
       "id": "k-mxn4r1k7-2",
       "title": "架构设计：测试",
       "description": "输出技术方案、数据模型和接口定义，并拆分开发工作。",
-      "status": "todo",
+      "status": "in_progress",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -214,6 +214,11 @@
           "who": "user",
           "at": "2026-12-15T06:24:38.940Z",
           "text": "继续执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T07:52:04.195Z",
+          "text": "已交给 Super-agent 执行"
         }
       ],
       "activity": [
@@ -249,14 +254,21 @@
           "by": "user",
           "from": "blocked",
           "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:52:04.195Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 6,
+      "version": 7,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-15T06:25:01.433Z",
+      "updatedAt": "2026-12-15T07:52:04.195Z",
       "run": {
         "batchId": null,
         "subagentId": null,

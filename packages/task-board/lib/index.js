@@ -1633,6 +1633,15 @@ export function apply(ctx) {
           return handlers['kanban.accept']({ workspaceId: store.ws.id, id: args.id, pass: false, report: args.reason })
         }),
 
+      toolDef('kanban_delete_issue', '删除看板上的一个议题（不可恢复；会同时解除其他议题对它的依赖）。', // [ai-worker extension]
+        { id: str('议题 id'), version: { type: 'number', description: '可选乐观锁版本号' } },
+        ['id'],
+        async (args, exec) => {
+          const store = await toolStore(exec)
+          if (!store) return { ok: false, message: '无法解析工作区' }
+          return handlers['kanban.deleteIssue']({ workspaceId: store.ws.id, id: args.id, version: args.version })
+        }),
+
       toolDef('kanban_retry_issue', '重置一张失败/受阻议题的重试计数并重新加入待执行队列（立即派发）。',
         { id: str('议题 id') }, ['id'],
         async (args, exec) => {
