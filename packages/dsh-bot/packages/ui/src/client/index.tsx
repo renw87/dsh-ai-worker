@@ -55,7 +55,7 @@ export function apply(ctx: ClientContext): void {
     'pod-ui: sidebar entry',
   )
   ctx.effect(
-    () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, inject: () => ({ locale, slots: ctx.slots }) }, PodApp)),
+    () => ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, inject: () => ({ locale, slots: ctx.slots, workspaces: ctx.get('workspaces'), uiWorkspace: ctx.get('uiWorkspace') }) }, PodApp)),
     'pod-ui: main panel',
   )
   ctx.effect(

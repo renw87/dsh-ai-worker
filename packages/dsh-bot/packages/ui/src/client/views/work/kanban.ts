@@ -10,7 +10,7 @@ import * as React from 'react'
  */
 let loading: Promise<boolean> | null = null
 
-export function ensureKanban(slots: unknown): Promise<boolean> {
+export function ensureKanban(slots: unknown, workspaces?: unknown, uiWorkspace?: unknown): Promise<boolean> {
   const w = window as any
   if (w.__AI_TEAM_BOARD__) return Promise.resolve(true)
   if (loading) return loading
@@ -28,7 +28,7 @@ export function ensureKanban(slots: unknown): Promise<boolean> {
     try { new Function(code)() } finally { w.__ModuleLoader__ = saved }
     if (!captured) throw new Error('看板包没有注册模块')
     const mod = captured.factory((name: string) => (name === 'react' ? React : undefined))
-    mod.apply({ get: (n: string) => (n === 'slots' ? slots : undefined), slots, effect: (fn: () => unknown) => fn() })
+    mod.apply({ get: (n: string) => (n === 'slots' ? slots : n === 'workspaces' ? workspaces : n === 'uiWorkspace' ? uiWorkspace : undefined), slots, workspaces, uiWorkspace, effect: (fn: () => unknown) => fn() })
     if (!w.__AI_TEAM_BOARD__) throw new Error('看板包激活后未暴露组件')
     return true
   })().catch((e) => { loading = null; throw e })

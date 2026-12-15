@@ -6,14 +6,14 @@ import { ensureKanban } from './kanban.ts'
  * 保留上游全部功能（五列、拖拽、右键、仪表盘、甘特图），不弹全屏浮层。
  * 对话标题行的「任务看板」按钮仍然打开全屏浮层版本，互不影响。
  */
-export function BoardView(props: { readonly slots?: unknown }) {
+export function BoardView(props: { readonly slots?: unknown; readonly workspaces?: unknown; readonly uiWorkspace?: unknown }) {
   const [ready, setReady] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [Comp, setComp] = useState<any>(null)
 
   useEffect(() => {
     let alive = true
-    void ensureKanban(props.slots).then(() => {
+    void ensureKanban(props.slots, props.workspaces, props.uiWorkspace).then(() => {
       if (!alive) return
       setReady(true)
       const B = (window as any).__AI_TEAM_BOARD__

@@ -6,7 +6,13 @@ const React = require('react')
 function apply(ctx) {
   const slots = ctx.get('slots')
   const timer = ctx.get('timer')
-    const workspacesSvc = ctx.get('workspaces')
+    // [ai-team extension] DSH 的 workspaces 服务没有 listDirectory（目录浏览在 uiWorkspace 上）
+    const workspacesSvc = (() => {
+      const ws = ctx.get('workspaces')
+      if (ws && typeof ws.listDirectory === 'function') return ws
+      const ui = ctx.get('uiWorkspace')
+      return ui || ws
+    })()
     const sessionsSvc = ctx.get('sessions')
     const el = React.createElement
 
@@ -1520,13 +1526,15 @@ function apply(ctx) {
       }
 
       const addWorkspace = async () => {
-        // web 部署使用 browse 能力（无 native 系统选择器）：打开内置目录浏览对话框
-        if (!workspacesSvc || !workspacesSvc.listDirectory) { setMsg('当前环境不支持目录浏览'); return }
+        // [ai-team extension] 目录服务不可用时也打开弹窗（可手动输入路径），不再直接拒绝
         setWsPicker({ cwd: null, listing: null, input: '', err: '' })
-        try {
-          const listing = await workspacesSvc.listDirectory()
-          setWsPicker({ cwd: listing.path, listing, input: listing.path, err: '' })
-        } catch (e) { setWsPicker(p => ({ ...p, err: '读取目录失败: ' + String(e) })) }
+        if (workspacesSvc && typeof workspacesSvc.listDirectory === 'function') {
+          try {
+            const listing = await workspacesSvc.listDirectory()
+            setWsPicker({ cwd: listing.path, listing, input: listing.path, err: '' })
+            return
+          } catch (e) { setWsPicker(p => ({ ...p, err: '读取目录失败（可手动输入路径）: ' + String(e) })) }
+        }
       }
 
       const wsGo = async (path) => {

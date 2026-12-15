@@ -111,7 +111,7 @@ function useRoomHousekeeping(): void {
  * 宽屏是三栏：侧栏、中间的对话（或页面查看器）、右侧详情。
  * 手机上一次一页：不在对话里时是列表，进了对话是对话，页面查看器和详情盖在上面整页显示，系统的返回一层层退回来。
  */
-function Layout({ workView, setWorkView, slots }: { readonly workView: 'pipeline' | 'board' | null; readonly setWorkView: (v: 'pipeline' | 'board' | null) => void; readonly slots?: unknown }) {
+function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }: { readonly workView: 'pipeline' | 'board' | null; readonly setWorkView: (v: 'pipeline' | 'board' | null) => void; readonly slots?: unknown; readonly workspaces?: unknown; readonly uiWorkspace?: unknown }) {
   const app = useApp()
   const nav = useNav()
   const narrow = useNarrow()
@@ -120,7 +120,7 @@ function Layout({ workView, setWorkView, slots }: { readonly workView: 'pipeline
   useRoomHousekeeping()
   useMobileBack(app, narrow)
   // 中间一栏：开着页面查看器就是它，不然是对话。
-  const center = workView === 'pipeline' ? <PipelineView /> : workView === 'board' ? <BoardView slots={slots} /> : nav.page !== null ? <PageViewer key={nav.page.id} pageId={nav.page.id} version={nav.page.version} /> : <Conversation />
+  const center = workView === 'pipeline' ? <PipelineView /> : workView === 'board' ? <BoardView slots={slots} workspaces={workspaces} uiWorkspace={uiWorkspace} /> : nav.page !== null ? <PageViewer key={nav.page.id} pageId={nav.page.id} version={nav.page.version} /> : <Conversation />
   if (narrow) {
     return (
       <div className="pod-layout pod-layout-narrow">

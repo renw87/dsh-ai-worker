@@ -5139,7 +5139,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		* 用根路径会拿到 nginx 的 404 HTML → "Unexpected token '<'"）。
 		*/
 		let loading = null;
-		function ensureKanban(slots) {
+		function ensureKanban(slots, workspaces, uiWorkspace) {
 			const w = window;
 			if (w.__AI_TEAM_BOARD__) return Promise.resolve(true);
 			if (loading) return loading;
@@ -5168,8 +5168,10 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				}
 				if (!captured) throw new Error("看板包没有注册模块");
 				captured.factory((name) => name === "react" ? react : void 0).apply({
-					get: (n) => n === "slots" ? slots : void 0,
+					get: (n) => n === "slots" ? slots : n === "workspaces" ? workspaces : n === "uiWorkspace" ? uiWorkspace : void 0,
 					slots,
+					workspaces,
+					uiWorkspace,
 					effect: (fn) => fn()
 				});
 				if (!w.__AI_TEAM_BOARD__) throw new Error("看板包激活后未暴露组件");
@@ -25903,7 +25905,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			const [Comp, setComp] = (0, react.useState)(null);
 			(0, react.useEffect)(() => {
 				let alive = true;
-				ensureKanban(props.slots).then(() => {
+				ensureKanban(props.slots, props.workspaces, props.uiWorkspace).then(() => {
 					if (!alive) return;
 					setReady(true);
 					const B = window.__AI_TEAM_BOARD__;
@@ -37529,7 +37531,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		* 宽屏是三栏：侧栏、中间的对话（或页面查看器）、右侧详情。
 		* 手机上一次一页：不在对话里时是列表，进了对话是对话，页面查看器和详情盖在上面整页显示，系统的返回一层层退回来。
 		*/
-		function Layout({ workView, setWorkView, slots }) {
+		function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }) {
 			const app = useApp();
 			const nav = useNav();
 			const narrow = useNarrow();
@@ -37539,7 +37541,11 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			useEscapeClosesPanel();
 			useRoomHousekeeping();
 			useMobileBack(app, narrow);
-			const center = workView === "pipeline" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PipelineView, {}) : workView === "board" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BoardView, { slots }) : nav.page !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageViewer, {
+			const center = workView === "pipeline" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PipelineView, {}) : workView === "board" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BoardView, {
+				slots,
+				workspaces,
+				uiWorkspace
+			}) : nav.page !== null ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PageViewer, {
 				pageId: nav.page.id,
 				version: nav.page.version
 			}, nav.page.id) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Conversation, {});
@@ -37634,7 +37640,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				key: PANEL_ID,
 				inject: () => ({
 					locale,
-					slots: ctx.slots
+					slots: ctx.slots,
+					workspaces: ctx.get("workspaces"),
+					uiWorkspace: ctx.get("uiWorkspace")
 				})
 			}, PodApp)), "pod-ui: main panel");
 			ctx.effect(() => reopenAfterUpdate(() => {
