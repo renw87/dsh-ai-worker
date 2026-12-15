@@ -232,7 +232,7 @@ export class PodRuntime {
     this.bots = new BotService({ db, bus: this.bus, audit: this.audit, now })
     this.seeds = new SeedPersonas({ db, bots: this.bots, language: () => this.language.get() })
     this.seeds.register(LEAD_PERSONA, () => LEAD_BOT_ID)
-    this.seeds.register(X_PERSONA, () => xBot(db, this.bots)?.id)
+    // [ai-worker extension] the X (Twitter) integration is disabled in this build: do not seed the X bot
     this.teams = new TeamService({ db, bus: this.bus, bots: this.bots, audit: this.audit, now })
     this.notifications = new NotificationService({ db, bus: this.bus, settings: () => this.settings.get(), room: (roomId) => this.rooms.get(roomId), now })
     this.sessions = new SessionFactory({

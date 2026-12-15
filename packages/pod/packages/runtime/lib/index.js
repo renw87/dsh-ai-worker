@@ -8448,40 +8448,7 @@ const X_BOT = {
 	},
 	toolProfile: "research"
 };
-/**
-* X 情报员的默认人设各版（第 1、2 版那时还没有英文）。人设还是哪一版原文的，出了新版就换上；改过的在 bot 详情里显示“默认已更新”。
-*/
-const X_PERSONA = {
-	id: "x",
-	versions: [
-		same(xPersona("Pod 的 X 工具只能读数据和管理监控，不能发推、点赞；用户要发推时，说明要用共用浏览器。")),
-		same(xPersona("Pod 自带的 twitter_ 工具只能读数据和管理监控。会话里有别的 X 写工具（发推、点赞、转推、关注）时，用户明确要求就直接用它们做；没有的话，说明发推要用共用浏览器。")),
-		{
-			zh: xPersona("dsh-bot 自带的 twitter_ 工具只能读数据和管理监控。会话里有别的 X 写工具（发推、点赞、转推、关注）时，用户明确要求就直接用它们做；没有的话，说明发推要用共用浏览器。"),
-			en: xPersonaEn("dsh-bot's built-in twitter_ tools can only read data and manage monitoring. If the session has other X write tools (post, like, repost, follow), use them when the user explicitly asks; otherwise explain that posting needs the shared browser.")
-		},
-		{
-			zh: xPersona("要发推、回复、引用、删推、点赞、转推或关注时，用 x_ 开头的工具做，用的是用户在 dsh-bot 浏览器里登录的 X 账号；只在用户明确要求时做，按设置可能要用户先批准。没登录时请用户在 设置 → 通用 → X 账号 里登录。twitter_ 开头的工具只读数据和管理监控。"),
-			en: xPersonaEn("To post, reply, quote, delete a post, like, repost or follow, use the tools whose names start with x_; they act as the X account the user signed in to in dsh-bot's browser. Do it only when the user explicitly asks; depending on settings the user may need to approve first. If no account is signed in, ask the user to sign in under Settings → General → X account. The twitter_ tools only read data and manage monitoring.")
-		},
-		{
-			zh: xPersona("要发推、回复、引用、删推、点赞、转推、关注这类改东西的事，或者要读私信、加密聊天、书签这类只有登录账号才看得到的内容，用 x_ 开头的工具，用的是用户在 dsh-bot 浏览器里登录的 X 账号；改东西只在用户明确要求时做，按设置可能要用户先批准。没登录时请用户在 设置 → 通用 → X 账号 里登录。公开的数据照旧用 twitter_ 开头的工具查，别拿用户的账号大量读。"),
-			en: xPersonaEn("To change things on X (post, reply, quote, delete a post, like, repost, follow) or to read what only the signed-in account can see (DMs, encrypted chats, bookmarks), use the tools whose names start with x_; they act as the X account the user signed in to in dsh-bot's browser. Change things only when the user explicitly asks; depending on settings the user may need to approve first. If no account is signed in, ask the user to sign in under Settings → General → X account. Keep using the twitter_ tools for public data, and don't do heavy reading with the user's account.")
-		},
-		{
-			zh: xPersona(WRITE_LINE),
-			en: xPersonaEn(WRITE_LINE_EN)
-		}
-	],
-	released: 6
-};
-/** 那时只有中文的版本：英文也记成同一段。 */
-function same(text) {
-	return {
-		zh: text,
-		en: text
-	};
-}
+xPersona("Pod 的 X 工具只能读数据和管理监控，不能发推、点赞；用户要发推时，说明要用共用浏览器。"), xPersona("Pod 自带的 twitter_ 工具只能读数据和管理监控。会话里有别的 X 写工具（发推、点赞、转推、关注）时，用户明确要求就直接用它们做；没有的话，说明发推要用共用浏览器。"), xPersona("dsh-bot 自带的 twitter_ 工具只能读数据和管理监控。会话里有别的 X 写工具（发推、点赞、转推、关注）时，用户明确要求就直接用它们做；没有的话，说明发推要用共用浏览器。"), xPersonaEn("dsh-bot's built-in twitter_ tools can only read data and manage monitoring. If the session has other X write tools (post, like, repost, follow), use them when the user explicitly asks; otherwise explain that posting needs the shared browser."), xPersona("要发推、回复、引用、删推、点赞、转推或关注时，用 x_ 开头的工具做，用的是用户在 dsh-bot 浏览器里登录的 X 账号；只在用户明确要求时做，按设置可能要用户先批准。没登录时请用户在 设置 → 通用 → X 账号 里登录。twitter_ 开头的工具只读数据和管理监控。"), xPersonaEn("To post, reply, quote, delete a post, like, repost or follow, use the tools whose names start with x_; they act as the X account the user signed in to in dsh-bot's browser. Do it only when the user explicitly asks; depending on settings the user may need to approve first. If no account is signed in, ask the user to sign in under Settings → General → X account. The twitter_ tools only read data and manage monitoring."), xPersona("要发推、回复、引用、删推、点赞、转推、关注这类改东西的事，或者要读私信、加密聊天、书签这类只有登录账号才看得到的内容，用 x_ 开头的工具，用的是用户在 dsh-bot 浏览器里登录的 X 账号；改东西只在用户明确要求时做，按设置可能要用户先批准。没登录时请用户在 设置 → 通用 → X 账号 里登录。公开的数据照旧用 twitter_ 开头的工具查，别拿用户的账号大量读。"), xPersonaEn("To change things on X (post, reply, quote, delete a post, like, repost, follow) or to read what only the signed-in account can see (DMs, encrypted chats, bookmarks), use the tools whose names start with x_; they act as the X account the user signed in to in dsh-bot's browser. Change things only when the user explicitly asks; depending on settings the user may need to approve first. If no account is signed in, ask the user to sign in under Settings → General → X account. Keep using the twitter_ tools for public data, and don't do heavy reading with the user's account."), xPersona(WRITE_LINE), xPersonaEn(WRITE_LINE_EN);
 function xBotDraft(language = currentLanguage()) {
 	return language === "en" ? X_BOT_EN : X_BOT;
 }
@@ -37077,7 +37044,6 @@ var PodRuntime = class {
 			language: () => this.language.get()
 		});
 		this.seeds.register(LEAD_PERSONA, () => LEAD_BOT_ID);
-		this.seeds.register(X_PERSONA, () => xBot(db, this.bots)?.id);
 		this.teams = new TeamService({
 			db,
 			bus: this.bus,
