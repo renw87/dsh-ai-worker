@@ -108,6 +108,11 @@ export class TaskRuntime {
         s.addEvent({ taskId: issue.id, runId: r.id, eventType: 'run.adopted', actorType: 'SYSTEM', payload: { podTaskId: podTask.id } })
       })
       this.log?.('ai-worker: ' + issue.id + ' 接管了已在执行的 dsh-bot 任务 ' + podTask.id)
+      // the bot session died with the previous process: let dsh-bot resume the same task
+      // (same session when it can, a fresh turn otherwise) instead of leaving it stalled
+      if (!this.sessionLive({ podTaskId: podTask.id }, podTask)) {
+        try { this.pod.tasks.control(podTask.id, 'resume', 'ai-worker', '服务重启后继续执行') ; this.log?.('ai-worker: 已让 dsh-bot 继续执行 ' + podTask.id) } catch (e) { /* best effort */ }
+      }
       return true
     } catch (e) { return false }
   }
@@ -290,6 +295,14 @@ export class TaskRuntime {
         const status = isDelivered(podTask.status) ? RUN_STATUS.SUCCEEDED : runStatusFromPod(podTask.status)
         await this.finishRun(store, run, { status, result, podStatus: podTask.status })
         continue
+      }
+      // restart recovery: the pod task is still 'running' but its session is gone → resume once
+      if (st.status === RUN_STATUS.RUNNING && podTask.status === 'running' && !this.sessionLive(run, podTask) && !run.resumedAfterRestart) {
+        try {
+          this.pod.tasks.control(run.podTaskId, 'resume', 'ai-worker', '服务重启后继续执行')
+          await store.mutate((s) => { s.updateRun(run.id, { resumedAfterRestart: true }); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.resumed', actorType: 'SYSTEM', payload: { podTaskId: run.podTaskId } }) }, false)
+          this.log?.('ai-worker: 重启后继续执行 ' + run.podTaskId)
+        } catch (e) { /* best effort */ }
       }
       // live state → mirror waiting/running on the kanban
       if (st.status === RUN_STATUS.WAITING_INPUT && !run.waitingFlagged) {
