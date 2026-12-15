@@ -201,6 +201,16 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'pipeline' 
         </p>
       )}
       <div className="pod-side-scroll">
+        <div className="pod-side-group" role="group" aria-label={t('工作区')}>
+          <button type="button" className="pod-side-row" onClick={() => setWorkView('pipeline')} title={collapsed ? t('流水线') : undefined}>
+            <Icon name="compose" size={18} />
+            {collapsed ? null : <span className="pod-side-row-title">{t('流水线')}</span>}
+          </button>
+          <button type="button" className="pod-side-row" onClick={() => setWorkView('board')} title={collapsed ? t('任务看板') : undefined}>
+            <Icon name="sidebar" size={18} />
+            {collapsed ? null : <span className="pod-side-row-title">{t('任务看板')}</span>}
+          </button>
+        </div>
         {sections.pinned.length === 0 ? null : (
           <>
             <SectionHead title={tc('置顶', '状态')} collapsed={collapsed} drop={drag.head(SIDEBAR_PINNED)} />
@@ -244,14 +254,6 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'pipeline' 
         {moreButton(groupList.hidden, more.groups, () => setMore({ ...more, groups: !more.groups }))}
       </div>
       <div className="pod-side-bottom">
-        <button type="button" className="pod-side-row" onClick={() => setWorkView('pipeline')} title={collapsed ? t('流水线') : undefined}>
-          <Icon name="compose" size={18} />
-          {collapsed ? null : <span className="pod-side-row-title">{t('流水线')}</span>}
-        </button>
-        <button type="button" className="pod-side-row" onClick={() => setWorkView('board')} title={collapsed ? t('任务看板') : undefined}>
-          <Icon name="sidebar" size={18} />
-          {collapsed ? null : <span className="pod-side-row-title">{t('任务看板')}</span>}
-        </button>
         <button type="button" className="pod-side-row" onClick={() => app.openSettings('general')} title={collapsed ? t('设置') : undefined}>
           <Icon name="settings" size={18} />
           {collapsed ? null : <span className="pod-side-row-title">{t('设置')}</span>}

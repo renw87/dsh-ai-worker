@@ -36843,6 +36843,36 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "pod-side-scroll",
 						children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+								className: "pod-side-group",
+								role: "group",
+								"aria-label": t("工作区"),
+								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+									type: "button",
+									className: "pod-side-row",
+									onClick: () => setWorkView("pipeline"),
+									title: collapsed ? t("流水线") : void 0,
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "compose",
+										size: 18
+									}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "pod-side-row-title",
+										children: t("流水线")
+									})]
+								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+									type: "button",
+									className: "pod-side-row",
+									onClick: () => setWorkView("board"),
+									title: collapsed ? t("任务看板") : void 0,
+									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+										name: "sidebar",
+										size: 18
+									}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+										className: "pod-side-row-title",
+										children: t("任务看板")
+									})]
+								})]
+							}),
 							sections.pinned.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(SectionHead, {
 								title: tc("置顶", "状态"),
 								collapsed,
@@ -36918,48 +36948,19 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "pod-side-bottom",
-						children: [
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "pod-side-row",
-								onClick: () => setWorkView("pipeline"),
-								title: collapsed ? t("流水线") : void 0,
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "compose",
-									size: 18
-								}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "pod-side-row-title",
-									children: t("流水线")
-								})]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "pod-side-row",
-								onClick: () => setWorkView("board"),
-								title: collapsed ? t("任务看板") : void 0,
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "sidebar",
-									size: 18
-								}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "pod-side-row-title",
-									children: t("任务看板")
-								})]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "pod-side-row",
-								onClick: () => app.openSettings("general"),
-								title: collapsed ? t("设置") : void 0,
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
-									name: "settings",
-									size: 18
-								}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-									className: "pod-side-row-title",
-									children: t("设置")
-								})]
-							}),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)(UpdateButton, { collapsed })
-						]
+						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
+							type: "button",
+							className: "pod-side-row",
+							onClick: () => app.openSettings("general"),
+							title: collapsed ? t("设置") : void 0,
+							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
+								name: "settings",
+								size: 18
+							}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "pod-side-row-title",
+								children: t("设置")
+							})]
+						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(UpdateButton, { collapsed })]
 					})
 				]
 			});
