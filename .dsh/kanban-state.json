@@ -1,5 +1,5 @@
 {
-  "version": 83,
+  "version": 87,
   "labels": [
     {
       "name": "缺陷",
@@ -114,7 +114,7 @@
       "id": "k-mxn4rqkz-5",
       "title": "自动化测试：测试",
       "description": "在开发分支上补充并运行自动化测试。",
-      "status": "blocked",
+      "status": "in_progress",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -240,6 +240,26 @@
           "who": "ai-worker",
           "at": "2026-12-15T09:15:19.831Z",
           "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:25:21.618Z",
+          "text": "手动重试，重新加入执行队列"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:25:21.651Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:30:54.985Z",
+          "text": "失败（第 1 次）: 未知原因，1 分钟后自动重试"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T09:31:54.984Z",
+          "text": "已交给 Super-agent 执行"
         }
       ],
       "activity": [
@@ -429,15 +449,49 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T09:25:21.618Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T09:25:21.651Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T09:30:54.985Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T09:31:54.984Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 28,
+      "version": 32,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T09:15:19.831Z",
-      "run": null
+      "updatedAt": "2026-12-15T09:31:54.984Z",
+      "run": {
+        "batchId": null,
+        "subagentId": null,
+        "status": "running",
+        "executor": "bot",
+        "assigneeId": "bot_lead"
+      }
     }
   ],
   "batches": [

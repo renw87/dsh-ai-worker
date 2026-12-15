@@ -1,34 +1,34 @@
 {
   "version": 1,
-  "seq": 6,
+  "seq": 11,
   "runs": [
     {
-      "id": "run-mxoh7rn3-1-7g0",
+      "id": "run-mxohxlk8-1-7ik",
       "attempt": 1,
       "status": "CANCELLED",
       "steps": [
         {
-          "id": "step-mxoh7rn3-2-e6",
+          "id": "step-mxohxlk8-2-7d",
           "name": "接管重启前已在执行的 dsh-bot 任务",
           "status": "running",
-          "detail": "task_e0a4da76fabe",
-          "at": "2026-12-15T09:05:31.311Z"
+          "detail": "task_136c4e2edf8f",
+          "at": "2026-12-15T09:25:36.488Z"
         },
         {
-          "id": "step-mxohkdqt-4-3l4",
-          "name": "结束：CANCELLED",
+          "id": "step-mxoi4fbc-4-5na",
+          "name": "结束：FAILED",
           "status": "failed",
           "detail": null,
-          "at": "2026-12-15T09:15:19.829Z"
+          "at": "2026-12-15T09:30:54.984Z"
         }
       ],
       "events": 0,
-      "leaseUntil": "2026-12-15T09:20:19.818Z",
-      "heartbeatAt": "2026-12-15T09:15:19.818Z",
-      "createdAt": "2026-12-15T09:05:31.311Z",
-      "updatedAt": "2026-12-15T09:15:19.829Z",
-      "startedAt": "2026-12-15T09:05:31.311Z",
-      "finishedAt": "2026-12-15T09:15:19.829Z",
+      "leaseUntil": "2026-12-15T09:35:54.983Z",
+      "heartbeatAt": "2026-12-15T09:30:54.983Z",
+      "createdAt": "2026-12-15T09:25:36.488Z",
+      "updatedAt": "2026-12-15T09:31:55.012Z",
+      "startedAt": "2026-12-15T09:25:36.488Z",
+      "finishedAt": "2026-12-15T09:31:55.012Z",
       "result": {
         "summary": "",
         "files": [],
@@ -36,8 +36,8 @@
         "unverified": [],
         "verdict": null
       },
-      "error": null,
-      "podTaskId": "task_e0a4da76fabe",
+      "error": "重新派发，旧任务已取消",
+      "podTaskId": "task_136c4e2edf8f",
       "sessionId": null,
       "worktreePath": null,
       "branch": null,
@@ -48,34 +48,103 @@
       "executorType": "BOT",
       "executorId": "bot_lead",
       "taskType": "test",
-      "podStatus": "stopped"
+      "podStatus": "failed",
+      "retryNotBefore": "2026-12-15T09:31:54.984Z"
+    },
+    {
+      "id": "run-mxoi5pms-6-nq",
+      "attempt": 2,
+      "status": "RUNNING",
+      "steps": [
+        {
+          "id": "step-mxoi5pms-7-4hf",
+          "name": "分配给 Super-agent",
+          "status": "done",
+          "detail": null,
+          "at": "2026-12-15T09:31:55.012Z"
+        },
+        {
+          "id": "step-mxoi5pn6-9-40n",
+          "name": "已交给 dsh-bot",
+          "status": "running",
+          "detail": "task_8c5fc5a816a7",
+          "at": "2026-12-15T09:31:55.026Z"
+        }
+      ],
+      "events": 0,
+      "leaseUntil": "2026-12-15T09:36:55.012Z",
+      "heartbeatAt": "2026-12-15T09:31:55.026Z",
+      "createdAt": "2026-12-15T09:31:55.012Z",
+      "updatedAt": "2026-12-15T09:31:55.026Z",
+      "startedAt": "2026-12-15T09:31:55.026Z",
+      "finishedAt": null,
+      "result": null,
+      "error": null,
+      "podTaskId": "task_8c5fc5a816a7",
+      "sessionId": null,
+      "worktreePath": null,
+      "branch": null,
+      "taskId": "k-mxn4rqkz-5",
+      "workspaceId": "513dda1d-368a-4179-8ecc-d67ad3d808fe",
+      "botId": "bot_lead",
+      "botName": "Super-agent",
+      "executorType": "BOT",
+      "executorId": "bot_lead",
+      "taskType": "test",
+      "prompt": "你是 AI 研发团队中的测试工程师（Super-agent）。请完成下面这项看板任务。\n工作区: dsh-task&bot (/home/sandboxadm/Documents/dsh-task&bot)\n任务: [k-mxn4rqkz-5] 自动化测试：测试\n父任务: k-mxn4qv9b-1\n任务类型: test\n任务说明:\n在开发分支上补充并运行自动化测试。\n验收标准:\n- 编写或补充自动化测试\n- 运行测试并给出结果\n- 输出测试报告与缺陷清单\n工作目录: /home/sandboxadm/Documents/dsh-task&bot（本任务不涉及代码修改）\n要求:\n1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。\n2. 完整报告写入 /home/sandboxadm/Pod/ai-worker/reports/k-mxn4rqkz-5.md（Markdown，该目录在你的工作区内，可直接写入），汇报里只写要点和该文件路径。\n3. 汇报（summary）第一行必须是 STATUS: done 或 STATUS: failed。\n4. 禁止合并到主分支/master，禁止 push 到受保护分支。"
     }
   ],
   "events": [
     {
-      "id": "evt-mxoh7rn4-3-6fw",
-      "at": "2026-12-15T09:05:31.312Z",
+      "id": "evt-mxohxlk8-3-1vf",
+      "at": "2026-12-15T09:25:36.488Z",
       "actorType": "SYSTEM",
       "actorId": null,
-      "runId": "run-mxoh7rn3-1-7g0",
+      "runId": "run-mxohxlk8-1-7ik",
       "payload": {
-        "podTaskId": "task_e0a4da76fabe"
+        "podTaskId": "task_136c4e2edf8f"
       },
       "taskId": "k-mxn4rqkz-5",
       "eventType": "run.adopted"
     },
     {
-      "id": "evt-mxohkdqt-5-628",
-      "at": "2026-12-15T09:15:19.829Z",
+      "id": "evt-mxoi4fbc-5-2sc",
+      "at": "2026-12-15T09:30:54.984Z",
       "actorType": "BOT",
       "actorId": "bot_lead",
-      "runId": "run-mxoh7rn3-1-7g0",
+      "runId": "run-mxohxlk8-1-7ik",
       "payload": {
         "error": null,
         "files": []
       },
       "taskId": "k-mxn4rqkz-5",
-      "eventType": "run.cancelled"
+      "eventType": "run.failed"
+    },
+    {
+      "id": "evt-mxoi5pms-8-1tf",
+      "at": "2026-12-15T09:31:55.012Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxoi5pms-6-nq",
+      "payload": {
+        "botId": "bot_lead"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.queued"
+    },
+    {
+      "id": "evt-mxoi5pn6-a-6qh",
+      "at": "2026-12-15T09:31:55.026Z",
+      "actorType": "BOT",
+      "actorId": "bot_lead",
+      "runId": "run-mxoi5pms-6-nq",
+      "payload": {
+        "podTaskId": "task_8c5fc5a816a7",
+        "worktreePath": null,
+        "branch": null
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.started"
     }
   ],
   "artifacts": [],

@@ -210,7 +210,9 @@ export class TaskRuntime {
 
   async startRun(store, issue) {
     if (this.claiming.has(issue.id)) return false
-    const bot = this.registry.get(issue.assigneeId, store) || this.registry.pickFor(issue.taskType, store)
+    let bot = this.registry.get(issue.assigneeId, store) || this.registry.pickFor(issue.taskType, store)
+    // the lead bot orchestrates; it must not be the executor when a role bot fits the task type
+    if (bot && bot.botRole === 'lead') { const roleBot = this.registry.pickFor(issue.taskType, store); if (roleBot && roleBot.id !== bot.id) bot = roleBot }
     if (!bot || !bot.enabled) {
       await this.kanban.setStatus(store.ws.id, issue.id, 'blocked', { by: 'system', comment: '没有可用的 Bot（请在 dsh-bot 中创建并启用对应的 Bot，或调整 AI Worker的角色映射）' })
       return false
@@ -279,6 +281,16 @@ export class TaskRuntime {
       }
       const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
       if (!issue) { try { this.adapter.cancel(run, '看板议题已删除') } catch (e) {} ; await this.finishRun(store, run, { status: RUN_STATUS.CANCELLED, error: '看板议题已删除' }); continue }
+      // dsh-bot's watchdog stopped the task ("已停下等处理"): the bot circled without reporting.
+      // Keep the same task and session; block the issue for a human decision (retry in dsh-bot resumes
+      // the same session) instead of failing and re-dispatching into a brand-new session.
+      if (podTask.status === 'stopped' && !podTask.endedAt) {
+        if (!run.waitingFlagged) {
+          await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.WAITING_INPUT, waitingFlagged: true }); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.watchdog_stopped', actorType: 'SYSTEM', payload: { note: podTask.note || null } }) }, false)
+          await this.kanban.setStatus(run.workspaceId, run.taskId, 'blocked', { by: 'system', comment: 'dsh-bot 看门狗已停止该任务（' + (podTask.note || '长时间没有汇报') + '）。已在原会话中保留现场：在 dsh-bot 的任务对话里点「重试」即从原会话继续，或在这里取消。' })
+        }
+        continue
+      }
       if (isDelivered(podTask.status) || podTask.status === 'failed' || podTask.status === 'cancelled' || podTask.status === 'stopped') {
         const result = this.adapter.getResult(podTask)
         // 'review' = the bot delivered and awaits acceptance inside dsh-bot: that is a
