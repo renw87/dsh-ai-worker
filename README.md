@@ -1,4 +1,4 @@
-# DSH AI Worker — AI 员工平台
+# dsh-ai-worker — DSH AI 员工平台
 
 把 DSH 变成一个由 AI 员工组成的研发团队：你提需求，**主 bot 组建团队、拆分任务、分派给各岗位 Bot 执行**，所有任务、执行过程和交付物都在**一个看板**里管理，任务可以 24×7 运行并在重启后自动恢复。
 
@@ -13,7 +13,7 @@
 | **AI Worker** `dsh-ai-worker` | 编排层：Bot 注册表、任务调度与派发、执行记录（Run/Step/Event/Artifact）、租约与重启恢复、会话复用、对话工具 | 自研，Apache-2.0 |
 | **dsh-bot**（`packages/pod`） | Bot 身份、记忆、会话、团队协作、看门狗；提供「AI Worker」工作台界面 | 上游 Apache-2.0 源码并入，剔除 AGPL/非商用素材（见 `packages/pod/VENDORING.md`） |
 
-三者打包为**一个组合包** `dsh-ai-worker-bundle`，侧栏只有一个入口 **「AI Worker」**。
+三者打包为**一个组合包**（`dsh-ai-worker-bundle`，即本仓库根目录），安装后侧栏只有一个入口 **「AI Worker」**。
 
 ## 界面
 
@@ -27,15 +27,18 @@
 要求：Node ≥ 24、pnpm、DSH ≥ 0.2.1-rc.2 且 < 0.3.0。
 
 ```sh
-# 若装过上游 dsh-task-board 或 @aibot_fans/dsh-bot，先移除（同名插件只能装一个）
+# 1. 克隆仓库
+git clone https://github.com/<你的账号>/dsh-ai-worker.git && cd dsh-ai-worker
+
+# 2. 若装过上游 dsh-task-board 或 @aibot_fans/dsh-bot，先移除（同名插件只能装一个）
 dsh plugin --profile web remove dsh-task-board
 dsh plugin --profile web remove @aibot_fans/dsh-bot
 
-# 构建并以 link: 方式安装本组合包（已内置 dsh-bot，不必单独安装）
+# 3. 构建并以 link: 方式安装本组合包（已内置 dsh-bot，不必单独安装）
 pnpm install && pnpm build && pnpm test
-dsh plugin --profile web add link:/绝对路径/dsh-task&bot
+dsh plugin --profile web add link:"$(pwd)"
 
-# 重启 web profile，然后关闭并重新打开浏览器标签页
+# 4. 重启 web profile，然后关闭并重新打开浏览器标签页
 ```
 
 验证：侧栏出现「AI Worker」；打开后底部显示「看板已连接」「dsh-bot · N 个 Bot」。首次启动会自动创建 **AI 研发团队**（研发负责人、架构师、开发工程师、代码审核员、测试工程师）。
@@ -96,6 +99,9 @@ pnpm test         # 单元测试 + 端到端冒烟（真实宿主代码 + 模拟
 ## 开源与许可
 
 本项目以 **Apache License 2.0** 开源（见 `LICENSE`），欢迎提交 Issue 与 PR。
+
+仓库 `dsh-ai-worker` 是一个 pnpm 工作区：根目录是组合包 `dsh-ai-worker-bundle`（只含插件行配置），
+`packages/ai-worker` 是同名插件 `dsh-ai-worker`（宿主），`packages/task-board` 与 `packages/pod` 是并入的两个上游项目。
 
 **致谢** — 本项目站在两个开源项目之上，特此致谢：
 
