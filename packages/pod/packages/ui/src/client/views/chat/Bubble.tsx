@@ -12,7 +12,7 @@ const QUOTE_CHARS = 160
 
 export function authorName(author: string, bots: ReadonlyMap<string, Bot>): string {
   if (author === OWNER) return t('你')
-  if (author === POD) return 'dsh-bot'
+  if (author === POD) return 'AI Worker'
   return bots.get(author)?.name ?? t('已删除的 bot')
 }
 

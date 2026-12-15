@@ -22865,7 +22865,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		const QUOTE_CHARS = 160;
 		function authorName$1(author, bots) {
 			if (author === "owner") return t("你");
-			if (author === "pod") return "dsh-bot";
+			if (author === "pod") return "AI Worker";
 			return bots.get(author)?.name ?? t("已删除的 bot");
 		}
 		/** 一行的类名：一组话的第一条上面留出空，最后一条下面给尾巴留出空。 */
@@ -24931,7 +24931,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		// src/client/views/chat/PinnedBar.tsx
 		function whoSaid(author, bots) {
 			if (author === "owner") return t("你");
-			if (author === "pod") return "dsh-bot";
+			if (author === "pod") return "AI Worker";
 			return bots.get(author)?.name ?? t("已删除的 bot");
 		}
 		/** 置顶消息在条上和列表里的那行字：去掉常见的 Markdown 记号（标题、列表、引用、粗体、代码、链接），压成一行。 */
@@ -25270,7 +25270,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		}
 		// src/client/views/Onboarding.tsx
 		const STEPS = [
-			"认识 dsh-bot",
+			"认识 AI Worker",
 			"建一个团队",
 			"先登录常用网站",
 			"通知"
@@ -25307,7 +25307,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						step === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "pod-stack",
 							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", { children: t("欢迎使用 dsh-bot") }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", { children: t("欢迎使用 AI Worker") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("dsh-bot 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("默认自治：bot 自己判断、直接推进，只在四种情况找你——要你本人才能过的验证（扫码、手机上确认，或者没给密码的登录）、要做不可撤回的对外操作、被安全规则拦下、遇到没有默认值的歧义。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("做的过程都在“任务”里，可以随时暂停、停止，或直接对任务说话。自我优化的改动都记在“进化日志”里，可以一键回滚。") }),
