@@ -1,19 +1,16 @@
 /**
- * 流水线数据层：把需求投喂给主 bot（dsh-bot 的 Super-agent），并读取它建队执行的
- * 任务树用于可视化。主 bot 负责建队、拆计划、派活、验收、汇总——本模块只做
- * 「投喂 + 镜像」，不重复实现那套编排。
+ * Requirement intake: hand a requirement to the lead bot (dsh-bot's Super-agent), which forms a
+ * team (AI 研发团队) and coordinates the work inside dsh-bot. The kanban remains the ledger for
+ * single tasks; this is the "give it to the team" path used from the conversation tool.
  */
-
 export const OWNER = 'owner'
 
-/** 主 bot 的主对话房间（没有则创建）。 */
 export function leadRoom(pod) {
-  const rooms = pod.rooms
+  const rooms = pod && pod.rooms
   if (rooms && typeof rooms.ensureLeadRoom === 'function') return rooms.ensureLeadRoom()
   return null
 }
 
-/** 以用户身份把研发需求发给主 bot，由它组队执行。返回 { ok, messageId }。 */
 export function submitRequirement(pod, { title, description }) {
   const room = leadRoom(pod)
   if (!room) return { ok: false, message: '主 bot 对话不可用' }
@@ -29,59 +26,5 @@ export function submitRequirement(pod, { title, description }) {
   ].join('\n')
   const message = pod.rooms.post(room.id, { author: OWNER, kind: 'text', body, data: { source: 'ai-worker', title } })
   if (!message) return { ok: false, message: '投递失败' }
-  return { ok: true, messageId: message.id, roomId: room.id }
-}
-
-const ACTIVE = new Set(['queued', 'running', 'waiting', 'review'])
-
-function taskView(t) {
-  return {
-    id: t.id, rootId: t.rootId, parentId: t.parentId, title: t.title, kind: t.kind,
-    status: t.status, stage: t.stage, ownerBotId: t.ownerBotId, level: t.level,
-    acceptance: (t.acceptance || []).map((a) => ({ text: a.text, done: a.done })),
-    dependsOn: t.dependsOn || [], deliverable: t.deliverable, note: t.note,
-    result: t.result ? { summary: t.result.summary, files: t.result.files } : null,
-    endedAt: t.endedAt, endReason: t.endReason, createdAt: t.createdAt, updatedAt: t.updatedAt,
-  }
-}
-
-function botName(pod, botId) {
-  if (!botId) return null
-  try { return pod.bots.get(botId)?.name || botId } catch (e) { return botId }
-}
-
-function pipelineView(pod, root) {
-  const tree = pod.tasks.tree(root.id).map((t) => ({ ...taskView(t), ownerName: botName(pod, t.ownerBotId) }))
-  const snapshot = (() => { try { return pod.tasks.snapshot(root.id) } catch (e) { return null } })()
-  const active = tree.filter((t) => ACTIVE.has(t.status)).length
-  const done = tree.filter((t) => t.status === 'done').length
-  return {
-    id: root.id, title: root.title, status: root.status, stage: root.stage,
-    ownerName: botName(pod, root.ownerBotId),
-    createdAt: root.createdAt, updatedAt: root.updatedAt,
-    children: tree, total: tree.length, done, active,
-    question: snapshot?.question ? { title: snapshot.question.title, detail: snapshot.question.detail } : null,
-    groupRoomId: snapshot?.groupRoomId || null,
-  }
-}
-
-/** 列出研发流水线（有子任务或组队的根任务），最新在前。 */
-export function listPipelines(pod) {
-  const roots = pod.tasks.roots(50).filter((t) => !t.standing)
-  return roots.map((root) => pipelineView(pod, root)).filter((p) => p.total > 0 || p.status !== 'done')
-}
-
-export function getPipeline(pod, rootId) {
-  const root = pod.tasks.get(rootId)
-  if (!root) return null
-  const view = pipelineView(pod, root)
-  // 群聊动态（任务群或主对话的最近消息）
-  let messages = []
-  try {
-    const roomId = view.groupRoomId || root.roomId
-    if (roomId && pod.rooms && typeof pod.rooms.messages === 'function') {
-      messages = (pod.rooms.messages(roomId, { limit: 30 }) || []).map((m) => ({ id: m.id, author: m.author, kind: m.kind, body: m.body, at: m.createdAt }))
-    }
-  } catch (e) { /* best effort */ }
-  return { ...view, messages }
+  return { ok: true, messageId: message.id, roomId: room.id, message: '已交给主 bot，它会在 dsh-bot 中组建团队并推进；进度见群组与任务看板' }
 }

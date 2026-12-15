@@ -1,7 +1,7 @@
 /** HTTP RPC surface for the browser half: POST { method, args } → JSON. */
 import { TASK_TYPES, DEFAULT_CONFIG, DEFAULT_ROLES } from './store.js'
 import { criteriaFor } from './tools.js'
-import { submitRequirement, listPipelines, getPipeline } from './pipeline.js'
+import { submitRequirement } from './pipeline.js'
 
 export function createRpc({ stores, kanban, pod, registry, runtime, workspaceRegistry, agents }) {
   function sessionCwd() {
@@ -26,11 +26,9 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
   async function snapshot(store) {
     const wsId = store.ws.id
     const issues = kanban ? await kanban.listIssues(wsId, (i) => (i.labels || []).includes('AI 任务') || i.assigneeType === 'bot') : []
-    const pipelines = registry.available() ? listPipelines(pod) : []
     return {
       workspace: { id: wsId, title: store.ws.title, path: store.ws.path },
       issues,
-      pipelines,
       runs: store.state.runs.filter((r) => r.taskId && issues.some((i) => i.id === r.taskId)).slice(-300).reverse(),
       events: store.state.events.slice(-300).reverse(),
       artifacts: store.state.artifacts.slice(-300).reverse(),
@@ -48,16 +46,6 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       if (!title) return { ok: false, message: '标题不能为空' }
       return submitRequirement(pod, { title, description: String((args && args.description) || '') })
     },
-    'team.listPipelines': async () => {
-      if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用', pipelines: [] }
-      try { return { ok: true, pipelines: listPipelines(pod) } } catch (e) { return { ok: false, message: String(e && e.message || e), pipelines: [] } }
-    },
-    'team.getPipeline': async (args) => {
-      if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用' }
-      const p = getPipeline(pod, args.rootId)
-      return p ? { ok: true, pipeline: p } : { ok: false, message: '流水线不存在' }
-    },
-
     'team.getWorkspaces': async () => {
       const workspaces = workspaceRegistry ? workspaceRegistry.list().map((w) => ({ id: w.id, title: w.title, path: w.path })) : []
       let defaultWorkspaceId = null

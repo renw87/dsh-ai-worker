@@ -7822,7 +7822,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		should not mutate them or their content. Rather, you create new
 		instances whenever needed. The API tries to make this easy.
 		*/
-		var Fragment$5 = class Fragment$5 {
+		var Fragment$4 = class Fragment$4 {
 			/**
 			@internal
 			*/
@@ -7883,7 +7883,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					i = 1;
 				}
 				for (; i < other.content.length; i++) content.push(other.content[i]);
-				return new Fragment$5(content, this.size + other.size);
+				return new Fragment$4(content, this.size + other.size);
 			}
 			/**
 			Cut out the sub-fragment between the two given positions.
@@ -7903,15 +7903,15 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					}
 					pos = end;
 				}
-				return new Fragment$5(result, size);
+				return new Fragment$4(result, size);
 			}
 			/**
 			@internal
 			*/
 			cutByIndex(from, to) {
-				if (from == to) return Fragment$5.empty;
+				if (from == to) return Fragment$4.empty;
 				if (from == 0 && to == this.content.length) return this;
-				return new Fragment$5(this.content.slice(from, to));
+				return new Fragment$4(this.content.slice(from, to));
 			}
 			/**
 			Create a new fragment in which the node at the given index is
@@ -7923,21 +7923,21 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				let copy = this.content.slice();
 				let size = this.size + node.nodeSize - current.nodeSize;
 				copy[index] = node;
-				return new Fragment$5(copy, size);
+				return new Fragment$4(copy, size);
 			}
 			/**
 			Create a new fragment by prepending the given node to this
 			fragment.
 			*/
 			addToStart(node) {
-				return new Fragment$5([node].concat(this.content), this.size + node.nodeSize);
+				return new Fragment$4([node].concat(this.content), this.size + node.nodeSize);
 			}
 			/**
 			Create a new fragment by appending the given node to this
 			fragment.
 			*/
 			addToEnd(node) {
-				return new Fragment$5(this.content.concat(node), this.size + node.nodeSize);
+				return new Fragment$4(this.content.concat(node), this.size + node.nodeSize);
 			}
 			/**
 			Compare this fragment to another one.
@@ -8047,16 +8047,16 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			Deserialize a fragment from its JSON representation.
 			*/
 			static fromJSON(schema, value) {
-				if (!value) return Fragment$5.empty;
+				if (!value) return Fragment$4.empty;
 				if (!Array.isArray(value)) throw new RangeError("Invalid input for Fragment.fromJSON");
-				return Fragment$5.fromArray(value.map(schema.nodeFromJSON));
+				return Fragment$4.fromArray(value.map(schema.nodeFromJSON));
 			}
 			/**
 			Build a fragment from an array of nodes. Ensures that adjacent
 			text nodes with the same marks are joined together.
 			*/
 			static fromArray(array) {
-				if (!array.length) return Fragment$5.empty;
+				if (!array.length) return Fragment$4.empty;
 				let joined, size = 0;
 				for (let i = 0; i < array.length; i++) {
 					let node = array[i];
@@ -8066,7 +8066,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						joined[joined.length - 1] = node.withText(joined[joined.length - 1].text + node.text);
 					} else if (joined) joined.push(node);
 				}
-				return new Fragment$5(joined || array, size);
+				return new Fragment$4(joined || array, size);
 			}
 			/**
 			Create a fragment from something that can be interpreted as a
@@ -8075,10 +8075,10 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			fragment containing those nodes.
 			*/
 			static from(nodes) {
-				if (!nodes) return Fragment$5.empty;
-				if (nodes instanceof Fragment$5) return nodes;
+				if (!nodes) return Fragment$4.empty;
+				if (nodes instanceof Fragment$4) return nodes;
 				if (Array.isArray(nodes)) return this.fromArray(nodes);
-				if (nodes.attrs) return new Fragment$5([nodes], nodes.nodeSize);
+				if (nodes.attrs) return new Fragment$4([nodes], nodes.nodeSize);
 				throw new RangeError("Can not convert " + nodes + " to a Fragment" + (nodes.nodesBetween ? " (looks like multiple versions of prosemirror-model were loaded)" : ""));
 			}
 		};
@@ -8087,7 +8087,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		contain anything (rather than allocating a new empty fragment for
 		each leaf node).
 		*/
-		Fragment$5.empty = new Fragment$5([], 0);
+		Fragment$4.empty = new Fragment$4([], 0);
 		const found = {
 			index: 0,
 			offset: 0
@@ -8298,7 +8298,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				if (!json) return Slice.empty;
 				let openStart = json.openStart || 0, openEnd = json.openEnd || 0;
 				if (typeof openStart != "number" || typeof openEnd != "number") throw new RangeError("Invalid input for Slice.fromJSON");
-				return new Slice(Fragment$5.fromJSON(schema, json.content), openStart, openEnd);
+				return new Slice(Fragment$4.fromJSON(schema, json.content), openStart, openEnd);
 			}
 			/**
 			Create a slice from a fragment by taking the maximum possible
@@ -8314,7 +8314,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		/**
 		The empty slice.
 		*/
-		Slice.empty = new Slice(Fragment$5.empty, 0, 0);
+		Slice.empty = new Slice(Fragment$4.empty, 0, 0);
 		function removeRange(content, from, to) {
 			let { index, offset } = content.findIndex(from), child = content.maybeChild(index);
 			let { index: indexTo, offset: offsetTo } = content.findIndex(to);
@@ -8398,19 +8398,19 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				if (openEnd) addNode(close$1(openEnd, replaceTwoWay($end, $to, depth + 1)), content);
 			}
 			addRange($to, null, depth, content);
-			return new Fragment$5(content);
+			return new Fragment$4(content);
 		}
 		function replaceTwoWay($from, $to, depth) {
 			let content = [];
 			addRange(null, $from, depth, content);
 			if ($from.depth > depth) addNode(close$1(joinable$1($from, $to, depth + 1), replaceTwoWay($from, $to, depth + 1)), content);
 			addRange($to, null, depth, content);
-			return new Fragment$5(content);
+			return new Fragment$4(content);
 		}
 		function prepareSliceForReplace(slice, $along) {
 			let extra = $along.depth - slice.openStart;
 			let node = $along.node(extra).copy(slice.content);
-			for (let i = extra - 1; i >= 0; i--) node = $along.node(i).copy(Fragment$5.from(node));
+			for (let i = extra - 1; i >= 0; i--) node = $along.node(i).copy(Fragment$4.from(node));
 			return {
 				start: node.resolveNoCache(slice.openStart + extra),
 				end: node.resolveNoCache(node.content.size - slice.openEnd - extra)
@@ -8750,7 +8750,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				this.type = type;
 				this.attrs = attrs;
 				this.marks = marks;
-				this.content = content || Fragment$5.empty;
+				this.content = content || Fragment$4.empty;
 			}
 			/**
 			The array of this node's child nodes.
@@ -9059,7 +9059,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			can optionally pass `start` and `end` indices into the
 			replacement fragment.
 			*/
-			canReplace(from, to, replacement = Fragment$5.empty, start = 0, end = replacement.childCount) {
+			canReplace(from, to, replacement = Fragment$4.empty, start = 0, end = replacement.childCount) {
 				let one = this.contentMatchAt(from).matchFragment(replacement, start, end);
 				let two = one && one.matchFragment(this.content, to);
 				if (!two || !two.validEnd) return false;
@@ -9129,7 +9129,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					if (typeof json.text != "string") throw new RangeError("Invalid text node in JSON");
 					return schema.text(json.text, marks);
 				}
-				let content = Fragment$5.fromJSON(schema, json.content);
+				let content = Fragment$4.fromJSON(schema, json.content);
 				return schema.nodeType(json.type).create(json.attrs, content, marks);
 			}
 		};
@@ -9270,7 +9270,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				let seen = [this];
 				function search(match, types) {
 					let finished = match.matchFragment(after, startIndex);
-					if (finished && (!toEnd || finished.validEnd)) return Fragment$5.from(types.map((tp) => tp.createAndFill()));
+					if (finished && (!toEnd || finished.validEnd)) return Fragment$4.from(types.map((tp) => tp.createAndFill()));
 					for (let i = 0; i < match.next.length; i++) {
 						let { type, next } = match.next[i];
 						if (!(type.isText || type.hasRequiredAttrs()) && seen.indexOf(next) == -1) {
@@ -9706,7 +9706,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			*/
 			create(attrs = null, content, marks) {
 				if (this.isText) throw new Error("NodeType.create can't construct text nodes");
-				return new Node$1(this, this.computeAttrs(attrs), Fragment$5.from(content), Mark.setFrom(marks));
+				return new Node$1(this, this.computeAttrs(attrs), Fragment$4.from(content), Mark.setFrom(marks));
 			}
 			/**
 			Like [`create`](https://prosemirror.net/docs/ref/#model.NodeType.create), but check the given content
@@ -9714,7 +9714,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if it doesn't match.
 			*/
 			createChecked(attrs = null, content, marks) {
-				content = Fragment$5.from(content);
+				content = Fragment$4.from(content);
 				this.checkContent(content);
 				return new Node$1(this, this.computeAttrs(attrs), content, Mark.setFrom(marks));
 			}
@@ -9728,14 +9728,14 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			*/
 			createAndFill(attrs = null, content, marks) {
 				attrs = this.computeAttrs(attrs);
-				content = Fragment$5.from(content);
+				content = Fragment$4.from(content);
 				if (content.size) {
 					let before = this.contentMatch.fillBefore(content);
 					if (!before) return null;
 					content = before.append(content);
 				}
 				let matched = this.contentMatch.matchFragment(content);
-				let after = matched && matched.fillBefore(Fragment$5.empty, true);
+				let after = matched && matched.fillBefore(Fragment$4.empty, true);
 				if (!after) return null;
 				return new Node$1(this, attrs, content.append(after), Mark.setFrom(marks));
 			}
@@ -10179,7 +10179,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			findWrapping(node) {
 				if (!this.match) {
 					if (!this.type) return [];
-					let fill = this.type.contentMatch.fillBefore(Fragment$5.from(node));
+					let fill = this.type.contentMatch.fillBefore(Fragment$4.from(node));
 					if (fill) this.match = this.type.contentMatch.matchFragment(fill);
 					else {
 						let start = this.type.contentMatch, wrap;
@@ -10200,8 +10200,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						else this.content[this.content.length - 1] = text.withText(text.text.slice(0, text.text.length - m[0].length));
 					}
 				}
-				let content = Fragment$5.from(this.content);
-				if (!openEnd && this.match) content = content.append(this.match.fillBefore(Fragment$5.empty, true));
+				let content = Fragment$4.from(this.content);
+				if (!openEnd && this.match) content = content.append(this.match.fillBefore(Fragment$4.empty, true));
 				return this.type ? this.type.create(this.attrs, content, this.marks) : content;
 			}
 			inlineContext(node) {
@@ -11130,7 +11130,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				if (child.isInline) child = f(child, parent, i);
 				mapped.push(child);
 			}
-			return Fragment$5.fromArray(mapped);
+			return Fragment$4.fromArray(mapped);
 		}
 		/**
 		Add a mark to all inline content between two positions.
@@ -11248,7 +11248,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				let node = doc.nodeAt(this.pos);
 				if (!node) return StepResult.fail("No node at mark step's position");
 				let updated = node.type.create(node.attrs, null, this.mark.addToSet(node.marks));
-				return StepResult.fromReplace(doc, this.pos, this.pos + 1, new Slice(Fragment$5.from(updated), 0, node.isLeaf ? 0 : 1));
+				return StepResult.fromReplace(doc, this.pos, this.pos + 1, new Slice(Fragment$4.from(updated), 0, node.isLeaf ? 0 : 1));
 			}
 			invert(doc) {
 				let node = doc.nodeAt(this.pos);
@@ -11297,7 +11297,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				let node = doc.nodeAt(this.pos);
 				if (!node) return StepResult.fail("No node at mark step's position");
 				let updated = node.type.create(node.attrs, null, this.mark.removeFromSet(node.marks));
-				return StepResult.fromReplace(doc, this.pos, this.pos + 1, new Slice(Fragment$5.from(updated), 0, node.isLeaf ? 0 : 1));
+				return StepResult.fromReplace(doc, this.pos, this.pos + 1, new Slice(Fragment$4.from(updated), 0, node.isLeaf ? 0 : 1));
 			}
 			invert(doc) {
 				let node = doc.nodeAt(this.pos);
@@ -11561,7 +11561,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					if (clearNewlines && child.isText && parentType.whitespace != "pre") {
 						let m, newline = /\r?\n|\r/g, slice;
 						while (m = newline.exec(child.text)) {
-							if (!slice) slice = new Slice(Fragment$5.from(parentType.schema.text(" ", parentType.allowedMarks(child.marks))), 0, 0);
+							if (!slice) slice = new Slice(Fragment$4.from(parentType.schema.text(" ", parentType.allowedMarks(child.marks))), 0, 0);
 							replSteps.push(new ReplaceStep(cur + m.index, cur + m.index + m[0].length, slice));
 						}
 					}
@@ -11569,7 +11569,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				cur = end;
 			}
 			if (!match.validEnd) {
-				let fill = match.fillBefore(Fragment$5.empty, true);
+				let fill = match.fillBefore(Fragment$4.empty, true);
 				tr.replace(cur, cur, new Slice(fill, 0, 0));
 			}
 			for (let i = replSteps.length - 1; i >= 0; i--) tr.step(replSteps[i]);
@@ -11598,16 +11598,16 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			let { $from, $to, depth } = range;
 			let gapStart = $from.before(depth + 1), gapEnd = $to.after(depth + 1);
 			let start = gapStart, end = gapEnd;
-			let before = Fragment$5.empty, openStart = 0;
+			let before = Fragment$4.empty, openStart = 0;
 			for (let d = depth, splitting = false; d > target; d--) if (splitting || $from.index(d) > 0) {
 				splitting = true;
-				before = Fragment$5.from($from.node(d).copy(before));
+				before = Fragment$4.from($from.node(d).copy(before));
 				openStart++;
 			} else start--;
-			let after = Fragment$5.empty, openEnd = 0;
+			let after = Fragment$4.empty, openEnd = 0;
 			for (let d = depth, splitting = false; d > target; d--) if (splitting || $to.after(d + 1) < $to.end(d)) {
 				splitting = true;
-				after = Fragment$5.from($to.node(d).copy(after));
+				after = Fragment$4.from($to.node(d).copy(after));
 				openEnd++;
 			} else end++;
 			tr.step(new ReplaceAroundStep(start, end, gapStart, gapEnd, new Slice(before.append(after), openStart, openEnd), before.size - openStart, true));
@@ -11653,13 +11653,13 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			return inside;
 		}
 		function wrap(tr, range, wrappers) {
-			let content = Fragment$5.empty;
+			let content = Fragment$4.empty;
 			for (let i = wrappers.length - 1; i >= 0; i--) {
 				if (content.size) {
 					let match = wrappers[i].type.contentMatch.matchFragment(content);
 					if (!match || !match.validEnd) throw new RangeError("Wrapper type given to Transform.wrap does not form valid content of its parent wrapper");
 				}
-				content = Fragment$5.from(wrappers[i].type.create(wrappers[i].attrs, content));
+				content = Fragment$4.from(wrappers[i].type.create(wrappers[i].attrs, content));
 			}
 			let start = range.start, end = range.end;
 			tr.step(new ReplaceAroundStep(start, end, start, end, new Slice(content, 0, 0), wrappers.length, true));
@@ -11680,7 +11680,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					clearIncompatible(tr, tr.mapping.slice(mapFrom).map(pos, 1), type, void 0, convertNewlines === null);
 					let mapping = tr.mapping.slice(mapFrom);
 					let startM = mapping.map(pos, 1), endM = mapping.map(pos + node.nodeSize, 1);
-					tr.step(new ReplaceAroundStep(startM, endM, startM + 1, endM - 1, new Slice(Fragment$5.from(type.create(attrsHere, null, node.marks)), 0, 0), 1, true));
+					tr.step(new ReplaceAroundStep(startM, endM, startM + 1, endM - 1, new Slice(Fragment$4.from(type.create(attrsHere, null, node.marks)), 0, 0), 1, true));
 					if (convertNewlines === true) replaceNewlines(tr, node, pos, mapFrom);
 					return false;
 				}
@@ -11720,7 +11720,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			let newNode = type.create(attrs, null, marks || node.marks);
 			if (node.isLeaf) return tr.replaceWith(pos, pos + node.nodeSize, newNode);
 			if (!type.validContent(node.content)) throw new RangeError("Invalid content for node type " + type.name);
-			tr.step(new ReplaceAroundStep(pos, pos + node.nodeSize, pos + 1, pos + node.nodeSize - 1, new Slice(Fragment$5.from(newNode), 0, 0), 1, true));
+			tr.step(new ReplaceAroundStep(pos, pos + node.nodeSize, pos + 1, pos + node.nodeSize - 1, new Slice(Fragment$4.from(newNode), 0, 0), 1, true));
 		}
 		/**
 		Check whether splitting at the given position is allowed.
@@ -11743,11 +11743,11 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			return $pos.node(base).canReplaceWith(index, index, baseType ? baseType.type : $pos.node(base + 1).type);
 		}
 		function split(tr, pos, depth = 1, typesAfter) {
-			let $pos = tr.doc.resolve(pos), before = Fragment$5.empty, after = Fragment$5.empty;
+			let $pos = tr.doc.resolve(pos), before = Fragment$4.empty, after = Fragment$4.empty;
 			for (let d = $pos.depth, e = $pos.depth - depth, i = depth - 1; d > e; d--, i--) {
-				before = Fragment$5.from($pos.node(d).copy(before));
+				before = Fragment$4.from($pos.node(d).copy(before));
 				let typeAfter = typesAfter && typesAfter[i];
-				after = Fragment$5.from(typeAfter ? typeAfter.type.create(typeAfter.attrs, after) : $pos.node(d).copy(after));
+				after = Fragment$4.from(typeAfter ? typeAfter.type.create(typeAfter.attrs, after) : $pos.node(d).copy(after));
 			}
 			tr.step(new ReplaceStep(pos, pos, new Slice(before.append(after), depth, depth), true));
 		}
@@ -11865,7 +11865,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				this.$to = $to;
 				this.unplaced = unplaced;
 				this.frontier = [];
-				this.placed = Fragment$5.empty;
+				this.placed = Fragment$4.empty;
 				for (let i = 0; i <= $from.depth; i++) {
 					let node = $from.node(i);
 					this.frontier.push({
@@ -11873,7 +11873,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						match: node.contentMatchAt($from.indexAfter(i))
 					});
 				}
-				for (let i = $from.depth; i > 0; i--) this.placed = Fragment$5.from($from.node(i).copy(this.placed));
+				for (let i = $from.depth; i > 0; i--) this.placed = Fragment$4.from($from.node(i).copy(this.placed));
 			}
 			get depth() {
 				return this.frontier.length - 1;
@@ -11918,7 +11918,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					let first = fragment.firstChild;
 					for (let frontierDepth = this.depth; frontierDepth >= 0; frontierDepth--) {
 						let { type, match } = this.frontier[frontierDepth], wrap, inject = null;
-						if (pass == 1 && (first ? match.matchType(first.type) || (inject = match.fillBefore(Fragment$5.from(first), false)) : parent && type.compatibleContent(parent.type))) return {
+						if (pass == 1 && (first ? match.matchType(first.type) || (inject = match.fillBefore(Fragment$4.from(first), false)) : parent && type.compatibleContent(parent.type))) return {
 							sliceDepth,
 							frontierDepth,
 							parent,
@@ -11972,7 +11972,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				}
 				let toEnd = taken == fragment.childCount;
 				if (!toEnd) openEndCount = -1;
-				this.placed = addToFragment(this.placed, frontierDepth, Fragment$5.from(add));
+				this.placed = addToFragment(this.placed, frontierDepth, Fragment$4.from(add));
 				this.frontier[frontierDepth].match = match;
 				if (toEnd && openEndCount < 0 && parent && parent.type == this.frontier[this.depth].type && this.frontier.length > 1) this.closeFrontierNode();
 				for (let i = 0, cur = fragment; i < openEndCount; i++) {
@@ -12026,14 +12026,14 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			openFrontierNode(type, attrs = null, content) {
 				let top = this.frontier[this.depth];
 				top.match = top.match.matchType(type);
-				this.placed = addToFragment(this.placed, this.depth, Fragment$5.from(type.create(attrs, content)));
+				this.placed = addToFragment(this.placed, this.depth, Fragment$4.from(type.create(attrs, content)));
 				this.frontier.push({
 					type,
 					match: type.contentMatch
 				});
 			}
 			closeFrontierNode() {
-				let add = this.frontier.pop().match.fillBefore(Fragment$5.empty, true);
+				let add = this.frontier.pop().match.fillBefore(Fragment$4.empty, true);
 				if (add.childCount) this.placed = addToFragment(this.placed, this.frontier.length, add);
 			}
 		};
@@ -12055,7 +12055,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (openStart > 1) frag = frag.replaceChild(0, closeNodeStart(frag.firstChild, openStart - 1, frag.childCount == 1 ? openEnd - 1 : 0));
 			if (openStart > 0) {
 				frag = node.type.contentMatch.fillBefore(frag).append(frag);
-				if (openEnd <= 0) frag = frag.append(node.type.contentMatch.matchFragment(frag).fillBefore(Fragment$5.empty, true));
+				if (openEnd <= 0) frag = frag.append(node.type.contentMatch.matchFragment(frag).fillBefore(Fragment$4.empty, true));
 			}
 			return node.copy(frag);
 		}
@@ -12138,7 +12138,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (depth > newOpen) {
 				let match = parent.contentMatchAt(0);
 				let start = match.fillBefore(fragment).append(fragment);
-				fragment = start.append(match.matchFragment(start).fillBefore(Fragment$5.empty, true));
+				fragment = start.append(match.matchFragment(start).fillBefore(Fragment$4.empty, true));
 			}
 			return fragment;
 		}
@@ -12147,7 +12147,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				let point = insertPoint(tr.doc, from, node.type);
 				if (point != null) from = to = point;
 			}
-			tr.replaceRange(from, to, new Slice(Fragment$5.from(node), 0, 0));
+			tr.replaceRange(from, to, new Slice(Fragment$4.from(node), 0, 0));
 		}
 		function deleteRange(tr, from, to) {
 			let $from = tr.doc.resolve(from), $to = tr.doc.resolve(to);
@@ -12200,7 +12200,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				for (let name in node.attrs) attrs[name] = node.attrs[name];
 				attrs[this.attr] = this.value;
 				let updated = node.type.create(attrs, null, node.marks);
-				return StepResult.fromReplace(doc, this.pos, this.pos + 1, new Slice(Fragment$5.from(updated), 0, node.isLeaf ? 0 : 1));
+				return StepResult.fromReplace(doc, this.pos, this.pos + 1, new Slice(Fragment$4.from(updated), 0, node.isLeaf ? 0 : 1));
 			}
 			getMap() {
 				return StepMap.empty;
@@ -12383,7 +12383,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			fragment, node, or array of nodes.
 			*/
 			replaceWith(from, to, content) {
-				return this.replace(from, to, new Slice(Fragment$5.from(content), 0, 0));
+				return this.replace(from, to, new Slice(Fragment$4.from(content), 0, 0));
 			}
 			/**
 			Delete the content between the given positions.
@@ -12887,7 +12887,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				return new NodeSelection($pos);
 			}
 			content() {
-				return new Slice(Fragment$5.from(this.node), 0, 0);
+				return new Slice(Fragment$4.from(this.node), 0, 0);
 			}
 			eq(other) {
 				return other instanceof NodeSelection && other.anchor == this.anchor;
@@ -14927,7 +14927,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					if (!rule.contentElement) {
 						let found = addedNodes && addedNodes.find((n) => isElt(n) && addedNodes.indexOf(n.parentNode) < 0 && this.dom.contains(n));
 						if (found) rule.contentElement = found;
-						else rule.getContent = () => Fragment$5.empty;
+						else rule.getContent = () => Fragment$4.empty;
 					}
 				}
 				return rule;
@@ -16039,7 +16039,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					text = f(text, inCode || plainText, view);
 				});
 				if (inCode) {
-					slice = new Slice(Fragment$5.from(view.state.schema.text(text.replace(/\r\n?/g, "\n"))), 0, 0);
+					slice = new Slice(Fragment$4.from(view.state.schema.text(text.replace(/\r\n?/g, "\n"))), 0, 0);
 					view.someProp("transformPasted", (f) => {
 						slice = f(slice, view, true);
 					});
@@ -16113,32 +16113,32 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						lastWrap = wrap;
 					}
 				});
-				if (result) return Fragment$5.from(result);
+				if (result) return Fragment$4.from(result);
 			}
 			return fragment;
 		}
 		function withWrappers(node, wrap, from = 0) {
-			for (let i = wrap.length - 1; i >= from; i--) node = wrap[i].create(null, Fragment$5.from(node));
+			for (let i = wrap.length - 1; i >= from; i--) node = wrap[i].create(null, Fragment$4.from(node));
 			return node;
 		}
 		function addToSibling(wrap, lastWrap, node, sibling, depth) {
 			if (depth < wrap.length && depth < lastWrap.length && wrap[depth] == lastWrap[depth]) {
 				let inner = addToSibling(wrap, lastWrap, node, sibling.lastChild, depth + 1);
 				if (inner) return sibling.copy(sibling.content.replaceChild(sibling.childCount - 1, inner));
-				if (sibling.contentMatchAt(sibling.childCount).matchType(depth == wrap.length - 1 ? node.type : wrap[depth + 1])) return sibling.copy(sibling.content.append(Fragment$5.from(withWrappers(node, wrap, depth + 1))));
+				if (sibling.contentMatchAt(sibling.childCount).matchType(depth == wrap.length - 1 ? node.type : wrap[depth + 1])) return sibling.copy(sibling.content.append(Fragment$4.from(withWrappers(node, wrap, depth + 1))));
 			}
 		}
 		function closeRight(node, depth) {
 			if (depth == 0) return node;
 			let fragment = node.content.replaceChild(node.childCount - 1, closeRight(node.lastChild, depth - 1));
-			let fill = node.contentMatchAt(node.childCount).fillBefore(Fragment$5.empty, true);
+			let fill = node.contentMatchAt(node.childCount).fillBefore(Fragment$4.empty, true);
 			return node.copy(fragment.append(fill));
 		}
 		function closeRange(fragment, side, from, to, depth, openEnd) {
 			let node = side < 0 ? fragment.firstChild : fragment.lastChild, inner = node.content;
 			if (fragment.childCount > 1) openEnd = 0;
 			if (depth < to - 1) inner = closeRange(inner, side, from, to, depth + 1, openEnd);
-			if (depth >= from) inner = side < 0 ? node.contentMatchAt(0).fillBefore(inner, openEnd <= depth).append(inner) : inner.append(node.contentMatchAt(node.childCount).fillBefore(Fragment$5.empty, true));
+			if (depth >= from) inner = side < 0 ? node.contentMatchAt(0).fillBefore(inner, openEnd <= depth).append(inner) : inner.append(node.contentMatchAt(node.childCount).fillBefore(Fragment$4.empty, true));
 			return fragment.replaceChild(side < 0 ? 0 : fragment.childCount - 1, node.copy(inner));
 		}
 		function closeSlice(slice, openStart, openEnd) {
@@ -16220,7 +16220,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				let type = schema.nodes[array[i]];
 				if (!type || type.hasRequiredAttrs()) break;
 				try {
-					content = Fragment$5.from(type.create(array[i + 1], content));
+					content = Fragment$4.from(type.create(array[i + 1], content));
 				} catch (e) {
 					break;
 				}
@@ -17949,7 +17949,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			} else return null;
 			let updated = [];
 			for (let i = 0; i < prev.childCount; i++) updated.push(update(prev.child(i)));
-			if (Fragment$5.from(updated).eq(cur)) return {
+			if (Fragment$4.from(updated).eq(cur)) return {
 				mark,
 				type
 			};
@@ -19494,9 +19494,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			let canDelAfter = !isolated && $cut.parent.canReplace($cut.index(), $cut.index() + 1);
 			if (canDelAfter && (conn = (match = before.contentMatchAt(before.childCount)).findWrapping(after.type)) && match.matchType(conn[0] || after.type).validEnd) {
 				if (dispatch) {
-					let end = $cut.pos + after.nodeSize, wrap = Fragment$5.empty;
-					for (let i = conn.length - 1; i >= 0; i--) wrap = Fragment$5.from(conn[i].create(null, wrap));
-					wrap = Fragment$5.from(before.copy(wrap));
+					let end = $cut.pos + after.nodeSize, wrap = Fragment$4.empty;
+					for (let i = conn.length - 1; i >= 0; i--) wrap = Fragment$4.from(conn[i].create(null, wrap));
+					wrap = Fragment$4.from(before.copy(wrap));
 					let tr = state.tr.step(new ReplaceAroundStep($cut.pos - 1, end, $cut.pos, end, new Slice(wrap, 1, 0), conn.length, true));
 					let $joinAt = tr.doc.resolve(end + 2 * conn.length);
 					if ($joinAt.nodeAfter && $joinAt.nodeAfter.type == before.type && canJoin(tr.doc, $joinAt.pos)) tr.join($joinAt.pos);
@@ -19521,8 +19521,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				for (; !afterText.isTextblock; afterText = afterText.firstChild) afterDepth++;
 				if (at.canReplace(at.childCount, at.childCount, afterText.content)) {
 					if (dispatch) {
-						let end = Fragment$5.empty;
-						for (let i = wrap.length - 1; i >= 0; i--) end = Fragment$5.from(wrap[i].copy(end));
+						let end = Fragment$4.empty;
+						for (let i = wrap.length - 1; i >= 0; i--) end = Fragment$4.from(wrap[i].copy(end));
 						dispatch(state.tr.step(new ReplaceAroundStep($cut.pos - wrap.length, $cut.pos + after.nodeSize, $cut.pos + afterDepth, $cut.pos + after.nodeSize - afterDepth, new Slice(end, wrap.length, 0), 0, true)).scrollIntoView());
 					}
 					return true;
@@ -20108,8 +20108,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			return true;
 		}
 		function doWrapInList(tr, range, wrappers, joinBefore, listType) {
-			let content = Fragment$5.empty;
-			for (let i = wrappers.length - 1; i >= 0; i--) content = Fragment$5.from(wrappers[i].type.create(wrappers[i].attrs, content));
+			let content = Fragment$4.empty;
+			for (let i = wrappers.length - 1; i >= 0; i--) content = Fragment$4.from(wrappers[i].type.create(wrappers[i].attrs, content));
 			tr.step(new ReplaceAroundStep(range.start - (joinBefore ? 2 : 0), range.end, range.start, range.end, new Slice(content, 0, 0), wrappers.length, true));
 			let found = 0;
 			for (let i = 0; i < wrappers.length; i++) if (wrappers[i].type == listType) found = i + 1;
@@ -20137,11 +20137,11 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				if ($from.parent.content.size == 0 && $from.node(-1).childCount == $from.indexAfter(-1)) {
 					if ($from.depth == 3 || $from.node(-3).type != itemType || $from.index(-2) != $from.node(-2).childCount - 1) return false;
 					if (dispatch) {
-						let wrap = Fragment$5.empty;
+						let wrap = Fragment$4.empty;
 						let depthBefore = $from.index(-1) ? 1 : $from.index(-2) ? 2 : 3;
-						for (let d = $from.depth - depthBefore; d >= $from.depth - 3; d--) wrap = Fragment$5.from($from.node(d).copy(wrap));
+						for (let d = $from.depth - depthBefore; d >= $from.depth - 3; d--) wrap = Fragment$4.from($from.node(d).copy(wrap));
 						let depthAfter = $from.indexAfter(-1) < $from.node(-2).childCount ? 1 : $from.indexAfter(-2) < $from.node(-3).childCount ? 2 : 3;
-						wrap = wrap.append(Fragment$5.from(itemType.createAndFill()));
+						wrap = wrap.append(Fragment$4.from(itemType.createAndFill()));
 						let start = $from.before($from.depth - (depthBefore - 1));
 						let tr = state.tr.replace(start, $from.after(-depthAfter), new Slice(wrap, 4 - depthBefore, 0));
 						let sel = -1;
@@ -20182,7 +20182,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		function liftToOuterList(state, dispatch, itemType, range) {
 			let tr = state.tr, end = range.end, endOfList = range.$to.end(range.depth);
 			if (end < endOfList) {
-				tr.step(new ReplaceAroundStep(end - 1, endOfList, end, endOfList, new Slice(Fragment$5.from(itemType.create(null, range.parent.copy())), 1, 0), 1, true));
+				tr.step(new ReplaceAroundStep(end - 1, endOfList, end, endOfList, new Slice(Fragment$4.from(itemType.create(null, range.parent.copy())), 1, 0), 1, true));
 				range = new NodeRange(tr.doc.resolve(range.$from.pos), tr.doc.resolve(endOfList), range.depth);
 			}
 			const target = liftTarget(range);
@@ -20203,9 +20203,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (tr.mapping.map(range.end) != range.start + $start.nodeAfter.nodeSize) return false;
 			let atStart = range.startIndex == 0, atEnd = range.endIndex == list.childCount;
 			let parent = $start.node(-1), indexBefore = $start.index(-1);
-			if (!parent.canReplace(indexBefore + (atStart ? 0 : 1), indexBefore + 1, item.content.append(atEnd ? Fragment$5.empty : Fragment$5.from(list)))) return false;
+			if (!parent.canReplace(indexBefore + (atStart ? 0 : 1), indexBefore + 1, item.content.append(atEnd ? Fragment$4.empty : Fragment$4.from(list)))) return false;
 			let start = $start.pos, end = start + item.nodeSize;
-			tr.step(new ReplaceAroundStep(start - (atStart ? 1 : 0), end + (atEnd ? 1 : 0), start + 1, end - 1, new Slice((atStart ? Fragment$5.empty : Fragment$5.from(list.copy(Fragment$5.empty))).append(atEnd ? Fragment$5.empty : Fragment$5.from(list.copy(Fragment$5.empty))), atStart ? 0 : 1, atEnd ? 0 : 1), atStart ? 0 : 1));
+			tr.step(new ReplaceAroundStep(start - (atStart ? 1 : 0), end + (atEnd ? 1 : 0), start + 1, end - 1, new Slice((atStart ? Fragment$4.empty : Fragment$4.from(list.copy(Fragment$4.empty))).append(atEnd ? Fragment$4.empty : Fragment$4.from(list.copy(Fragment$4.empty))), atStart ? 0 : 1, atEnd ? 0 : 1), atStart ? 0 : 1));
 			dispatch(tr.scrollIntoView());
 			return true;
 		}
@@ -20224,8 +20224,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				if (nodeBefore.type != itemType) return false;
 				if (dispatch) {
 					let nestedBefore = nodeBefore.lastChild && nodeBefore.lastChild.type == parent.type;
-					let inner = Fragment$5.from(nestedBefore ? itemType.create() : null);
-					let slice = new Slice(Fragment$5.from(itemType.create(null, Fragment$5.from(parent.type.create(null, inner)))), nestedBefore ? 3 : 1, 0);
+					let inner = Fragment$4.from(nestedBefore ? itemType.create() : null);
+					let slice = new Slice(Fragment$4.from(itemType.create(null, Fragment$4.from(parent.type.create(null, inner)))), nestedBefore ? 3 : 1, 0);
 					let before = range.start, after = range.end;
 					dispatch(state.tr.step(new ReplaceAroundStep(before - (nestedBefore ? 3 : 1), after, before, after, slice, 1, true)).scrollIntoView());
 				}
@@ -20434,7 +20434,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		function textToSlice(text, $context, plain) {
 			const normalized = text.replace(/\r\n?/g, "\n");
 			if (normalized === "") return Slice.empty;
-			if ($context.parent.type.spec.code) return new Slice(Fragment$5.from(schema.text(normalized)), 0, 0);
+			if ($context.parent.type.spec.code) return new Slice(Fragment$4.from(schema.text(normalized)), 0, 0);
 			const doc = plain ? plainDoc(normalized) : normalized.includes("\n") ? fromMarkdown(normalized) : inlineDoc(normalized);
 			const open = (node) => node?.type === schema.nodes.paragraph ? 1 : 0;
 			return new Slice(doc.content, open(doc.firstChild), open(doc.lastChild));
@@ -25404,10 +25404,10 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				})
 			});
 		}
-		// src/client/views/work/PipelineView.tsx
+		// src/client/views/work/ActivityView.tsx
 		/**
-		* 流水线视图：主 bot（Super-agent）建队执行的研发任务树。
-		* 数据来自 ai-worker 宿主插件的 RPC（/dsh-ai-worker），主 bot 负责建队、拆计划、派活、验收。
+		* 执行动态：AI Worker 的运行监控——正在执行的任务（Bot、开始时间、等待中）、需要你处理的
+		* 受阻任务、最近完成的执行与交付物。数据来自 /dsh-ai-worker 的 team.getState。
 		*/
 		const RPC = new URL("dsh-ai-worker", document.baseURI).toString();
 		async function call(method, args) {
@@ -25421,27 +25421,24 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			})).json();
 		}
 		const STATUS = {
-			queued: "排队",
-			running: "进行中",
-			waiting: "等你",
-			review: "待验收",
-			done: "完成",
-			failed: "失败",
-			paused: "已暂停",
-			stopped: "已停止",
-			cancelled: "已取消"
+			QUEUED: "排队中",
+			RUNNING: "执行中",
+			WAITING_INPUT: "等你处理",
+			WAITING_APPROVAL: "待确认",
+			SUCCEEDED: "已完成",
+			FAILED: "失败",
+			CANCELLED: "已取消"
 		};
 		const DOT = {
-			queued: "#6f7ce8",
-			running: "#f0bf00",
-			waiting: "#f0bf00",
-			review: "#22b889",
-			done: "#00a558",
-			failed: "#f34e52",
-			paused: "#9aa4b2",
-			stopped: "#9aa4b2",
-			cancelled: "#9aa4b2"
+			QUEUED: "#6f7ce8",
+			RUNNING: "#1687f8",
+			WAITING_INPUT: "#f0bf00",
+			WAITING_APPROVAL: "#f0bf00",
+			SUCCEEDED: "#22b889",
+			FAILED: "#f34e52",
+			CANCELLED: "#9aa4b2"
 		};
+		const when$1 = (iso) => (iso || "").replace("T", " ").slice(5, 16);
 		function useTick(ms) {
 			const [n, setN] = (0, react.useState)(0);
 			(0, react.useEffect)(() => {
@@ -25450,73 +25447,90 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			}, [ms]);
 			return n;
 		}
-		function PipelineView() {
+		function ActivityView() {
 			const tick = useTick(4e3);
-			const [list, setList] = (0, react.useState)([]);
-			const [sel, setSel] = (0, react.useState)(null);
-			const [detail, setDetail] = (0, react.useState)(null);
-			const [title, setTitle] = (0, react.useState)("");
-			const [desc, setDesc] = (0, react.useState)("");
-			const [showNew, setShowNew] = (0, react.useState)(false);
+			const [state, setState] = (0, react.useState)(null);
 			const [notice, setNotice] = (0, react.useState)("");
 			const refresh = (0, react.useCallback)(async () => {
-				const r = await call("team.listPipelines");
-				if (r.ok) {
-					setList(r.pipelines);
-					if (!sel && r.pipelines.length) setSel(r.pipelines[0].id);
-				} else setNotice(r.message || "");
-			}, [sel]);
+				const w = await call("team.getWorkspaces");
+				const wsId = w.ok ? w.defaultWorkspaceId : null;
+				if (!wsId) return;
+				const r = await call("team.getState", { workspaceId: wsId });
+				if (r.ok) setState(r.state);
+				else setNotice(r.message || "");
+			}, []);
 			(0, react.useEffect)(() => {
 				refresh();
 			}, [refresh, tick]);
-			(0, react.useEffect)(() => {
-				if (!sel) {
-					setDetail(null);
-					return;
-				}
-				let alive = true;
-				call("team.getPipeline", { rootId: sel }).then((r) => {
-					if (alive && r.ok) setDetail(r.pipeline);
-				});
-				return () => {
-					alive = false;
-				};
-			}, [
-				sel,
-				tick,
-				list
-			]);
-			const submit = async () => {
-				if (!title.trim()) return;
-				const r = await call("team.submitRequirement", {
-					title,
-					description: desc
-				});
-				setNotice(r.ok ? "已交给主 bot，正在组队执行…" : r.message);
-				if (r.ok) {
-					setTitle("");
-					setDesc("");
-					setShowNew(false);
-				}
-				setTimeout(refresh, 1500);
-			};
-			const p = detail;
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-				className: "atp",
+			const issues = state?.issues || [];
+			const runs = state?.runs || [];
+			const artifacts = state?.artifacts || [];
+			const active = runs.filter((r) => [
+				"QUEUED",
+				"RUNNING",
+				"WAITING_INPUT",
+				"WAITING_APPROVAL"
+			].includes(r.status));
+			const needsYou = issues.filter((i) => i.status === "blocked");
+			const recent = runs.filter((r) => [
+				"SUCCEEDED",
+				"FAILED",
+				"CANCELLED"
+			].includes(r.status)).slice(0, 12);
+			const Section = ({ title, count, children }) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: { marginBottom: 18 },
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					style: {
+						fontSize: 13,
+						fontWeight: 600,
+						color: "var(--dsw-alias-label-secondary,#5a6472)",
+						margin: "0 0 8px"
+					},
+					children: [title, count !== void 0 ? "（" + count + "）" : ""]
+				}), children]
+			});
+			const row = (left, right) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				style: {
 					display: "flex",
-					flexDirection: "column",
-					height: "100%",
-					minHeight: 0
+					alignItems: "center",
+					gap: 10,
+					padding: "9px 12px",
+					background: "var(--dsw-alias-bg-layer-1,#fff)",
+					border: "1px solid var(--dsw-alias-border-l1,#ececef)",
+					borderRadius: 8,
+					marginBottom: 6
+				},
+				children: [
+					left,
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: { flex: 1 } }),
+					right
+				]
+			});
+			const tag = (text, color) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				style: {
+					fontSize: 11,
+					padding: "1px 7px",
+					borderRadius: 999,
+					background: color ? color + "22" : "var(--dsw-alias-bg-layer-2,#f4f5f7)",
+					color: color || "var(--dsw-alias-label-secondary,#5a6472)",
+					whiteSpace: "nowrap"
+				},
+				children: text
+			});
+			const issueOf = (id) => issues.find((i) => i.id === id);
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					padding: "20px 24px",
+					overflow: "auto",
+					height: "100%"
 				},
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						style: {
 							display: "flex",
 							alignItems: "center",
-							gap: 12,
-							padding: "14px 20px 12px",
-							borderBottom: "1px solid var(--dsw-alias-border-l1, #ececef)"
+							gap: 10,
+							marginBottom: 16
 						},
 						children: [
 							/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
@@ -25524,377 +25538,163 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 									fontSize: 16,
 									fontWeight: 600
 								},
-								children: "研发流水线"
+								children: "执行动态"
 							}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 								style: {
 									fontSize: 12,
-									color: "var(--dsw-alias-label-tertiary, #98a1ad)"
+									color: "var(--dsw-alias-label-tertiary,#98a1ad)"
 								},
-								children: "主 bot 组队执行：设计 → 开发 → 审核 + 测试"
+								children: "AI Worker 正在执行、等待处理和刚刚完成的任务"
 							})] }),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: { flex: 1 } }),
-							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								className: "atp-btn primary",
-								style: btnPrimary,
-								onClick: () => setShowNew(!showNew),
-								children: "＋ 新建研发任务"
-							})
+							state ? tag("并发 " + state.config.globalConcurrency + " · 重试上限 " + state.config.maxAttempts) : null
 						]
 					}),
 					notice ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						style: {
-							margin: "12px 20px 0",
-							padding: "8px 12px",
+							padding: 8,
+							marginBottom: 12,
 							borderRadius: 6,
 							background: "rgba(240,191,0,.14)",
 							fontSize: 12.5
 						},
 						children: notice
 					}) : null,
-					showNew ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-						style: {
-							margin: "12px 20px 0",
-							padding: 16,
-							border: "1px solid var(--dsw-alias-border-l1, #ececef)",
-							borderRadius: 10
-						},
-						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: "正在执行",
+						count: active.length,
+						children: active.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							style: {
-								display: "grid",
-								gap: 10
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)",
+								fontSize: 12.5,
+								padding: 6
+							},
+							children: "当前没有执行中的任务"
+						}) : active.map((r) => row(/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+								width: 8,
+								height: 8,
+								borderRadius: "50%",
+								background: DOT[r.status] || "#9aa4b2",
+								flex: "none"
+							} }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								style: { fontWeight: 500 },
+								children: issueOf(r.taskId)?.title || r.taskId
+							}),
+							tag(r.botName || r.botId || "Bot")
+						] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+							style: {
+								fontSize: 12,
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)"
 							},
 							children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
-									style: inputStyle,
-									placeholder: "需求标题，例如：开发用户权限管理模块",
-									value: title,
-									onChange: (e) => setTitle(e.target.value)
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("textarea", {
-									style: {
-										...inputStyle,
-										minHeight: 72,
-										resize: "vertical"
-									},
-									placeholder: "需求描述：目标、范围、约束、交付物……",
-									value: desc,
-									onChange: (e) => setDesc(e.target.value)
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										display: "flex",
-										gap: 8,
-										justifyContent: "flex-end"
-									},
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-										style: btnStyle,
-										onClick: () => setShowNew(false),
-										children: "取消"
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-										style: btnPrimary,
-										disabled: !title.trim(),
-										onClick: submit,
-										children: "交给主 bot 执行"
-									})]
-								})
+								when$1(r.startedAt),
+								" · 第 ",
+								r.attempt,
+								" 次"
 							]
-						})
-					}) : null,
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-						style: {
-							flex: 1,
-							display: "flex",
-							minHeight: 0
-						},
-						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+						}), tag(STATUS[r.status] || r.status, DOT[r.status])] })))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: "需要你处理",
+						count: needsYou.length,
+						children: needsYou.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							style: {
-								width: 320,
-								flex: "none",
-								borderRight: "1px solid var(--dsw-alias-border-l1, #ececef)",
-								overflow: "auto",
-								padding: 8
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)",
+								fontSize: 12.5,
+								padding: 6
 							},
-							children: [list.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-								style: {
-									color: "var(--dsw-alias-label-tertiary,#98a1ad)",
-									textAlign: "center",
-									padding: 40,
-									fontSize: 13
-								},
-								children: [
-									"还没有流水线",
-									/* @__PURE__ */ (0, react_jsx_runtime.jsx)("br", {}),
-									"点右上角「新建研发任务」"
-								]
-							}) : null, list.map((it) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-								onClick: () => setSel(it.id),
-								style: {
-									padding: "10px 12px",
-									borderRadius: 8,
-									cursor: "pointer",
-									marginBottom: 2,
-									background: sel === it.id ? "var(--dsw-alias-bg-layer-2,#f4f5f7)" : "transparent",
-									boxShadow: sel === it.id ? "inset 2px 0 0 var(--dsw-alias-brand-primary,#1d222b)" : "none"
-								},
-								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										display: "flex",
-										alignItems: "center",
-										gap: 8
-									},
-									children: [
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
-											width: 8,
-											height: 8,
-											borderRadius: "50%",
-											background: DOT[it.status] || "#9aa4b2",
-											flex: "none"
-										} }),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											style: {
-												flex: 1,
-												fontWeight: 500,
-												overflow: "hidden",
-												textOverflow: "ellipsis",
-												whiteSpace: "nowrap"
-											},
-											children: it.title
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											style: tag,
-											children: STATUS[it.status] || it.status
-										})
-									]
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										marginTop: 4,
-										fontSize: 12,
-										color: "var(--dsw-alias-label-tertiary,#98a1ad)"
-									},
-									children: [
-										it.done,
-										"/",
-										it.total,
-										" 完成 · ",
-										it.ownerName || "主 bot"
-									]
-								})]
-							}, it.id))]
-						}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							children: "没有受阻的任务"
+						}) : needsYou.map((i) => row(/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+							width: 8,
+							height: 8,
+							borderRadius: "50%",
+							background: "#f34e52",
+							flex: "none"
+						} }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							style: { fontWeight: 500 },
+							children: i.title
+						})] }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 							style: {
-								flex: 1,
-								minWidth: 0,
-								overflow: "auto",
-								padding: "20px 24px"
+								fontSize: 12,
+								color: "var(--dsw-alias-label-secondary,#5a6472)",
+								maxWidth: 360,
+								overflow: "hidden",
+								textOverflow: "ellipsis",
+								whiteSpace: "nowrap"
 							},
-							children: p ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react.Fragment, { children: [
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										display: "flex",
-										alignItems: "center",
-										gap: 8
-									},
-									children: [
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
-											width: 8,
-											height: 8,
-											borderRadius: "50%",
-											background: DOT[p.status] || "#9aa4b2"
-										} }),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h1", {
-											style: {
-												fontSize: 17,
-												fontWeight: 600,
-												margin: 0,
-												flex: 1
-											},
-											children: p.title
-										}),
-										/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-											style: tag,
-											children: STATUS[p.status] || p.status
-										})
-									]
-								}),
-								p.question ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										marginTop: 12,
-										padding: "8px 12px",
-										borderRadius: 6,
-										background: "rgba(240,191,0,.14)",
-										fontSize: 12.5
-									},
-									children: ["主 bot 等你处理：", p.question.title]
-								}) : null,
-								/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										fontSize: 13,
-										fontWeight: 600,
-										margin: "18px 0 8px",
-										color: "var(--dsw-alias-label-secondary,#5a6472)"
-									},
-									children: [
-										"子任务（",
-										p.done,
-										"/",
-										p.total,
-										"）"
-									]
-								}),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									style: {
-										border: "1px solid var(--dsw-alias-border-l1,#ececef)",
-										borderRadius: 10,
-										overflow: "hidden"
-									},
-									children: p.children.map((c) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-										style: {
-											display: "flex",
-											alignItems: "center",
-											gap: 10,
-											padding: "10px 12px",
-											borderTop: "1px solid var(--dsw-alias-border-l1,#ececef)"
-										},
-										children: [
-											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
-												width: 8,
-												height: 8,
-												borderRadius: "50%",
-												background: DOT[c.status] || "#9aa4b2",
-												flex: "none"
-											} }),
-											/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-												style: {
-													flex: 1,
-													minWidth: 0
-												},
-												children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-													style: { fontWeight: 500 },
-													children: c.title
-												}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-													style: {
-														fontSize: 12,
-														color: "var(--dsw-alias-label-tertiary,#98a1ad)"
-													},
-													children: [c.ownerName || "未分配", c.deliverable ? " · " + c.deliverable : ""]
-												})]
-											}),
-											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
-												style: tag,
-												children: STATUS[c.status] || c.status
-											})
-										]
-									}, c.id))
-								}),
-								p.children.filter((c) => c.result && c.result.summary).length ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									style: {
-										fontSize: 13,
-										fontWeight: 600,
-										margin: "18px 0 8px",
-										color: "var(--dsw-alias-label-secondary,#5a6472)"
-									},
-									children: "交付物"
-								}), p.children.filter((c) => c.result && c.result.summary).map((c) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-									style: {
-										marginBottom: 8,
-										padding: "10px 12px",
-										border: "1px solid var(--dsw-alias-border-l1,#ececef)",
-										borderRadius: 8
-									},
-									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-										style: {
-											fontWeight: 500,
-											fontSize: 12.5,
-											marginBottom: 4
-										},
-										children: c.title
-									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
-										style: {
-											whiteSpace: "pre-wrap",
-											wordBreak: "break-word",
-											font: "12px/1.5 ui-monospace,Menlo,monospace",
-											background: "var(--dsw-alias-bg-layer-2,#f4f5f7)",
-											borderRadius: 6,
-											padding: "8px 10px",
-											margin: 0,
-											maxHeight: 200,
-											overflow: "auto"
-										},
-										children: c.result.summary
-									})]
-								}, c.id))] }) : null,
-								p.messages && p.messages.length ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									style: {
-										fontSize: 13,
-										fontWeight: 600,
-										margin: "18px 0 8px",
-										color: "var(--dsw-alias-label-secondary,#5a6472)"
-									},
-									children: "团队动态"
-								}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
-									style: {
-										fontSize: 12.5,
-										color: "var(--dsw-alias-label-secondary,#5a6472)"
-									},
-									children: p.messages.slice(0, 12).map((m) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
-										style: {
-											padding: "6px 0",
-											borderBottom: "1px solid var(--dsw-alias-border-l1,#ececef)"
-										},
-										children: [
-											/* @__PURE__ */ (0, react_jsx_runtime.jsx)("b", { children: m.author }),
-											"：",
-											String(m.body).slice(0, 200)
-										]
-									}, m.id))
-								})] }) : null
-							] }) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							title: i.comments?.at(-1)?.text,
+							children: i.comments?.at(-1)?.text || ""
+						})))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: "最近完成",
+						count: recent.length,
+						children: recent.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							style: {
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)",
+								fontSize: 12.5,
+								padding: 6
+							},
+							children: "还没有完成的执行"
+						}) : recent.map((r) => row(/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { style: {
+								width: 8,
+								height: 8,
+								borderRadius: "50%",
+								background: DOT[r.status] || "#9aa4b2",
+								flex: "none"
+							} }),
+							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								style: { fontWeight: 500 },
+								children: issueOf(r.taskId)?.title || r.taskId
+							}),
+							r.botName ? tag(r.botName) : null,
+							r.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 								style: {
-									color: "var(--dsw-alias-label-tertiary,#98a1ad)",
-									textAlign: "center",
-									padding: 48
+									fontSize: 12,
+									color: "#f34e52",
+									maxWidth: 300,
+									overflow: "hidden",
+									textOverflow: "ellipsis",
+									whiteSpace: "nowrap"
 								},
-								children: "选择左侧流水线查看详情"
-							})
-						})]
+								title: r.error,
+								children: r.error
+							}) : null
+						] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							style: {
+								fontSize: 12,
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)"
+							},
+							children: when$1(r.finishedAt)
+						}), tag(STATUS[r.status] || r.status, DOT[r.status])] })))
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Section, {
+						title: "最近交付物",
+						count: artifacts.length,
+						children: artifacts.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							style: {
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)",
+								fontSize: 12.5,
+								padding: 6
+							},
+							children: "暂无交付物"
+						}) : artifacts.slice(0, 10).map((a) => row(/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							style: { fontWeight: 500 },
+							children: a.name
+						}), tag(a.type)] }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+							style: {
+								fontSize: 12,
+								color: "var(--dsw-alias-label-tertiary,#98a1ad)"
+							},
+							children: a.uri
+						})))
 					})
 				]
 			});
 		}
-		const tag = {
-			fontSize: 11,
-			padding: "1px 7px",
-			borderRadius: 999,
-			background: "var(--dsw-alias-bg-layer-2,#f4f5f7)",
-			color: "var(--dsw-alias-label-secondary,#5a6472)",
-			whiteSpace: "nowrap"
-		};
-		const btnStyle = {
-			height: 28,
-			padding: "0 12px",
-			borderRadius: 6,
-			border: "1px solid var(--dsw-alias-border-l2,#d5dae1)",
-			background: "transparent",
-			color: "inherit",
-			font: "inherit",
-			fontSize: 12.5,
-			cursor: "pointer"
-		};
-		const btnPrimary = {
-			...btnStyle,
-			background: "var(--dsw-alias-button-primary-fill,#1d222b)",
-			borderColor: "transparent",
-			color: "var(--dsw-alias-label-primary-inverted,#fff)"
-		};
-		const inputStyle = {
-			padding: "8px 10px",
-			borderRadius: 6,
-			border: "1px solid var(--dsw-alias-border-l2,#d5dae1)",
-			background: "var(--dsw-alias-bg-layer-1,#fff)",
-			color: "inherit",
-			font: "inherit",
-			fontSize: 13
-		};
 		// src/client/views/work/BoardView.tsx
 		/**
 		* 看板视图：把扩展版 task-board 的完整看板**嵌入**「AI Worker」中间栏（inline 模式），
@@ -36836,14 +36636,14 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 									type: "button",
 									className: "pod-side-row",
-									onClick: () => setWorkView("pipeline"),
-									title: collapsed ? t("流水线") : void 0,
+									onClick: () => setWorkView("activity"),
+									title: collapsed ? t("执行动态") : void 0,
 									children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 										name: "compose",
 										size: 18
 									}), collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 										className: "pod-side-row-title",
-										children: t("流水线")
+										children: t("执行动态")
 									})]
 								}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
 									type: "button",
@@ -37543,7 +37343,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			useEscapeClosesPanel();
 			useRoomHousekeeping();
 			useMobileBack(app, narrow);
-			const center = workView === "pipeline" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(PipelineView, {}) : workView === "board" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BoardView, {
+			const center = workView === "activity" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(ActivityView, {}) : workView === "board" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(BoardView, {
 				slots,
 				workspaces,
 				uiWorkspace

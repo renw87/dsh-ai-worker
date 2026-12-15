@@ -202,9 +202,9 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'pipeline' 
       )}
       <div className="pod-side-scroll">
         <div className="pod-side-group" role="group" aria-label={t('工作区')}>
-          <button type="button" className="pod-side-row" onClick={() => setWorkView('pipeline')} title={collapsed ? t('流水线') : undefined}>
+          <button type="button" className="pod-side-row" onClick={() => setWorkView('activity')} title={collapsed ? t('执行动态') : undefined}>
             <Icon name="compose" size={18} />
-            {collapsed ? null : <span className="pod-side-row-title">{t('流水线')}</span>}
+            {collapsed ? null : <span className="pod-side-row-title">{t('执行动态')}</span>}
           </button>
           <button type="button" className="pod-side-row" onClick={() => setWorkView('board')} title={collapsed ? t('任务看板') : undefined}>
             <Icon name="sidebar" size={18} />
