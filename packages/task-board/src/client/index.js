@@ -606,6 +606,8 @@ function apply(ctx) {
             el('span', { className: 'kb-chip2 kb-lbl' }, statusLabel(detail.status)),
             el('div', { className: 'kb-spacer' }),
             detail.archivedAt ? null : el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => { void act(() => call('archiveIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version, archived: true })); closeDetail() } }, '归档'),
+            // [ai-worker extension] delete sits next to archive; refresh the list right after
+            el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-danger)' }, onClick: () => { if (!window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })).then(() => { try { void refresh() } catch (e) {} }); closeDetail() } }, detail.archivedAt ? '永久删除' : '删除'),
             el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => closeDetail() }, '✕'),
           ),
           el('div', { className: 'kb-edit-body' },
@@ -706,10 +708,7 @@ function apply(ctx) {
                 )),
               ),
             ),
-            // [ai-worker extension] delete is available for active issues too (with a confirm), not only archived ones
-            el('div', { className: 'kb-field' },
-              el('button', { className: 'kb-mini danger', onClick: () => { if (!detail.archivedAt && !window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })); closeDetail() } }, detail.archivedAt ? '永久删除' : '删除'),
-            ),
+
             el('div', { className: 'kb-modal-actions', style: { marginTop: 12 } },
               el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => closeDetail() }, '取消'),
             ),
@@ -1785,6 +1784,8 @@ function apply(ctx) {
               el('span', { className: 'kb-chip2 kb-lbl' }, statusLabel(detail.status)),
               el('div', { className: 'kb-spacer' }),
               detail.archivedAt ? null : el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => { void act(() => call('archiveIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version, archived: true })); setDetailId(null) } }, '归档'),
+            // [ai-worker extension] delete sits next to archive; refresh the list right after
+            el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-danger)' }, onClick: () => { if (!window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })).then(() => { try { void refresh() } catch (e) {} }); setDetailId(null) } }, detail.archivedAt ? '永久删除' : '删除'),
               el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => setDetailId(null) }, '✕'),
             ),
             el('div', { className: 'kb-edit-body' },
@@ -1859,10 +1860,7 @@ function apply(ctx) {
                 )),
               ),
             ),
-            // [ai-worker extension] delete is available for active issues too (with a confirm), not only archived ones
-            el('div', { className: 'kb-field' },
-              el('button', { className: 'kb-mini danger', onClick: () => { if (!detail.archivedAt && !window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })); setDetailId(null) } }, detail.archivedAt ? '永久删除' : '删除'),
-            ),
+
             el('div', { className: 'kb-modal-actions', style: { marginTop: 12 } },
               el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => setDetailId(null) }, '取消'),
             ),

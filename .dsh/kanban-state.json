@@ -1,5 +1,5 @@
 {
-  "version": 38,
+  "version": 41,
   "labels": [
     {
       "name": "缺陷",
@@ -63,112 +63,6 @@
     }
   ],
   "issues": [
-    {
-      "id": "k-mxn4qv9b-1",
-      "title": "测试",
-      "description": "研发流水线：架构设计 → 开发 → 并行审核与测试\n\n测试",
-      "status": "todo",
-      "priority": "high",
-      "labels": [
-        "ai-team",
-        "pipeline"
-      ],
-      "dueDate": null,
-      "assignee": "Super-agent",
-      "assigneeType": "bot",
-      "assigneeId": "bot_lead",
-      "taskType": "development",
-      "acceptanceCriteria": null,
-      "participants": [],
-      "parentId": null,
-      "blockedBy": [],
-      "blocks": [],
-      "related": [],
-      "comments": [
-        {
-          "who": "ai-team",
-          "at": "2026-12-14T10:29:29.955Z",
-          "text": "已交给 Super-agent 执行"
-        },
-        {
-          "who": "ai-team",
-          "at": "2026-12-14T10:29:46.115Z",
-          "text": "AI 研发流水线已创建（4 个子任务），将按依赖顺序自动执行"
-        },
-        {
-          "who": "ai-team",
-          "at": "2026-12-14T11:58:55.618Z",
-          "text": "Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中"
-        },
-        {
-          "who": "ai-team",
-          "at": "2026-12-14T12:19:03.718Z",
-          "text": "有子任务受阻，流水线暂停；解决后把子任务移回待执行即可继续"
-        }
-      ],
-      "activity": [
-        {
-          "at": "2026-12-14T10:28:41.279Z",
-          "kind": "create",
-          "by": "user"
-        },
-        {
-          "at": "2026-12-14T10:29:13.787Z",
-          "kind": "status",
-          "by": "user",
-          "from": "backlog",
-          "to": "todo"
-        },
-        {
-          "at": "2026-12-14T10:29:29.955Z",
-          "kind": "status",
-          "by": "ai-team",
-          "from": "todo",
-          "to": "in_progress"
-        },
-        {
-          "at": "2026-12-14T11:58:55.618Z",
-          "kind": "status",
-          "by": "system",
-          "from": "in_progress",
-          "to": "blocked"
-        },
-        {
-          "at": "2026-12-14T11:59:03.705Z",
-          "kind": "status",
-          "by": "system",
-          "from": "blocked",
-          "to": "in_progress"
-        },
-        {
-          "at": "2026-12-14T12:19:03.718Z",
-          "kind": "status",
-          "by": "system",
-          "from": "in_progress",
-          "to": "blocked"
-        },
-        {
-          "at": "2026-12-15T06:24:53.322Z",
-          "kind": "status",
-          "by": "user",
-          "from": "blocked",
-          "to": "todo"
-        }
-      ],
-      "retries": 0,
-      "unread": true,
-      "archivedAt": null,
-      "version": 8,
-      "createdAt": "2026-12-14T10:28:41.279Z",
-      "updatedAt": "2026-12-15T06:24:53.322Z",
-      "run": {
-        "batchId": null,
-        "subagentId": null,
-        "status": "running",
-        "executor": "bot",
-        "assigneeId": "bot_lead"
-      }
-    },
     {
       "id": "k-mxn4r1k7-2",
       "title": "架构设计：测试",
@@ -253,6 +147,16 @@
         {
           "who": "ai-worker",
           "at": "2026-12-15T07:56:39.664Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:59:22.007Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T07:59:22.008Z",
           "text": "已交给 Super-agent 执行"
         }
       ],
@@ -352,14 +256,28 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T07:59:22.007Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:59:22.008Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 15,
+      "version": 17,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-15T07:56:39.664Z",
+      "updatedAt": "2026-12-15T07:59:22.008Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -669,41 +587,6 @@
       "version": 2,
       "createdAt": "2026-12-15T06:38:45.660Z",
       "updatedAt": "2026-12-15T06:38:45.660Z"
-    },
-    {
-      "id": "k-mxobz7cz-9",
-      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "status": "backlog",
-      "priority": "high",
-      "labels": [
-        "改进"
-      ],
-      "dueDate": null,
-      "assignee": null,
-      "assigneeType": null,
-      "assigneeId": null,
-      "taskType": null,
-      "acceptanceCriteria": null,
-      "participants": [],
-      "parentId": null,
-      "blockedBy": [],
-      "blocks": [],
-      "related": [],
-      "comments": [],
-      "activity": [
-        {
-          "at": "2026-12-15T06:38:53.699Z",
-          "kind": "create",
-          "by": "user"
-        }
-      ],
-      "retries": 0,
-      "unread": false,
-      "archivedAt": null,
-      "version": 2,
-      "createdAt": "2026-12-15T06:38:53.699Z",
-      "updatedAt": "2026-12-15T06:38:53.699Z"
     }
   ],
   "batches": [
