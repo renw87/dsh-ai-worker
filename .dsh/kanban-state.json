@@ -1,5 +1,5 @@
 {
-  "version": 35,
+  "version": 36,
   "labels": [
     {
       "name": "缺陷",
@@ -234,6 +234,16 @@
           "who": "ai-worker",
           "at": "2026-12-15T07:54:31.054Z",
           "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:55:35.944Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T07:55:35.946Z",
+          "text": "已交给 Super-agent 执行"
         }
       ],
       "activity": [
@@ -304,14 +314,28 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T07:55:35.944Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:55:35.946Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 11,
+      "version": 13,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-15T07:54:31.054Z",
+      "updatedAt": "2026-12-15T07:55:35.946Z",
       "run": {
         "batchId": null,
         "subagentId": null,

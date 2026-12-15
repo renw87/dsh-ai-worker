@@ -566,6 +566,8 @@ window.__ModuleLoader__.load({
 		          closeMenu(); closeBoard()
 		        } }, '在对话中打开'),
 		        el('div', { key: 'arch', className: 'item danger', onClick: () => { void act(() => call('archiveIssue', { workspaceId: selWs.id, id: issue.id, version: issue.version, archived: true })); closeMenu() } }, '归档议题', el('span', { className: 'k' }, '⌘⌫')),
+		        // [ai-worker extension] delete directly from the card (any status, with a confirm) — handy for backlog/todo
+		        el('div', { key: 'del', className: 'item danger', onClick: () => { if (!window.confirm('确定删除议题「' + issue.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: issue.id, version: issue.version })); closeMenu() } }, '删除议题', el('span', { className: 'k' }, 'Del')),
 		      ]
 		      return menu(items)
 		    }
