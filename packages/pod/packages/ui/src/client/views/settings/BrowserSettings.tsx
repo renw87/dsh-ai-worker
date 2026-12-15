@@ -88,7 +88,7 @@ export function BrowserSettings(props: { readonly settings: PodSettings; readonl
       <div className="pod-settings-row">
         <div>
           <div>{t('状态')}</div>
-          <div className="pod-hint">{t('无头运行，用 dsh-bot 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动')}</div>
+          <div className="pod-hint">{t('无头运行，用 AI Worker 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动')}</div>
         </div>
         <div className="pod-settings-control">
           {status === undefined ? null : !status.available ? <Badge tone="danger">{t('没找到 Chrome')}</Badge> : status.running ? <Badge tone="ok">{t('运行中 · {tabs} 个标签页', { tabs: status.tabs })}</Badge> : <Badge tone="muted">{t('未启动')}</Badge>}

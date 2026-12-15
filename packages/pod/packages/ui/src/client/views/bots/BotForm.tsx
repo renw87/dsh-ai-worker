@@ -197,7 +197,7 @@ export function BotForm(props: { readonly bot?: Bot; readonly prefill?: BotPrefi
         </Field>
         <Field label={t('模型')} hint={t('从下一段会话开始生效')}>
           <select className="pod-input" value={state.model} onChange={(event) => set('model', event.target.value)}>
-            <option value="">{t('跟随 dsh-bot 默认（默认跟随 dsh）')}</option>
+            <option value="">{t('跟随 AI Worker 默认（默认跟随 dsh）')}</option>
             {(catalog?.groups ?? []).map((group) => (
               <optgroup key={group.id} label={group.name}>
                 {group.models.map((model) => (

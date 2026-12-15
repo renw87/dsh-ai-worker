@@ -81,7 +81,7 @@ function NoteBlock(props: { readonly name: TeamNoteKey; readonly settings: PodSe
 export function TeamNotesPage(props: { readonly settings: PodSettings; readonly update: Update }) {
   return (
     <div className="pod-stack">
-      <p className="pod-hint">{t('团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 dsh-bot 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。')}</p>
+      <p className="pod-hint">{t('团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 AI Worker 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。')}</p>
       {TEAM_NOTE_KEYS.map((name) => (
         // 存下的正文变了（保存、恢复默认、换语言）就重新装上，草稿跟着换。
         <NoteBlock key={`${name}:${teamNoteText(props.settings.teamNotes, name)}`} name={name} settings={props.settings} update={props.update} />

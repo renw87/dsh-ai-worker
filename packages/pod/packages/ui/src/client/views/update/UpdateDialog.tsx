@@ -16,7 +16,7 @@ function titleOf(status: UpdateStatus): string {
   if (job?.outcome === 'done') return t('已更新到 {to}', { to: job.to })
   if (job?.outcome === 'restart') return t('{to} 装好了，重启后生效', { to: job.to })
   if (job?.outcome === 'failed') return t('这次没更新成')
-  return status.target !== null || status.waiting !== null ? t('dsh-bot 有新版本') : t('检查更新')
+  return status.target !== null || status.waiting !== null ? t('AI Worker 有新版本') : t('检查更新')
 }
 
 function Release(props: { readonly release: ReleaseNote; readonly waiting: boolean }) {
@@ -94,7 +94,7 @@ function UpdateAction(props: { readonly status: UpdateStatus; readonly working: 
   if (status.install === 'source') {
     return (
       <div className="pod-update-how">
-        <p>{t('这份 dsh-bot 是从源码装的（link: 到仓库），不能一键更新。在仓库目录里运行：')}</p>
+        <p>{t('这份 AI Worker 是从源码装的（link: 到仓库），不能一键更新。在仓库目录里运行：')}</p>
         <pre className="pod-update-steps">{SOURCE_STEPS.join('\n')}</pre>
         <p className="pod-update-note">{t('然后重启 dsh web：{RESTART_TEXT}', { RESTART_TEXT: t(RESTART_TEXT) })}</p>
       </div>

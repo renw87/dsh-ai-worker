@@ -45,7 +45,7 @@ export const UI_EN_SETTINGS: Readonly<Record<string, string>> = {
   '移除 {host}': 'Remove {host}',
   '加入白名单': 'Add to allowlist',
   '状态': 'Status',
-  '无头运行，用 dsh-bot 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动': "Runs headless with dsh-bot's own profile, separate from your everyday Chrome data. Starts the first time it's needed",
+  '无头运行，用 AI Worker 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动': "Runs headless with AI Worker's own profile, separate from your everyday Chrome data. Starts the first time it's needed",
   '没找到 Chrome': 'Chrome not found',
   '运行中 · {tabs} 个标签页': 'Running · {tabs} {tabs:tab|tabs}',
   '未启动': 'Not started',
@@ -268,5 +268,5 @@ export const UI_EN_SETTINGS: Readonly<Record<string, string>> = {
   '所有 bot 在对话里怎么跟你说话：前台的回复、任务发到聊天里的结果都按这块来。': 'How every bot talks to you in chats: front desk replies and the task results posted to chats follow this section.',
   '任务里哪些事 bot 自己定、直接推进，什么时候停下来找你。': 'In tasks, what bots decide for themselves and push ahead with, and when they stop to ask you.',
   '任务交付时写什么、完整报告怎么写、产出放哪。': 'What to include when a task is delivered, how to write the full report, and where to put the output.',
-  '团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 dsh-bot 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。': 'Team notes are the part of the prompt you can change. Every bot follows them, starting with its next conversation. How tools are used and what must never be done are set in dsh-bot rules and session protocols, which you cannot change; when they conflict with the team notes, the rules win.',
+  '团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 AI Worker 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。': 'Team notes are the part of the prompt you can change. Every bot follows them, starting with its next conversation. How tools are used and what must never be done are set in AI Worker rules and session protocols, which you cannot change; when they conflict with the team notes, the rules win.',
 }

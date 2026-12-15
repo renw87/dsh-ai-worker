@@ -176,7 +176,7 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'pipeline' 
       <div className="pod-side-top">
         {collapsed ? null : (
           <span className="pod-side-brand">
-            dsh-bot
+            AI Worker
             <span className={`pod-conn pod-conn-${stream}`} title={stream === 'open' ? t('实时连接正常') : t('正在重连…')} />
           </span>
         )}

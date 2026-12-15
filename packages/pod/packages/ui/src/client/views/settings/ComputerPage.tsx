@@ -24,7 +24,7 @@ function PermissionFix(props: { readonly permissions: ComputerPermissions; reado
     <section className="pod-fix" role="status">
       <strong>{t('小助手还没有{names}授权', { names })}</strong>
       <ol>
-        <li>{t('打开系统设置的{names}，找到 dsh-bot Computer Use：开关已经开着的，选中它点下面的“−”删掉。那是旧版小助手的授权，开着也不算', { names })}</li>
+        <li>{t('打开系统设置的{names}，找到 AI Worker Computer Use：开关已经开着的，选中它点下面的“−”删掉。那是旧版小助手的授权，开着也不算', { names })}</li>
         <li>{t('回到这里点“打开授权窗口”，按提示重新加上并打开开关')}</li>
       </ol>
       <div className="pod-row">
@@ -43,7 +43,7 @@ function PermissionFix(props: { readonly permissions: ComputerPermissions; reado
 }
 
 /**
- * 用电脑：开关、小助手（随 dsh-bot 一起装，不用另外装）、系统权限、现在谁在用（点“看画面”打开电脑面板）。
+ * 用电脑：开关、小助手（随 AI Worker 一起装，不用另外装）、系统权限、现在谁在用（点“看画面”打开电脑面板）。
  * 第一次打开这页顺手问一下权限；还缺权限时，从系统设置切回来就再问一次。
  */
 export function ComputerPage(props: { readonly settings: PodSettings; readonly update: Update }) {
@@ -111,7 +111,7 @@ export function ComputerPage(props: { readonly settings: PodSettings; readonly u
       {!ready ? null : (
         <Row
           label={t('系统权限')}
-          hint={t('小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 dsh-bot Computer Use')}
+          hint={t('小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 AI Worker Computer Use')}
         >
           {permissions === null ? null : (
             <>

@@ -11,12 +11,12 @@ export const STEP_TEXT: Readonly<Record<UpdateStep, string>> = {
 
 export const RESTART_TEXT = '在运行 dsh web 的终端里按 Ctrl+C 停掉它，再运行 dsh web，就换成新版了。'
 
-export const HMR_TEXT = '更新时 dsh-bot 先卸下旧版再装新版，中间有一小会儿用不了；bot、对话和任务都在数据目录里，不受影响。'
+export const HMR_TEXT = '更新时 AI Worker 先卸下旧版再装新版，中间有一小会儿用不了；bot、对话和任务都在数据目录里，不受影响。'
 
 export const SOURCE_STEPS = ['git pull', 'pnpm install', 'pnpm build'] as const
 
 /** {PACKAGE_NAME} 换成包名。 */
-export const MANUAL_TEXT = '这个 dsh 没有插件管理服务，不能一键更新：在 dsh 的插件页里卸掉 dsh-bot，再装 {PACKAGE_NAME}。数据不受影响。'
+export const MANUAL_TEXT = '这个 dsh 没有插件管理服务，不能一键更新：在 dsh 的插件页里卸掉 AI Worker，再装 {PACKAGE_NAME}。数据不受影响。'
 
 export function releaseUrl(version: string): string {
   return `${RELEASES_URL}/tag/v${version}`

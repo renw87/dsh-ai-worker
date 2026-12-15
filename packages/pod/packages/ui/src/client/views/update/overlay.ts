@@ -8,7 +8,7 @@ const POLL_MS = 1500
 /** 宿主那边一次更新最多做 15 分钟，再多等一会儿就不等了。 */
 const GIVE_UP_MS = 16 * 60_000
 
-/** 样式跟着框走，不靠 dsh-bot 的样式表：卸旧版时 dsh 会把那份样式表连同页面一起拿掉。颜色取 dsh 的主题变量。 */
+/** 样式跟着框走，不靠 AI Worker 的样式表：卸旧版时 dsh 会把那份样式表连同页面一起拿掉。颜色取 dsh 的主题变量。 */
 const CSS = `
 #${ID} { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, #000 32%, transparent); font: 14px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
 #${ID} .card { box-sizing: border-box; width: min(420px, 100%); padding: 20px 22px 18px; border-radius: 16px; background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1f1f1f); box-shadow: 0 24px 64px color-mix(in srgb, #000 22%, transparent); }
@@ -72,9 +72,9 @@ function render(root: HTMLElement, style: HTMLStyleElement, view: View): void {
 }
 
 /**
- * 一键更新的进度框：直接挂在 document.body 上，不在 dsh-bot 的页面里。卸旧版时 dsh 会拿掉 dsh-bot 的页面，
- * 这个框还在，一直问到新版起来、要重启或者出错为止。新版的页面加载后自己回到 dsh-bot（见 reopen.ts）；
- * 页面刷新后 dsh-bot 发现更新还没做完，会重新打开这个框。
+ * 一键更新的进度框：直接挂在 document.body 上，不在 AI Worker 的页面里。卸旧版时 dsh 会拿掉 AI Worker 的页面，
+ * 这个框还在，一直问到新版起来、要重启或者出错为止。新版的页面加载后自己回到 AI Worker（见 reopen.ts）；
+ * 页面刷新后 AI Worker 发现更新还没做完，会重新打开这个框。
  */
 export function showUpdateOverlay(to: string): void {
   if (typeof document === 'undefined' || document.getElementById(ID) !== null) return
@@ -99,7 +99,7 @@ export function showUpdateOverlay(to: string): void {
         .catch(() => undefined)
         .finally(next)
   const show = (view: View): void => render(root, style, view)
-  const title = t('更新 dsh-bot 到 {to}', { to })
+  const title = t('更新 AI Worker 到 {to}', { to })
   const hide: Action = { label: t('收起'), run: close }
 
   const finish = (job: UpdateJob): void => {
@@ -120,7 +120,7 @@ export function showUpdateOverlay(to: string): void {
         ],
       })
     } else if (job.outcome === 'restart') {
-      // 装好时 dsh 已经换上新版的页面、用掉了记号；重启后刷新页面时再回到 dsh-bot。
+      // 装好时 dsh 已经换上新版的页面、用掉了记号；重启后刷新页面时再回到 AI Worker。
       markReopen()
       show({ title: t('{to} 装好了，重启 dsh web 后生效', { to }), text: t(RESTART_TEXT), actions: [{ label: t('知道了'), primary: true, run: close }] })
     } else {
@@ -132,8 +132,8 @@ export function showUpdateOverlay(to: string): void {
     const status: UpdateStatus | undefined = await updateApi.status().catch(() => undefined)
     const job = status?.job ?? null
     if (status === undefined) {
-      // 旧版卸下、新版还没起来的这段时间，dsh-bot 的接口都不在。
-      show({ title, text: t('dsh-bot 暂时不在，正在换成新版…'), busy: true, actions: [hide] })
+      // 旧版卸下、新版还没起来的这段时间，AI Worker 的接口都不在。
+      show({ title, text: t('AI Worker 暂时不在，正在换成新版…'), busy: true, actions: [hide] })
     } else if (job?.outcome !== null && job?.to === to) {
       finish(job)
       return
@@ -147,7 +147,7 @@ export function showUpdateOverlay(to: string): void {
       show({
         title: t('还没有结果'),
         tone: 'bad',
-        text: t('等了很久还没装好。去 dsh 的插件页看看 dsh-bot 还在不在；不在的话在那里重新装上，数据都还在。'),
+        text: t('等了很久还没装好。去 dsh 的插件页看看 AI Worker 还在不在；不在的话在那里重新装上，数据都还在。'),
         actions: [{ label: t('关闭'), run: close }],
       })
       return

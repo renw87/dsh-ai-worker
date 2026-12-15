@@ -22,7 +22,7 @@ export function UpdateNotice() {
   if (status === undefined || job === null || job.outcome !== 'done' || status.current !== POD_VERSION) return null
   return (
     <div className="pod-banner pod-banner-action pod-banner-ok">
-      <span>{t('dsh-bot 已经更新到 {to}。', { to: job.to })}</span>
+      <span>{t('AI Worker 已经更新到 {to}。', { to: job.to })}</span>
       <span className="pod-banner-buttons">
         <Button small onClick={() => app.openUpdate()}>
           {t('更新了什么')}

@@ -215,7 +215,7 @@ export function DreamsPanel(props: { readonly dreamId?: string }) {
   return (
     <div className="pod-stack">
       <p className="pod-muted">
-        {t('每晚空下来的时候，dsh-bot 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。')}
+        {t('每晚空下来的时候，AI Worker 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。')}
       </p>
       <div className="pod-row pod-wrap">
         <Button

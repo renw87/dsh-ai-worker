@@ -175,7 +175,7 @@ export function AdvancedPage(props: { readonly settings: PodSettings; readonly u
         <>
           <Row label={t('版本')}>
             <span>
-              dsh-bot {status.version} · dsh {status.dshVersion}
+              AI Worker {status.version} · dsh {status.dshVersion}
             </span>
             {status.readOnly ? <Badge tone="danger">{t('只读模式')}</Badge> : null}
           </Row>

@@ -56,8 +56,8 @@ export const UI_EN_MEMORY: Readonly<Record<string, string>> = {
   '整晚撤销': 'Undo the whole night',
   '用了 {input} 输入、{output} 输出': 'Used {input} input and {output} output tokens',
   '，约 {cost}': ', about {cost}',
-  '每晚空下来的时候，dsh-bot 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。':
-    "Every night, when things are quiet, dsh-bot checks memory against the day's conversations: entries about the same thing are merged into a note, outdated statements are replaced, and the key points at the start of every session are updated. Every line keeps its source, and every change keeps what was there before, so a whole night can be undone.",
+  '每晚空下来的时候，AI Worker 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。':
+    "Every night, when things are quiet, AI Worker checks memory against the day's conversations: entries about the same thing are merged into a note, outdated statements are replaced, and the key points at the start of every session are updated. Every line keeps its source, and every change keeps what was there before, so a whole night can be undone.",
   '还没有整理过': 'No tidy-ups yet',
   '点上面的“现在整理”，或者等今晚自动做。头 3 次的结果先给你看，点了才生效。': 'Click “Tidy up now” above, or wait for tonight. The first 3 results are shown to you first and only apply when you click.',
   '你叫的': 'Started by you',

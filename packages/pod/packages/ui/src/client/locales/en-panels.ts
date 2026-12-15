@@ -139,7 +139,7 @@ export const UI_EN_PANELS: Readonly<Record<string, string>> = {
   '{name}的浏览器': "{name}'s browser",
   '打开新网页': 'Open new page',
   '关闭浏览器': 'Close browser',
-  '共用浏览器用本机的 Chrome（dsh-bot 自己的配置文件，不碰你日常的数据）。请安装 Chrome，或者在设置的浏览器页填 Chrome 的位置。': "The shared browser uses Chrome on this computer (with dsh-bot's own profile, separate from your everyday data). Install Chrome, or enter its location on the Browser page in Settings.",
+  '共用浏览器用本机的 Chrome（AI Worker 自己的配置文件，不碰你日常的数据）。请安装 Chrome，或者在设置的浏览器页填 Chrome 的位置。': "The shared browser uses Chrome on this computer (with AI Worker's own profile, separate from your everyday data). Install Chrome, or enter its location on the Browser page in Settings.",
   '浏览器上次出错：{error}': 'Last browser error: {error}',
   '新标签页': 'New tab',
   '加载中': 'Loading',

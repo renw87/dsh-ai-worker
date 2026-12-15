@@ -7,7 +7,7 @@ export const UI_EN_COMPUTER: Readonly<Record<string, string>> = {
   '小助手': 'Helper',
   '读写窗口、推画面靠开源项目 Comma（AGPL-3.0）的 macOS 小助手，只在这台电脑上运行': 'Reading and using windows and streaming them relies on the macOS helper from the open-source project Comma (AGPL-3.0). It runs only on this computer',
   '系统权限': 'System permissions',
-  '小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 dsh-bot Computer Use': 'The helper needs Accessibility (to read windows and click buttons) and Screen Recording (to capture and stream windows): click “Open authorization window” and turn on dsh-bot Computer Use in System Settings as prompted',
+  '小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 AI Worker Computer Use': 'The helper needs Accessibility (to read windows and click buttons) and Screen Recording (to capture and stream windows): click “Open authorization window” and turn on AI Worker Computer Use in System Settings as prompted',
   '辅助功能已授权': 'Accessibility granted',
   '辅助功能没授权': 'Accessibility missing',
   '屏幕录制已授权': 'Screen Recording granted',

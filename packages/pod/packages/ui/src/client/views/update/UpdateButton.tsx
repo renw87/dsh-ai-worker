@@ -12,7 +12,7 @@ function reminderOf(status: UpdateStatus): { readonly label: string; readonly ti
   if (job?.outcome === null) return { label: t('正在更新'), title: t('正在更新到 {to}', { to: job.to }), tone: 'info' }
   if (job?.outcome === 'restart') return { label: t('重启后生效'), title: t('{to} 装好了，重启 dsh web 后生效', { to: job.to }), tone: 'warn' }
   if (job?.outcome === 'failed') return { label: t('更新没成'), title: t('这次没更新成，点开看原因'), tone: 'danger' }
-  if (status.target !== null) return { label: t('新版 {target}', { target: status.target }), title: t('dsh-bot 有新版本 {target}，点开看更新了什么', { target: status.target }), tone: 'info' }
+  if (status.target !== null) return { label: t('新版 {target}', { target: status.target }), title: t('AI Worker 有新版本 {target}，点开看更新了什么', { target: status.target }), tone: 'info' }
   return undefined
 }
 

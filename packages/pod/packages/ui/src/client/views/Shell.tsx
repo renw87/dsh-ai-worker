@@ -30,12 +30,12 @@ function ReadOnlyBanner() {
   const { data: status } = useResource(app.cache, 'status', () => api.status())
   if (status === undefined) return null
   if (status.exposure?.exposed === true) {
-    return <div className="pod-banner">{t('dsh web 现在对外开放（{reasons}）。为了安全，dsh-bot 禁用了 bot 的终端和浏览器写操作；建议只在本机或 Tailscale 内使用。', { reasons: status.exposure.reasons.join(t('；')) })}</div>
+    return <div className="pod-banner">{t('dsh web 现在对外开放（{reasons}）。为了安全，AI Worker 禁用了 bot 的终端和浏览器写操作；建议只在本机或 Tailscale 内使用。', { reasons: status.exposure.reasons.join(t('；')) })}</div>
   }
   if (!status.readOnly) return null
   return (
     <div className="pod-banner">
-      {t('dsh-bot 处于只读模式：当前 dsh（{dshVersion}）缺少 dsh-bot 需要的接口（{problems}）。可以查看数据，但不会创建会话或派活。', { dshVersion: status.dshVersion, problems: status.problems.join(t('、')) })}
+      {t('AI Worker 处于只读模式：当前 dsh（{dshVersion}）缺少 AI Worker 需要的接口（{problems}）。可以查看数据，但不会创建会话或派活。', { dshVersion: status.dshVersion, problems: status.problems.join(t('、')) })}
     </div>
   )
 }
@@ -49,11 +49,11 @@ function StaleBanner() {
   const { data: status } = useResource(app.cache, 'status', () => api.status())
   if (status === undefined || status.version === POD_VERSION) return null
   if (compareVersions(POD_VERSION, status.version) > 0) {
-    return <div className="pod-banner">{t('dsh-bot {POD_VERSION} 已经装好，后台还在跑 {version}：重启 dsh web 以后才换过来，在那之前有的按钮可能会报错。', { POD_VERSION, version: status.version })}</div>
+    return <div className="pod-banner">{t('AI Worker {POD_VERSION} 已经装好，后台还在跑 {version}：重启 dsh web 以后才换过来，在那之前有的按钮可能会报错。', { POD_VERSION, version: status.version })}</div>
   }
   return (
     <div className="pod-banner pod-banner-action">
-      <span>{t('dsh-bot 已经更新到 {version}，这个标签页还是更新前打开的（{POD_VERSION}），有的按钮会报错。刷新一下就好。', { version: status.version, POD_VERSION })}</span>
+      <span>{t('AI Worker 已经更新到 {version}，这个标签页还是更新前打开的（{POD_VERSION}），有的按钮会报错。刷新一下就好。', { version: status.version, POD_VERSION })}</span>
       <Button small kind="primary" onClick={() => window.location.reload()}>
         {t('刷新')}
       </Button>

@@ -4,7 +4,7 @@
  */
 export const UI_EN_EXTRA: Readonly<Record<string, string>> = {
   '已完成': 'Done',
-  '认识 dsh-bot': 'Meet dsh-bot',
+  '认识 AI Worker': 'Meet AI Worker',
   '建一个团队': 'Create a team',
   '先登录常用网站': 'Sign in to sites',
   '角色：': 'Role: ',

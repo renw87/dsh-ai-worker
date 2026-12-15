@@ -2082,7 +2082,7 @@ window.__ModuleLoader__.load({
 			"工具档案": "Tool profile",
 			"模型": "Model",
 			"从下一段会话开始生效": "Takes effect from the next session",
-			"跟随 dsh-bot 默认（默认跟随 dsh）": "dsh-bot default (follows dsh by default)",
+			"跟随 AI Worker 默认（默认跟随 dsh）": "AI Worker default (follows dsh by default)",
 			"临时 bot：任务结束就自动删除（30 天内可以恢复）": "Temporary bot: deleted automatically when the task ends (recoverable for 30 days)",
 			"新建": "Create",
 			"保存": "Save",
@@ -2287,7 +2287,7 @@ window.__ModuleLoader__.load({
 			"小助手": "Helper",
 			"读写窗口、推画面靠开源项目 Comma（AGPL-3.0）的 macOS 小助手，只在这台电脑上运行": "Reading and using windows and streaming them relies on the macOS helper from the open-source project Comma (AGPL-3.0). It runs only on this computer",
 			"系统权限": "System permissions",
-			"小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 dsh-bot Computer Use": "The helper needs Accessibility (to read windows and click buttons) and Screen Recording (to capture and stream windows): click “Open authorization window” and turn on dsh-bot Computer Use in System Settings as prompted",
+			"小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 AI Worker Computer Use": "The helper needs Accessibility (to read windows and click buttons) and Screen Recording (to capture and stream windows): click “Open authorization window” and turn on AI Worker Computer Use in System Settings as prompted",
 			"辅助功能已授权": "Accessibility granted",
 			"辅助功能没授权": "Accessibility missing",
 			"屏幕录制已授权": "Screen Recording granted",
@@ -2329,7 +2329,7 @@ window.__ModuleLoader__.load({
 		/** 基础组件、上手引导、顶部提示和 aibot 设置的英文译文，键是代码里的中文原文。 */
 		const UI_EN_CORE = {
 			"登录已过期，请刷新 dsh 页面": "Your sign-in has expired. Please refresh the dsh page",
-			"这个功能的接口找不到了：多半是 dsh-bot 刚更新过，刷新页面再试": "This feature's endpoint is gone, most likely because dsh-bot was just updated. Refresh the page and try again",
+			"这个功能的接口找不到了：多半是 AI Worker 刚更新过，刷新页面再试": "This feature's endpoint is gone, most likely because AI Worker was just updated. Refresh the page and try again",
 			"接口返回了无法识别的内容（{status}）": "The server returned something unexpected ({status})",
 			"导出失败（{status}）": "Export failed ({status})",
 			"提交审批时的页面截图": "Screenshot of the page when approval was requested",
@@ -2339,7 +2339,7 @@ window.__ModuleLoader__.load({
 			"可能不符合任务说明": "may not match the task",
 			"符合任务说明": "matches the task",
 			"（{reason}）": " ({reason})",
-			"批准后 dsh-bot 先确认页面没变，再按原样执行；页面变了这个动作就作废。": "Once approved, dsh-bot first checks that the page hasn't changed, then runs the action as is. If the page changed, the action is dropped.",
+			"批准后 AI Worker 先确认页面没变，再按原样执行；页面变了这个动作就作废。": "Once approved, AI Worker first checks that the page hasn't changed, then runs the action as is. If the page changed, the action is dropped.",
 			"{label}图标{value}": "{label} icon{value}",
 			"（当前）": " (current)",
 			"{fallback}（这个标签页已经关了）": "{fallback} (this tab is closed)",
@@ -2389,10 +2389,10 @@ window.__ModuleLoader__.load({
 			"昨天": "Yesterday",
 			"只是提到{name}，没有通知它": "{name} was mentioned but not notified",
 			"打开{name}的详情": "Open {name}'s details",
-			"dsh-bot 页面缺少 AppContext": "dsh-bot page is missing AppContext",
+			"AI Worker 页面缺少 AppContext": "AI Worker page is missing AppContext",
 			"首次引导": "Getting started",
-			"欢迎使用 dsh-bot": "Welcome to dsh-bot",
-			"dsh-bot 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。": "dsh-bot is your team of bots. Just tell Super-agent what you need: it does simple things itself and hands bigger ones to the right bot, a quick ad-hoc squad, or a standing team.",
+			"欢迎使用 AI Worker": "Welcome to AI Worker",
+			"AI Worker 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。": "AI Worker is your team of bots. Just tell Super-agent what you need: it does simple things itself and hands bigger ones to the right bot, a quick ad-hoc squad, or a standing team.",
 			"默认自治：bot 自己判断、直接推进，只在四种情况找你——要你本人才能过的验证（扫码、手机上确认，或者没给密码的登录）、要做不可撤回的对外操作、被安全规则拦下、遇到没有默认值的歧义。": "Autonomous by default: bots make their own calls and keep going. They only come to you in four cases: a verification only you can pass (scanning a QR code, confirming on your phone, or a login without a password), an irreversible external action is next, a safety rule blocks something, or there's an ambiguity with no sensible default.",
 			"做的过程都在“任务”里，可以随时暂停、停止，或直接对任务说话。自我优化的改动都记在“进化日志”里，可以一键回滚。": "All the work shows up under Tasks, where you can pause, stop or talk to a task at any time. Every self-tuning change is recorded in the evolution log and can be rolled back in one click.",
 			"建一个团队（可选）": "Create a team (optional)",
@@ -2411,17 +2411,17 @@ window.__ModuleLoader__.load({
 			"跳过": "Skip",
 			"下一步": "Next",
 			"开始使用": "Get started",
-			"dsh web 现在对外开放（{reasons}）。为了安全，dsh-bot 禁用了 bot 的终端和浏览器写操作；建议只在本机或 Tailscale 内使用。": "dsh web is currently reachable from outside ({reasons}). For safety, dsh-bot has turned off bots' terminal and browser write actions. Use it only on this computer or within Tailscale.",
+			"dsh web 现在对外开放（{reasons}）。为了安全，AI Worker 禁用了 bot 的终端和浏览器写操作；建议只在本机或 Tailscale 内使用。": "dsh web is currently reachable from outside ({reasons}). For safety, AI Worker has turned off bots' terminal and browser write actions. Use it only on this computer or within Tailscale.",
 			"；": "; ",
-			"dsh-bot 处于只读模式：当前 dsh（{dshVersion}）缺少 dsh-bot 需要的接口（{problems}）。可以查看数据，但不会创建会话或派活。": "dsh-bot is in read-only mode: this dsh ({dshVersion}) is missing interfaces dsh-bot needs ({problems}). You can view your data, but no sessions will be created and no work handed out.",
+			"AI Worker 处于只读模式：当前 dsh（{dshVersion}）缺少 AI Worker 需要的接口（{problems}）。可以查看数据，但不会创建会话或派活。": "AI Worker is in read-only mode: this dsh ({dshVersion}) is missing interfaces AI Worker needs ({problems}). You can view your data, but no sessions will be created and no work handed out.",
 			"、": ", ",
-			"dsh-bot 已经更新到 {version}，这个标签页还是更新前打开的（{POD_VERSION}），有的按钮会报错。刷新一下就好。": "dsh-bot has been updated to {version}, but this tab was opened before the update ({POD_VERSION}), so some buttons may fail. Just refresh.",
+			"AI Worker 已经更新到 {version}，这个标签页还是更新前打开的（{POD_VERSION}），有的按钮会报错。刷新一下就好。": "AI Worker has been updated to {version}, but this tab was opened before the update ({POD_VERSION}), so some buttons may fail. Just refresh.",
 			"刷新": "Refresh",
 			"正在开通 X 数据和监控…": "Setting up X data and monitoring…",
 			"X 数据和监控还没开通好：{message}。会自动再试，也可以在设置里点“重试”。": "X data and monitoring isn't ready yet: {message}. It will retry automatically, or click “Retry” in Settings.",
 			"：每天免费 {limit} 次，免费监控 {accounts} 个账号": ": {limit} free calls a day, {accounts} accounts monitored for free",
 			"已开通 X 数据和监控{numbers}。想查推文、盯某个账号，去「X 监控」群里跟 X 情报员说。": "X data and monitoring is ready{numbers}. To look up tweets or watch an account, tell the X Analyst in the X Monitor group.",
-			"关掉后不调 aibot、不收监控动态；开通信息保留，再打开接着用": "When off, dsh-bot doesn't call aibot or receive monitoring updates. Your setup is kept, so you can turn it back on anytime",
+			"关掉后不调 aibot、不收监控动态；开通信息保留，再打开接着用": "When off, AI Worker doesn't call aibot or receive monitoring updates. Your setup is kept, so you can turn it back on anytime",
 			"第一次用自动开通，不用注册登录": "Set up automatically on first use, no sign-up needed",
 			"不会自动重新开通；aibot 那边恢复以后，点“重试”就能接着用": "It won't set up again on its own. Once aibot recovers, click “Retry” to continue",
 			"每天免费 {limit} 次，读一次算一次，用你的 X 账号写一次算 4 次，监控不扣": "{limit} free calls a day; each read counts once, each write with your X account counts 4, monitoring is free",
@@ -2448,7 +2448,7 @@ window.__ModuleLoader__.load({
 			"在打开的网页上核对这个码：": "Check this code on the page that opens:",
 			"是同一个码再点同意，10 分钟内有效；这边会自己等结果": "If it's the same code, click Approve. It's valid for 10 minutes, and this page waits for the result",
 			"打开网页核对": "Open page to verify",
-			"绑定后这台电脑上 dsh-bot 的监控和次数都算在你的 aibot 账号上，Key 不变": "Once linked, dsh-bot's monitoring and calls on this computer count toward your aibot account. The key stays the same",
+			"绑定后这台电脑上 AI Worker 的监控和次数都算在你的 aibot 账号上，Key 不变": "Once linked, AI Worker's monitoring and calls on this computer count toward your aibot account. The key stays the same",
 			"正在申请…": "Requesting…",
 			"绑定账号": "Link account",
 			"X 数据（aibot）": "X data (aibot)",
@@ -2476,7 +2476,7 @@ window.__ModuleLoader__.load({
 		*/
 		const UI_EN_EXTRA = {
 			"已完成": "Done",
-			"认识 dsh-bot": "Meet dsh-bot",
+			"认识 AI Worker": "Meet AI Worker",
 			"建一个团队": "Create a team",
 			"先登录常用网站": "Sign in to sites",
 			"角色：": "Role: ",
@@ -2630,7 +2630,7 @@ window.__ModuleLoader__.load({
 			"整晚撤销": "Undo the whole night",
 			"用了 {input} 输入、{output} 输出": "Used {input} input and {output} output tokens",
 			"，约 {cost}": ", about {cost}",
-			"每晚空下来的时候，dsh-bot 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。": "Every night, when things are quiet, dsh-bot checks memory against the day's conversations: entries about the same thing are merged into a note, outdated statements are replaced, and the key points at the start of every session are updated. Every line keeps its source, and every change keeps what was there before, so a whole night can be undone.",
+			"每晚空下来的时候，AI Worker 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。": "Every night, when things are quiet, AI Worker checks memory against the day's conversations: entries about the same thing are merged into a note, outdated statements are replaced, and the key points at the start of every session are updated. Every line keeps its source, and every change keeps what was there before, so a whole night can be undone.",
 			"还没有整理过": "No tidy-ups yet",
 			"点上面的“现在整理”，或者等今晚自动做。头 3 次的结果先给你看，点了才生效。": "Click “Tidy up now” above, or wait for tonight. The first 3 results are shown to you first and only apply when you click.",
 			"你叫的": "Started by you",
@@ -2810,7 +2810,7 @@ window.__ModuleLoader__.load({
 			"{name}的浏览器": "{name}'s browser",
 			"打开新网页": "Open new page",
 			"关闭浏览器": "Close browser",
-			"共用浏览器用本机的 Chrome（dsh-bot 自己的配置文件，不碰你日常的数据）。请安装 Chrome，或者在设置的浏览器页填 Chrome 的位置。": "The shared browser uses Chrome on this computer (with dsh-bot's own profile, separate from your everyday data). Install Chrome, or enter its location on the Browser page in Settings.",
+			"共用浏览器用本机的 Chrome（AI Worker 自己的配置文件，不碰你日常的数据）。请安装 Chrome，或者在设置的浏览器页填 Chrome 的位置。": "The shared browser uses Chrome on this computer (with AI Worker's own profile, separate from your everyday data). Install Chrome, or enter its location on the Browser page in Settings.",
 			"浏览器上次出错：{error}": "Last browser error: {error}",
 			"新标签页": "New tab",
 			"加载中": "Loading",
@@ -2925,7 +2925,7 @@ window.__ModuleLoader__.load({
 			"移除 {host}": "Remove {host}",
 			"加入白名单": "Add to allowlist",
 			"状态": "Status",
-			"无头运行，用 dsh-bot 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动": "Runs headless with dsh-bot's own profile, separate from your everyday Chrome data. Starts the first time it's needed",
+			"无头运行，用 AI Worker 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动": "Runs headless with AI Worker's own profile, separate from your everyday Chrome data. Starts the first time it's needed",
 			"没找到 Chrome": "Chrome not found",
 			"运行中 · {tabs} 个标签页": "Running · {tabs} {tabs:tab|tabs}",
 			"未启动": "Not started",
@@ -3148,7 +3148,7 @@ window.__ModuleLoader__.load({
 			"所有 bot 在对话里怎么跟你说话：前台的回复、任务发到聊天里的结果都按这块来。": "How every bot talks to you in chats: front desk replies and the task results posted to chats follow this section.",
 			"任务里哪些事 bot 自己定、直接推进，什么时候停下来找你。": "In tasks, what bots decide for themselves and push ahead with, and when they stop to ask you.",
 			"任务交付时写什么、完整报告怎么写、产出放哪。": "What to include when a task is delivered, how to write the full report, and where to put the output.",
-			"团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 dsh-bot 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。": "Team notes are the part of the prompt you can change. Every bot follows them, starting with its next conversation. How tools are used and what must never be done are set in dsh-bot rules and session protocols, which you cannot change; when they conflict with the team notes, the rules win."
+			"团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 AI Worker 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。": "Team notes are the part of the prompt you can change. Every bot follows them, starting with its next conversation. How tools are used and what must never be done are set in AI Worker rules and session protocols, which you cannot change; when they conflict with the team notes, the rules win."
 		};
 		// src/client/locales/en-tasks.ts
 		/** V3 任务卡、任务页、概览新加的界面文字的英文译文。 */
@@ -3218,7 +3218,7 @@ window.__ModuleLoader__.load({
 		// src/client/locales/en-update.ts
 		/** 新版本提醒、更新弹窗和一键更新过程里的界面文字的英文译文；text.ts 里的常量也在这里。 */
 		const UI_EN_UPDATE = {
-			"dsh-bot {POD_VERSION} 已经装好，后台还在跑 {version}：重启 dsh web 以后才换过来，在那之前有的按钮可能会报错。": "dsh-bot {POD_VERSION} is installed, but the backend is still running {version}. It switches over after you restart dsh web; until then some buttons may fail.",
+			"AI Worker {POD_VERSION} 已经装好，后台还在跑 {version}：重启 dsh web 以后才换过来，在那之前有的按钮可能会报错。": "AI Worker {POD_VERSION} is installed, but the backend is still running {version}. It switches over after you restart dsh web; until then some buttons may fail.",
 			"正在更新": "Updating",
 			"正在更新到 {to}": "Updating to {to}",
 			"重启后生效": "Restart to apply",
@@ -3226,11 +3226,11 @@ window.__ModuleLoader__.load({
 			"更新没成": "Update failed",
 			"这次没更新成，点开看原因": "The update didn’t go through; click to see why",
 			"新版 {target}": "{target} available",
-			"dsh-bot 有新版本 {target}，点开看更新了什么": "dsh-bot {target} is available; click to see what’s new",
+			"AI Worker 有新版本 {target}，点开看更新了什么": "AI Worker {target} is available; click to see what’s new",
 			"已更新到 {to}": "Updated to {to}",
 			"{to} 装好了，重启后生效": "{to} is installed; restart to apply it",
 			"这次没更新成": "The update didn’t go through",
-			"dsh-bot 有新版本": "A new dsh-bot is available",
+			"AI Worker 有新版本": "A new AI Worker is available",
 			"检查更新": "Check for updates",
 			"还不能装": "Not installable yet",
 			"发布于": "Published",
@@ -3243,7 +3243,7 @@ window.__ModuleLoader__.load({
 			"从 {from} 更新到了 {to}，新版已经在跑了。": "Updated from {from} to {to}; the new version is running.",
 			"原因见 dsh 的日志。": "See the dsh log for details.",
 			"{version} 发布还不满 pnpm 要求的时间（默认一天，防止装到刚发布就被投毒的包），{when} 以后能装。": "{version} was published too recently for pnpm (one day by default, so a freshly published malicious package doesn’t get installed). It can be installed after {when}.",
-			"这份 dsh-bot 是从源码装的（link: 到仓库），不能一键更新。在仓库目录里运行：": "This dsh-bot was installed from source (link: to the repo), so one-click update isn’t available. In the repo folder, run:",
+			"这份 AI Worker 是从源码装的（link: 到仓库），不能一键更新。在仓库目录里运行：": "This AI Worker was installed from source (link: to the repo), so one-click update isn’t available. In the repo folder, run:",
 			"然后重启 dsh web：{RESTART_TEXT}": "Then restart dsh web: {RESTART_TEXT}",
 			"有 {busy} 个 bot 正在干活：更新会打断它们，新版起来后任务会接着做。": "{busy} {busy:bot is|bots are} working. The update interrupts them; their tasks pick up again once the new version is running.",
 			"一键更新到 {target}": "Update to {target}",
@@ -3255,7 +3255,7 @@ window.__ModuleLoader__.load({
 			"还没检查过": "Not checked yet",
 			"上次检查：": "Last checked: ",
 			"重新检查": "Check again",
-			"dsh-bot 已经更新到 {to}。": "dsh-bot has been updated to {to}.",
+			"AI Worker 已经更新到 {to}。": "AI Worker has been updated to {to}.",
 			"更新了什么": "What’s new",
 			"有新版本 {target}": "{target} available",
 			"已是最新版 · 上次检查": "Up to date · last checked",
@@ -3263,20 +3263,20 @@ window.__ModuleLoader__.load({
 			"每隔几小时问一次 npm 有没有新版本，只发包名": "Asks npm every few hours whether there’s a new version; only the package name is sent",
 			"现在检查": "Check now",
 			"自动检查新版本": "Check for new versions automatically",
-			"更新 dsh-bot 到 {to}": "Updating dsh-bot to {to}",
+			"更新 AI Worker 到 {to}": "Updating AI Worker to {to}",
 			"新版已经在跑了，不用重启 dsh web。页面显示得不对的话，刷新一下。": "The new version is running; no need to restart dsh web. If the page looks off, refresh it.",
 			"刷新页面": "Refresh page",
 			"好的": "OK",
-			"dsh-bot 暂时不在，正在换成新版…": "dsh-bot is briefly unavailable while it switches to the new version…",
+			"AI Worker 暂时不在，正在换成新版…": "AI Worker is briefly unavailable while it switches to the new version…",
 			"找不到这次更新的记录了：在设置 → 高级里看一下现在的版本。": "The record of this update is gone. Check the current version in Settings → Advanced.",
 			"还没有结果": "No result yet",
-			"等了很久还没装好。去 dsh 的插件页看看 dsh-bot 还在不在；不在的话在那里重新装上，数据都还在。": "This is taking a long time. Check the dsh plugin page to see whether dsh-bot is still there; if it isn’t, reinstall it there. Your data is still intact.",
+			"等了很久还没装好。去 dsh 的插件页看看 AI Worker 还在不在；不在的话在那里重新装上，数据都还在。": "This is taking a long time. Check the dsh plugin page to see whether AI Worker is still there; if it isn’t, reinstall it there. Your data is still intact.",
 			"正在卸下旧版…": "Removing the old version…",
 			"正在下载、安装新版…": "Downloading and installing the new version…",
 			"新版没装上，正在装回原来的版本…": "The new version didn’t install; restoring the previous one…",
 			"在运行 dsh web 的终端里按 Ctrl+C 停掉它，再运行 dsh web，就换成新版了。": "In the terminal running dsh web, press Ctrl+C to stop it, then run dsh web again to switch to the new version.",
-			"更新时 dsh-bot 先卸下旧版再装新版，中间有一小会儿用不了；bot、对话和任务都在数据目录里，不受影响。": "The update removes the old dsh-bot and then installs the new one, so it’s unavailable for a moment. Bots, chats and tasks live in the data folder and aren’t affected.",
-			"这个 dsh 没有插件管理服务，不能一键更新：在 dsh 的插件页里卸掉 dsh-bot，再装 {PACKAGE_NAME}。数据不受影响。": "This dsh has no plugin management service, so one-click update isn’t available: uninstall dsh-bot on the dsh plugin page, then install {PACKAGE_NAME}. Your data isn’t affected."
+			"更新时 AI Worker 先卸下旧版再装新版，中间有一小会儿用不了；bot、对话和任务都在数据目录里，不受影响。": "The update removes the old AI Worker and then installs the new one, so it’s unavailable for a moment. Bots, chats and tasks live in the data folder and aren’t affected.",
+			"这个 dsh 没有插件管理服务，不能一键更新：在 dsh 的插件页里卸掉 AI Worker，再装 {PACKAGE_NAME}。数据不受影响。": "This dsh has no plugin management service, so one-click update isn’t available: uninstall AI Worker on the dsh plugin page, then install {PACKAGE_NAME}. Your data isn’t affected."
 		};
 		// src/client/locales/en-v4.ts
 		/** V4 界面（对话里只有对话、等你的按钮、群详情、概览的任务列表，主对话的任务卡片和任务栏，全屏的任务对话）新加的界面文字的英文译文。 */
@@ -3353,7 +3353,7 @@ window.__ModuleLoader__.load({
 			"辅助功能": "Accessibility",
 			"屏幕录制": "Screen Recording",
 			"小助手还没有{names}授权": "The helper is missing {names} permission",
-			"打开系统设置的{names}，找到 dsh-bot Computer Use：开关已经开着的，选中它点下面的“−”删掉。那是旧版小助手的授权，开着也不算": "Open {names} in System Settings and find dsh-bot Computer Use. If its switch is already on, select it and click \"−\" to remove it: that grant belongs to an older build of the helper and no longer counts",
+			"打开系统设置的{names}，找到 AI Worker Computer Use：开关已经开着的，选中它点下面的“−”删掉。那是旧版小助手的授权，开着也不算": "Open {names} in System Settings and find AI Worker Computer Use. If its switch is already on, select it and click \"−\" to remove it: that grant belongs to an older build of the helper and no longer counts",
 			"回到这里点“打开授权窗口”，按提示重新加上并打开开关": "Come back here, click \"Open permission window\", add it again as prompted and turn the switch on",
 			"打开系统设置的{label}": "Open {label} in System Settings",
 			"授权好切回这个页面会自动再检查。之后小助手不重新编译，授权就一直有效": "This page checks again when you switch back. The permission stays valid as long as the helper is not rebuilt",
@@ -3428,12 +3428,12 @@ window.__ModuleLoader__.load({
 			"检查": "Check",
 			"（{name}）": " ({name})",
 			"bot 用这个账号读写 X、读私信和加密聊天{name}": "Bots read and write on X, and read DMs and encrypted chats, as this account{name}",
-			"dsh-bot 的浏览器里没登录 X：点“登录”在浏览器里登录，登录好回来点“检查”": "Not signed in to X in dsh-bot's browser: click “Sign in” to sign in there, then come back and click “Check”",
-			"bot 读写 X、读私信和加密聊天用 dsh-bot 浏览器里登录的 X 账号；点“检查”看看登录的是谁": "Bots read and write on X, and read DMs and encrypted chats, as the X account signed in to dsh-bot's browser; click “Check” to see which one",
+			"AI Worker 的浏览器里没登录 X：点“登录”在浏览器里登录，登录好回来点“检查”": "Not signed in to X in AI Worker's browser: click “Sign in” to sign in there, then come back and click “Check”",
+			"bot 读写 X、读私信和加密聊天用 AI Worker 浏览器里登录的 X 账号；点“检查”看看登录的是谁": "Bots read and write on X, and read DMs and encrypted chats, as the X account signed in to AI Worker's browser; click “Check” to see which one",
 			"X 写操作": "X write actions",
 			"bot 用 X 账号做改东西的事时（发推、删推、点赞、关注……）；和浏览器站点规则里的 x.com 是同一条。免审批只管发推、点赞、关注这类常用操作，别的照样先给你看；dsh web 对外开放时一律不做": "When bots change things with the X account (post, delete, like, follow…). This is the same setting as x.com in the browser's site rules. No approval only covers common actions such as posting, liking and following; anything else is still shown to you first. Never done while dsh web is exposed",
 			"X 账号：@{handle}": "X account: @{handle}",
-			"批准后 dsh-bot 用浏览器里登录的 X 账号按原样执行，结果发回给 bot。": "Once approved, dsh-bot does exactly this with the X account signed in to its browser and sends the result to the bot.",
+			"批准后 AI Worker 用浏览器里登录的 X 账号按原样执行，结果发回给 bot。": "Once approved, AI Worker does exactly this with the X account signed in to its browser and sends the result to the bot.",
 			"X 监控开任务": "Open tasks from X monitor",
 			"X 监控群里的事件先按下面的规则筛，过了的再让轻量模型判断值不值得做；值得的在后台开任务，做出东西才回在那条事件下面。三项都空时不开任务。现在是第 {version} 版。": "Events in the X monitor group are filtered by the rules below first, then the lite model judges whether each is worth acting on; worthwhile ones become background tasks that reply under the event only when they produce something. No tasks open while all three are empty. This is version {version}.",
 			"关注的事件类型": "Event types to follow",
@@ -23279,7 +23279,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			});
 		}
 		// src/client/views/chat/TurnErrorLine.tsx
-		/** 消息里的 data.turnError：模型服务出错、这一轮没回成时 dsh-bot 记下的。 */
+		/** 消息里的 data.turnError：模型服务出错、这一轮没回成时 AI Worker 记下的。 */
 		function readTurnError(value) {
 			if (typeof value !== "object" || value === null) return void 0;
 			const raw = value;
@@ -25308,7 +25308,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 							className: "pod-stack",
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", { children: t("欢迎使用 AI Worker") }),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("dsh-bot 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。") }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("AI Worker 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("默认自治：bot 自己判断、直接推进，只在四种情况找你——要你本人才能过的验证（扫码、手机上确认，或者没给密码的登录）、要做不可撤回的对外操作、被安全规则拦下、遇到没有默认值的歧义。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("做的过程都在“任务”里，可以随时暂停、停止，或直接对任务说话。自我优化的改动都记在“进化日志”里，可以一键回滚。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)(AibotIntro, {})
@@ -27256,7 +27256,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 						className: "pod-muted",
-						children: t("每晚空下来的时候，dsh-bot 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。")
+						children: t("每晚空下来的时候，AI Worker 拿当天的对话核对记忆：说同一件事的条目并成一页笔记，过时的说法换掉，再更新每段会话开头带的要点。每句话都留着出处，每一处改动都留着改之前的样子，能整晚撤销。")
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "pod-row pod-wrap",
@@ -28163,7 +28163,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 								onChange: (event) => set("model", event.target.value),
 								children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
 									value: "",
-									children: t("跟随 dsh-bot 默认（默认跟随 dsh）")
+									children: t("跟随 AI Worker 默认（默认跟随 dsh）")
 								}), (catalog?.groups ?? []).map((group) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("optgroup", {
 									label: group.name,
 									children: group.models.map((model) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("option", {
@@ -32328,7 +32328,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						}),
 						data !== void 0 && !data.status.available ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, {
 							title: t("没找到本机的 Chrome"),
-							children: t("共用浏览器用本机的 Chrome（dsh-bot 自己的配置文件，不碰你日常的数据）。请安装 Chrome，或者在设置的浏览器页填 Chrome 的位置。")
+							children: t("共用浏览器用本机的 Chrome（AI Worker 自己的配置文件，不碰你日常的数据）。请安装 Chrome，或者在设置的浏览器页填 Chrome 的位置。")
 						}) : null,
 						data?.status.error ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 							className: "pod-form-error",
@@ -34001,7 +34001,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				role: "status",
 				children: [
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("小助手还没有{names}授权", { names }) }),
-					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("ol", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("li", { children: t("打开系统设置的{names}，找到 dsh-bot Computer Use：开关已经开着的，选中它点下面的“−”删掉。那是旧版小助手的授权，开着也不算", { names }) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("li", { children: t("回到这里点“打开授权窗口”，按提示重新加上并打开开关") })] }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("ol", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("li", { children: t("打开系统设置的{names}，找到 AI Worker Computer Use：开关已经开着的，选中它点下面的“−”删掉。那是旧版小助手的授权，开着也不算", { names }) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("li", { children: t("回到这里点“打开授权窗口”，按提示重新加上并打开开关") })] }),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 						className: "pod-row",
 						children: [lacks.map((lack) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
@@ -34024,7 +34024,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			});
 		}
 		/**
-		* 用电脑：开关、小助手（随 dsh-bot 一起装，不用另外装）、系统权限、现在谁在用（点“看画面”打开电脑面板）。
+		* 用电脑：开关、小助手（随 AI Worker 一起装，不用另外装）、系统权限、现在谁在用（点“看画面”打开电脑面板）。
 		* 第一次打开这页顺手问一下权限；还缺权限时，从系统设置切回来就再问一次。
 		*/
 		function ComputerPage(props) {
@@ -34107,7 +34107,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					}),
 					!ready ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Row, {
 						label: t("系统权限"),
-						hint: t("小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 dsh-bot Computer Use"),
+						hint: t("小助手要辅助功能（读窗口、点按钮）和屏幕录制（截窗口的图、推画面）两项授权：点“打开授权窗口”，按提示在系统设置里打开 AI Worker Computer Use"),
 						children: [
 							permissions === null ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Badge, {
 								tone: permissions.accessibility ? "ok" : "danger",
@@ -34524,7 +34524,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						className: "pod-settings-row",
 						children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", { children: t("状态") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 							className: "pod-hint",
-							children: t("无头运行，用 dsh-bot 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动")
+							children: t("无头运行，用 AI Worker 自己的 profile，不碰你日常 Chrome 的数据；第一次用到时才启动")
 						})] }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "pod-settings-control",
 							children: [status === void 0 ? null : !status.available ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Badge, {
@@ -34858,7 +34858,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						/* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Row, {
 							label: t("版本"),
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", { children: [
-								"dsh-bot ",
+								"AI Worker ",
 								status.version,
 								" · dsh ",
 								status.dshVersion
@@ -35060,7 +35060,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				className: "pod-stack",
 				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 					className: "pod-hint",
-					children: t("团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 dsh-bot 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。")
+					children: t("团队说明是提示词里你能改的部分，所有 bot 都照着做，从下一段对话开始生效。工具怎么用、哪些事不能做写在 AI Worker 的规矩和会话协议里，不能改；和团队说明冲突时按规矩来。")
 				}), TEAM_NOTE_KEYS.map((name) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)(NoteBlock, {
 					name,
 					settings: props.settings,
@@ -35282,7 +35282,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Row, {
 				label: t("绑定 aibot 账号"),
-				hint: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("绑定后这台电脑上 dsh-bot 的监控和次数都算在你的 aibot 账号上，Key 不变") }), outcome === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+				hint: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("绑定后这台电脑上 AI Worker 的监控和次数都算在你的 aibot 账号上，Key 不变") }), outcome === void 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 					className: `pod-aibot-detail${outcome.tone === "warn" ? " pod-aibot-alert" : " pod-aibot-ok"}`,
 					children: outcome.text
 				})] }),
@@ -36114,7 +36114,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			};
 			if (status.target !== null) return {
 				label: t("新版 {target}", { target: status.target }),
-				title: t("dsh-bot 有新版本 {target}，点开看更新了什么", { target: status.target }),
+				title: t("AI Worker 有新版本 {target}，点开看更新了什么", { target: status.target }),
 				tone: "info"
 			};
 		}
@@ -36767,7 +36767,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						children: [
 							collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 								className: "pod-side-brand",
-								children: ["dsh-bot", /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								children: ["AI Worker", /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 									className: `pod-conn pod-conn-${stream}`,
 									title: stream === "open" ? t("实时连接正常") : t("正在重连…")
 								})]
@@ -36955,7 +36955,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		const FRESH_MS = 18e5;
 		const RETRY_MS = 250;
 		const TRIES = 40;
-		/** 这个标签页点了一键更新：新版的页面加载后把 dsh-bot 打开。 */
+		/** 这个标签页点了一键更新：新版的页面加载后把 AI Worker 打开。 */
 		function markReopen() {
 			try {
 				globalThis.sessionStorage?.setItem(KEY, String(Date.now()));
@@ -36972,8 +36972,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			}
 		}
 		/**
-		* 一键更新时 dsh 卸下旧版的页面、装上新版后，侧栏不会自己回到 dsh-bot，刷新后也停在 dsh 的首页。
-		* 这个标签页刚点过一键更新的话，新版（或者装回来的旧版）一加载就选中 dsh-bot 的面板。dsh 的布局服务可能晚一点才有，等一会儿。
+		* 一键更新时 dsh 卸下旧版的页面、装上新版后，侧栏不会自己回到 AI Worker，刷新后也停在 dsh 的首页。
+		* 这个标签页刚点过一键更新的话，新版（或者装回来的旧版）一加载就选中 AI Worker 的面板。dsh 的布局服务可能晚一点才有，等一会儿。
 		*/
 		function reopenAfterUpdate(layout, panelId) {
 			if (!takeMark()) return () => {};
@@ -36994,14 +36994,14 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			restoring: "新版没装上，正在装回原来的版本…"
 		};
 		const RESTART_TEXT = "在运行 dsh web 的终端里按 Ctrl+C 停掉它，再运行 dsh web，就换成新版了。";
-		const HMR_TEXT = "更新时 dsh-bot 先卸下旧版再装新版，中间有一小会儿用不了；bot、对话和任务都在数据目录里，不受影响。";
+		const HMR_TEXT = "更新时 AI Worker 先卸下旧版再装新版，中间有一小会儿用不了；bot、对话和任务都在数据目录里，不受影响。";
 		const SOURCE_STEPS = [
 			"git pull",
 			"pnpm install",
 			"pnpm build"
 		];
 		/** {PACKAGE_NAME} 换成包名。 */
-		const MANUAL_TEXT = "这个 dsh 没有插件管理服务，不能一键更新：在 dsh 的插件页里卸掉 dsh-bot，再装 {PACKAGE_NAME}。数据不受影响。";
+		const MANUAL_TEXT = "这个 dsh 没有插件管理服务，不能一键更新：在 dsh 的插件页里卸掉 AI Worker，再装 {PACKAGE_NAME}。数据不受影响。";
 		function releaseUrl(version) {
 			return `${RELEASES_URL}/tag/v${version}`;
 		}
@@ -37010,7 +37010,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		const POLL_MS = 1500;
 		/** 宿主那边一次更新最多做 15 分钟，再多等一会儿就不等了。 */
 		const GIVE_UP_MS = 96e4;
-		/** 样式跟着框走，不靠 dsh-bot 的样式表：卸旧版时 dsh 会把那份样式表连同页面一起拿掉。颜色取 dsh 的主题变量。 */
+		/** 样式跟着框走，不靠 AI Worker 的样式表：卸旧版时 dsh 会把那份样式表连同页面一起拿掉。颜色取 dsh 的主题变量。 */
 		const CSS = `
 #${ID} { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, #000 32%, transparent); font: 14px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
 #${ID} .card { box-sizing: border-box; width: min(420px, 100%); padding: 20px 22px 18px; border-radius: 16px; background: var(--dsw-alias-bg-layer-1, #fff); color: var(--dsw-alias-label-primary, #1f1f1f); box-shadow: 0 24px 64px color-mix(in srgb, #000 22%, transparent); }
@@ -37058,9 +37058,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			root.replaceChildren(style, card);
 		}
 		/**
-		* 一键更新的进度框：直接挂在 document.body 上，不在 dsh-bot 的页面里。卸旧版时 dsh 会拿掉 dsh-bot 的页面，
-		* 这个框还在，一直问到新版起来、要重启或者出错为止。新版的页面加载后自己回到 dsh-bot（见 reopen.ts）；
-		* 页面刷新后 dsh-bot 发现更新还没做完，会重新打开这个框。
+		* 一键更新的进度框：直接挂在 document.body 上，不在 AI Worker 的页面里。卸旧版时 dsh 会拿掉 AI Worker 的页面，
+		* 这个框还在，一直问到新版起来、要重启或者出错为止。新版的页面加载后自己回到 AI Worker（见 reopen.ts）；
+		* 页面刷新后 AI Worker 发现更新还没做完，会重新打开这个框。
 		*/
 		function showUpdateOverlay(to) {
 			if (typeof document === "undefined" || document.getElementById(ID) !== null) return;
@@ -37078,7 +37078,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			};
 			const dismissThen = (next) => () => void updateApi.dismiss().catch(() => void 0).finally(next);
 			const show = (view) => render(root, style, view);
-			const title = t("更新 dsh-bot 到 {to}", { to });
+			const title = t("更新 AI Worker 到 {to}", { to });
 			const hide = {
 				label: t("收起"),
 				run: close
@@ -37127,7 +37127,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				const job = status?.job ?? null;
 				if (status === void 0) show({
 					title,
-					text: t("dsh-bot 暂时不在，正在换成新版…"),
+					text: t("AI Worker 暂时不在，正在换成新版…"),
 					busy: true,
 					actions: [hide]
 				});
@@ -37155,7 +37155,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					show({
 						title: t("还没有结果"),
 						tone: "bad",
-						text: t("等了很久还没装好。去 dsh 的插件页看看 dsh-bot 还在不在；不在的话在那里重新装上，数据都还在。"),
+						text: t("等了很久还没装好。去 dsh 的插件页看看 AI Worker 还在不在；不在的话在那里重新装上，数据都还在。"),
 						actions: [{
 							label: t("关闭"),
 							run: close
@@ -37180,7 +37180,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (job?.outcome === "done") return t("已更新到 {to}", { to: job.to });
 			if (job?.outcome === "restart") return t("{to} 装好了，重启后生效", { to: job.to });
 			if (job?.outcome === "failed") return t("这次没更新成");
-			return status.target !== null || status.waiting !== null ? t("dsh-bot 有新版本") : t("检查更新");
+			return status.target !== null || status.waiting !== null ? t("AI Worker 有新版本") : t("检查更新");
 		}
 		function Release(props) {
 			const { release } = props;
@@ -37281,7 +37281,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (status.install === "source") return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "pod-update-how",
 				children: [
-					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("这份 dsh-bot 是从源码装的（link: 到仓库），不能一键更新。在仓库目录里运行：") }),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("这份 AI Worker 是从源码装的（link: 到仓库），不能一键更新。在仓库目录里运行：") }),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)("pre", {
 						className: "pod-update-steps",
 						children: SOURCE_STEPS.join("\n")
@@ -37424,7 +37424,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (status === void 0 || job === null || job.outcome !== "done" || status.current !== "0.1.5") return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "pod-banner pod-banner-action pod-banner-ok",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("dsh-bot 已经更新到 {to}。", { to: job.to }) }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("AI Worker 已经更新到 {to}。", { to: job.to }) }), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 					className: "pod-banner-buttons",
 					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 						small: true,
@@ -37445,12 +37445,12 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (status === void 0) return null;
 			if (status.exposure?.exposed === true) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 				className: "pod-banner",
-				children: t("dsh web 现在对外开放（{reasons}）。为了安全，dsh-bot 禁用了 bot 的终端和浏览器写操作；建议只在本机或 Tailscale 内使用。", { reasons: status.exposure.reasons.join(t("；")) })
+				children: t("dsh web 现在对外开放（{reasons}）。为了安全，AI Worker 禁用了 bot 的终端和浏览器写操作；建议只在本机或 Tailscale 内使用。", { reasons: status.exposure.reasons.join(t("；")) })
 			});
 			if (!status.readOnly) return null;
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 				className: "pod-banner",
-				children: t("dsh-bot 处于只读模式：当前 dsh（{dshVersion}）缺少 dsh-bot 需要的接口（{problems}）。可以查看数据，但不会创建会话或派活。", {
+				children: t("AI Worker 处于只读模式：当前 dsh（{dshVersion}）缺少 AI Worker 需要的接口（{problems}）。可以查看数据，但不会创建会话或派活。", {
 					dshVersion: status.dshVersion,
 					problems: status.problems.join(t("、"))
 				})
@@ -37465,14 +37465,14 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (status === void 0 || status.version === "0.1.5") return null;
 			if (compareVersions("0.1.5", status.version) > 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 				className: "pod-banner",
-				children: t("dsh-bot {POD_VERSION} 已经装好，后台还在跑 {version}：重启 dsh web 以后才换过来，在那之前有的按钮可能会报错。", {
+				children: t("AI Worker {POD_VERSION} 已经装好，后台还在跑 {version}：重启 dsh web 以后才换过来，在那之前有的按钮可能会报错。", {
 					POD_VERSION,
 					version: status.version
 				})
 			});
 			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				className: "pod-banner pod-banner-action",
-				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("dsh-bot 已经更新到 {version}，这个标签页还是更新前打开的（{POD_VERSION}），有的按钮会报错。刷新一下就好。", {
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", { children: t("AI Worker 已经更新到 {version}，这个标签页还是更新前打开的（{POD_VERSION}），有的按钮会报错。刷新一下就好。", {
 					version: status.version,
 					POD_VERSION
 				}) }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {

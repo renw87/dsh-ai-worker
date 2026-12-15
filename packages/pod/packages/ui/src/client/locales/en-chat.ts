@@ -21,7 +21,7 @@ export const UI_EN_CHAT: Readonly<Record<string, string>> = {
   '工具档案': 'Tool profile',
   '模型': 'Model',
   '从下一段会话开始生效': 'Takes effect from the next session',
-  '跟随 dsh-bot 默认（默认跟随 dsh）': 'dsh-bot default (follows dsh by default)',
+  '跟随 AI Worker 默认（默认跟随 dsh）': 'AI Worker default (follows dsh by default)',
   '临时 bot：任务结束就自动删除（30 天内可以恢复）': 'Temporary bot: deleted automatically when the task ends (recoverable for 30 days)',
   '新建': 'Create',
   '保存': 'Save',

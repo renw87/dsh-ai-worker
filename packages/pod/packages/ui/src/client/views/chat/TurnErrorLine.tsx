@@ -13,7 +13,7 @@ interface TurnError {
   readonly retried: boolean
 }
 
-/** 消息里的 data.turnError：模型服务出错、这一轮没回成时 dsh-bot 记下的。 */
+/** 消息里的 data.turnError：模型服务出错、这一轮没回成时 AI Worker 记下的。 */
 export function readTurnError(value: unknown): TurnError | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   const raw = value as Readonly<Record<string, unknown>>
