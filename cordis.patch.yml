@@ -3,7 +3,7 @@
 # 插入的行：
 # - dsh-task-board：任务看板（扩展版），唯一任务账本；
 # - dsh-ai-worker：编排插件（Bot Registry / Planner / Workflow / Adapter / Task Runtime / 面板）；
-# - pod-runtime / pod-ui / 三个 agent 预设：dsh-bot（源码并入 packages/dsh-bot，Apache-2.0），
+# - pod-runtime / pod-ui / 三个 agent 预设：dsh-bot（源码并入 packages/pod，Apache-2.0），
 #   提供 ctx.pod —— Bot 身份、记忆、会话、协作。
 #
 # 安装：dsh plugin --profile web add link:<本目录绝对路径>

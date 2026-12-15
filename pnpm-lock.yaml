@@ -16,10 +16,10 @@ importers:
         version: link:packages/task-board
       pod-runtime:
         specifier: workspace:*
-        version: link:packages/dsh-bot/packages/runtime
+        version: link:packages/pod/packages/runtime
       pod-ui:
         specifier: workspace:*
-        version: link:packages/dsh-bot/packages/ui
+        version: link:packages/pod/packages/ui
     devDependencies:
       '@types/node':
         specifier: 24.19.2
@@ -36,9 +36,9 @@ importers:
 
   packages/ai-worker: {}
 
-  packages/dsh-bot: {}
+  packages/pod: {}
 
-  packages/dsh-bot/packages/bundle:
+  packages/pod/packages/bundle:
     dependencies:
       pod-runtime:
         specifier: workspace:*
@@ -47,9 +47,9 @@ importers:
         specifier: workspace:*
         version: link:../ui
 
-  packages/dsh-bot/packages/domain: {}
+  packages/pod/packages/domain: {}
 
-  packages/dsh-bot/packages/runtime:
+  packages/pod/packages/runtime:
     devDependencies:
       aibot-x-post:
         specifier: 0.2.1
@@ -64,13 +64,13 @@ importers:
         specifier: workspace:*
         version: link:../store
 
-  packages/dsh-bot/packages/store:
+  packages/pod/packages/store:
     devDependencies:
       pod-domain:
         specifier: workspace:*
         version: link:../domain
 
-  packages/dsh-bot/packages/ui:
+  packages/pod/packages/ui:
     devDependencies:
       pod-domain:
         specifier: workspace:*

@@ -24,7 +24,7 @@
   "scripts": {
     "build": "node packages/task-board/build.mjs && node packages/ai-worker/build.mjs && pnpm --filter pod-runtime --filter pod-ui run build",
     "test": "node --test packages/ai-worker/test/*.test.js",
-    "typecheck:dsh-bot": "tsc -p packages/dsh-bot/tsconfig.json"
+    "typecheck:dsh-bot": "tsc -p packages/pod/tsconfig.json"
   },
   "dependencies": {
     "dsh-task-board": "workspace:*",
