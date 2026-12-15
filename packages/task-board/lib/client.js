@@ -1408,7 +1408,8 @@ window.__ModuleLoader__.load({
 		      }, [selWs])
 		
 		      React.useEffect(() => {
-		        if (open) {
+		        // [ai-team extension] inline 嵌入模式也需要拉取工作区数据（open 可能为 false）
+		        if (open || inline) {
 		          void refreshMeta()
 		          if (selWs) void refresh()
 		        }
@@ -1416,7 +1417,7 @@ window.__ModuleLoader__.load({
 		      }, [open, selWs && selWs.id])
 		
 		      React.useEffect(() => {
-		        if (!open || !timer) return
+		        if ((!open && !inline) || !timer) return
 		        return timer.interval(() => { void refreshMeta(); if (store.selectedWsId) void refresh() }, 3000)
 		        // eslint-disable-next-line react-hooks/exhaustive-deps
 		      }, [open, timer, selWs && selWs.id])
