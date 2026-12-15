@@ -3,39 +3,39 @@
   "seq": 8,
   "runs": [
     {
-      "id": "run-mxog5yse-1-60q",
+      "id": "run-mxogcg74-1-1j5",
       "attempt": 1,
       "status": "CANCELLED",
       "steps": [
         {
-          "id": "step-mxog5yse-2-2w8",
+          "id": "step-mxogcg74-2-7bp",
           "name": "分配给 Super-agent",
           "status": "done",
           "detail": null,
-          "at": "2026-12-15T08:36:07.646Z"
+          "at": "2026-12-15T08:41:10.144Z"
         },
         {
-          "id": "step-mxog5ysv-4-64j",
+          "id": "step-mxogcg7l-4-1f2",
           "name": "已交给 dsh-bot",
           "status": "running",
-          "detail": "task_6c2e8e39d2d4",
-          "at": "2026-12-15T08:36:07.663Z"
+          "detail": "task_4a086f63f85c",
+          "at": "2026-12-15T08:41:10.161Z"
         },
         {
-          "id": "step-mxog66hh-6-376",
+          "id": "step-mxogcnw6-6-6dg",
           "name": "结束：CANCELLED",
           "status": "failed",
           "detail": null,
-          "at": "2026-12-15T08:36:17.621Z"
+          "at": "2026-12-15T08:41:20.118Z"
         }
       ],
       "events": 0,
-      "leaseUntil": "2026-12-15T08:41:17.620Z",
-      "heartbeatAt": "2026-12-15T08:36:17.620Z",
-      "createdAt": "2026-12-15T08:36:07.646Z",
-      "updatedAt": "2026-12-15T08:36:17.621Z",
-      "startedAt": "2026-12-15T08:36:07.663Z",
-      "finishedAt": "2026-12-15T08:36:17.621Z",
+      "leaseUntil": "2026-12-15T08:46:20.117Z",
+      "heartbeatAt": "2026-12-15T08:41:20.117Z",
+      "createdAt": "2026-12-15T08:41:10.144Z",
+      "updatedAt": "2026-12-15T08:41:20.118Z",
+      "startedAt": "2026-12-15T08:41:10.161Z",
+      "finishedAt": "2026-12-15T08:41:20.118Z",
       "result": {
         "summary": "",
         "files": [],
@@ -44,7 +44,7 @@
         "verdict": null
       },
       "error": null,
-      "podTaskId": "task_6c2e8e39d2d4",
+      "podTaskId": "task_4a086f63f85c",
       "sessionId": null,
       "worktreePath": null,
       "branch": null,
@@ -61,11 +61,11 @@
   ],
   "events": [
     {
-      "id": "evt-mxog5yse-3-pq",
-      "at": "2026-12-15T08:36:07.646Z",
+      "id": "evt-mxogcg75-3-6dm",
+      "at": "2026-12-15T08:41:10.145Z",
       "actorType": "SYSTEM",
       "actorId": null,
-      "runId": "run-mxog5yse-1-60q",
+      "runId": "run-mxogcg74-1-1j5",
       "payload": {
         "botId": "bot_lead"
       },
@@ -73,13 +73,13 @@
       "eventType": "run.queued"
     },
     {
-      "id": "evt-mxog5ysv-5-2tr",
-      "at": "2026-12-15T08:36:07.663Z",
+      "id": "evt-mxogcg7l-5-1v9",
+      "at": "2026-12-15T08:41:10.161Z",
       "actorType": "BOT",
       "actorId": "bot_lead",
-      "runId": "run-mxog5yse-1-60q",
+      "runId": "run-mxogcg74-1-1j5",
       "payload": {
-        "podTaskId": "task_6c2e8e39d2d4",
+        "podTaskId": "task_4a086f63f85c",
         "worktreePath": null,
         "branch": null
       },
@@ -87,11 +87,11 @@
       "eventType": "run.started"
     },
     {
-      "id": "evt-mxog66hh-7-2ao",
-      "at": "2026-12-15T08:36:17.621Z",
+      "id": "evt-mxogcnw6-7-5h2",
+      "at": "2026-12-15T08:41:20.118Z",
       "actorType": "BOT",
       "actorId": "bot_lead",
-      "runId": "run-mxog5yse-1-60q",
+      "runId": "run-mxogcg74-1-1j5",
       "payload": {
         "error": null,
         "files": []

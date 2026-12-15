@@ -122,9 +122,12 @@ export class TaskRuntime {
       for (const t of live) {
         const m = (t.title || '').match(/\[(k-[a-z0-9-]+)\]/)
         if (!m || referenced.has(t.id)) continue
-        // keep the newest live task of an in_progress issue that has no run yet (adoption takes it)
+        // grace period: a task created moments ago belongs to a dispatch whose ledger write
+        // (podTaskId) may not have landed yet — never cancel it
+        if (t.createdAt && Date.now() - t.createdAt < 90 * 1000) continue
+        // an in_progress issue always keeps its newest live task (adoption / in-flight dispatch)
         const issue = await this.kanban.getIssue(store.ws.id, m[1])
-        if (issue && issue.status === 'in_progress' && !store.runsOf(issue.id).some((r) => ACTIVE_RUN_STATUSES.has(r.status))) {
+        if (issue && issue.status === 'in_progress') {
           const newest = live.filter((x) => (x.title || '').includes('[' + m[1] + ']')).at(-1)
           if (newest && newest.id === t.id) continue
         }
