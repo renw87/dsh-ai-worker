@@ -14,7 +14,7 @@
 ├── packages/
 │   ├── task-board/      dsh-task-board 扩展版（MIT，上游原样 + 8 处小改动，见 PATCHES.md）
 │   ├── dsh-bot/         aibot-fans/dsh-bot 源码并入（Apache-2.0；剔除 AGPL 与非商用素材，见 VENDORING.md）
-│   └── ai-team/         编排插件 dsh-ai-worker（Apache-2.0，自研）
+│   └── ai-worker/       编排插件 dsh-ai-worker（Apache-2.0，自研）
 │       ├── src/index.js        宿主入口（cordis 插件：inject/apply）
 │       ├── src/store.js        TaskRun / TaskStep / TaskEvent / Artifact / 流水线 / 配置
 │       ├── src/registry.js     Bot Registry（读取 ctx.pod.bots → BotProfile，按角色匹配）
