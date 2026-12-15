@@ -42,6 +42,9 @@ export const THEME_CSS = `
 .pod-settings-row { flex-wrap: wrap; }
 .pod-settings-row > * { min-width: 0; max-width: 100%; }
 .pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; box-sizing: border-box; }
+/* 嵌入中间栏的看板（inline 模式）：不 fixed、不遮罩、填满中间栏 */
+.pod-app .kb-inline { display: flex; align-items: stretch; justify-content: stretch; width: 100%; height: 100%; min-height: 0; padding: 0; background: transparent; }
+.pod-app .kb-inline .kb-board { width: 100%; max-width: none; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--kb-bg); }
 /* 嵌入的看板浮层也跟随天蓝 */
 .kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }
 `

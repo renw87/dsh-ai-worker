@@ -3582,6 +3582,9 @@ window.__ModuleLoader__.load({
 .pod-settings-row { flex-wrap: wrap; }
 .pod-settings-row > * { min-width: 0; max-width: 100%; }
 .pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; box-sizing: border-box; }
+/* 嵌入中间栏的看板（inline 模式）：不 fixed、不遮罩、填满中间栏 */
+.pod-app .kb-inline { display: flex; align-items: stretch; justify-content: stretch; width: 100%; height: 100%; min-height: 0; padding: 0; background: transparent; }
+.pod-app .kb-inline .kb-board { width: 100%; max-width: none; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--kb-bg); }
 /* 嵌入的看板浮层也跟随天蓝 */
 .kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }
 `;
@@ -5176,11 +5179,6 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				throw e;
 			});
 			return loading;
-		}
-		function openKanban() {
-			try {
-				window.__AI_TEAM_BOARD_OPEN__?.(true);
-			} catch {}
 		}
 		// src/client/api/http.ts
 		/**
@@ -25895,28 +25893,21 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		};
 		// src/client/views/work/BoardView.tsx
 		/**
-		* 看板视图：激活扩展版 task-board 的完整看板（五列、拖拽、右键、仪表盘、甘特图）。
-		* 看板以全屏浮层形式出现（由其 apply 注册到 shell.overlay）；本组件只负责打开它，
-		* 用户在看板里点关闭后给出重新打开的入口。
+		* 看板视图：把扩展版 task-board 的完整看板**嵌入**「AI 团队」中间栏（inline 模式），
+		* 保留上游全部功能（五列、拖拽、右键、仪表盘、甘特图），不弹全屏浮层。
+		* 对话标题行的「任务看板」按钮仍然打开全屏浮层版本，互不影响。
 		*/
 		function BoardView(props) {
 			const [ready, setReady] = (0, react.useState)(null);
-			const [isOpen, setIsOpen] = (0, react.useState)(null);
 			const [error, setError] = (0, react.useState)(null);
+			const [Comp, setComp] = (0, react.useState)(null);
 			(0, react.useEffect)(() => {
 				let alive = true;
-				let unsubscribe = null;
 				ensureKanban(props.slots).then(() => {
 					if (!alive) return;
 					setReady(true);
-					const store = window.__AI_TEAM_BOARD_STORE__;
-					const sync = () => {
-						if (alive) setIsOpen(!!store.open);
-					};
-					sync();
-					store.listeners?.add(sync);
-					unsubscribe = () => store.listeners?.delete(sync);
-					openKanban();
+					const B = window.__AI_TEAM_BOARD__;
+					if (B) setComp(() => B);
 				}).catch((e) => {
 					if (alive) {
 						setError(String(e && e.message || e));
@@ -25925,42 +25916,33 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				});
 				return () => {
 					alive = false;
-					unsubscribe?.();
 				};
 			}, [props.slots]);
-			const hint = (text) => /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			if (ready === null) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 				style: {
 					padding: 48,
 					textAlign: "center",
 					color: "var(--dsw-alias-label-tertiary,#98a1ad)"
 				},
-				children: text
+				children: "看板加载中…"
 			});
-			if (ready === null) return hint("看板加载中…");
-			if (!ready) return hint("看板加载失败：" + (error || "未知错误"));
-			if (isOpen === false) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+			if (!ready) return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 				style: {
-					height: "100%",
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "center"
+					padding: 48,
+					textAlign: "center",
+					color: "var(--dsw-alias-label-tertiary,#98a1ad)"
 				},
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-					style: {
-						height: 30,
-						padding: "0 14px",
-						borderRadius: 6,
-						border: "1px solid var(--dsw-alias-border-l2,#d5dae1)",
-						background: "transparent",
-						color: "inherit",
-						font: "inherit",
-						cursor: "pointer"
-					},
-					onClick: openKanban,
-					children: "重新打开看板"
-				})
+				children: ["看板加载失败：", error || "未知错误"]
 			});
-			return null;
+			if (!Comp) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+				style: {
+					padding: 48,
+					textAlign: "center",
+					color: "var(--dsw-alias-label-tertiary,#98a1ad)"
+				},
+				children: "看板组件未就绪"
+			});
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Comp, { inline: true });
 		}
 		// src/client/views/pages/PageFrame.tsx
 		/**

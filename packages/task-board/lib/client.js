@@ -1345,7 +1345,11 @@ window.__ModuleLoader__.load({
 		      )
 		    }
 		
-		    function Board() {
+		    function Board(props) {
+		      // [ai-team extension] inline mode: embed inside the「AI 团队」workbench without the
+		      // full-screen overlay and without depending on the shared open flag (the conversation
+		      // header button still opens the overlay version).
+		      const inline = !!(props && props.inline)
 		      const open = useOpen()
 		      const offline = useConnOffline()
 		      const [view, setView] = React.useState(null) // { workspaces, defaultWsId }
@@ -1484,7 +1488,7 @@ window.__ModuleLoader__.load({
 		        // eslint-disable-next-line react-hooks/exhaustive-deps
 		      }, [open, detailId, ctxMenu, showAdd, confirmDel, selWs])
 		
-		      if (!open) return null
+		      if (!open && !inline) return null
 		
 		      const act = async (fn, optimistic) => {
 		        setBusy(true)
@@ -2012,7 +2016,7 @@ window.__ModuleLoader__.load({
 		
 		      const wsTitle = selWs ? selWs.title : '未选择'
 		      return el('div', {
-		        className: 'kb-overlay', style: { '--kb-top': topOff + 'px' },
+		        className: inline ? 'kb-inline' : 'kb-overlay', style: inline ? undefined : { '--kb-top': topOff + 'px' },
 		        onClick: (e) => {
 		          if (e.target !== e.currentTarget) return
 		          // with a dialog open (add/edit/workspace picker/delete confirm), clicking
