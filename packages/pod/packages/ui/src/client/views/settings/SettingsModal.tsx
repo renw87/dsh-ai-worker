@@ -14,7 +14,6 @@ import { Automations, type RoutineView } from './Routines.tsx'
 import { Row, type Update } from './Row.tsx'
 import { AdvancedPage, BrowserPage, GeneralPage, ModelsPage } from './SettingsPages.tsx'
 import { TeamNotesPage } from './TeamNotesPage.tsx'
-import { UsagePage } from './UsagePage.tsx'
 import { WorkPage } from './WorkPage.tsx'
 
 type TabGroup = { readonly label: string; readonly tabs: readonly (readonly [SettingsTab, string])[] }
@@ -25,8 +24,7 @@ const GROUPS: readonly TabGroup[] = [
     label: '常用',
     tabs: [
       ['general', '通用'],
-      ['usage', '用量'],
-      ['automations', '自动化'],
+          ['automations', '自动化'],
     ],
   },
   {
@@ -180,7 +178,6 @@ export function SettingsModal() {
           ) : (
             <>
               {tab === 'general' ? <GeneralPage settings={settings} update={update} /> : null}
-              {tab === 'usage' ? <UsagePage settings={settings} update={update} /> : null}
               {tab === 'automations' ? <AutomationsPage settings={settings} update={update} /> : null}
               {tab === 'work' ? <WorkPage settings={settings} update={update} /> : null}
               {tab === 'notes' ? <TeamNotesPage settings={settings} update={update} /> : null}

@@ -17,7 +17,6 @@ import { routineTools } from './routines.ts'
 import { skillTools } from './skills.ts'
 import { askOwnerTool, taskTools } from './task.ts'
 import { teamTools } from './team.ts'
-import { xTools } from './x.ts'
 
 /** 其他插件通过 ctx.pod.registerTool() 加的工具：只出现在 bot 会话里，可以按会话决定给不给。 */
 export interface ExtraTool {
@@ -74,8 +73,6 @@ export function equipSession(pod: PodRuntime, extras: readonly ExtraTool[], sess
   if (session.kind === 'task' && sessionBrowses(session) && pod.settings.get().computerUse && computerSupported()) base.push(...computerTools(pod, session))
   if (sessionMakesPages(session)) base.push(...pageTools(pod, session))
   if (session.kind === 'task' || session.kind === 'coord') base.push(...skillTools(pod, session))
-  base.push(...pod.aibot.toolsFor(session))
-  if (pod.aibot.coversX(session)) base.push(...xTools(pod, session))
   const added = extras.filter((extra) => extra.applies(session)).map((extra) => extra.create(session))
   const names = new Set<string>()
   const tools = [...base, ...added].filter((tool) => {

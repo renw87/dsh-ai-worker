@@ -65,7 +65,6 @@ export function startRuntime(pod: PodRuntime): () => void {
   pod.memory.backfillNoteDates()
   // 以前任务结束了却还开着的等你事项关掉。
   pod.closeStaleWaits()
-  const stopAibot = pod.aibot.start()
   pod.seeds.sync()
   // 上次没交出的接着交，交了没收进历史的查过再重交；没结束的执行记成被打断、各开一次新的；然后副作用队列开始干活。
   pod.dispatcher.recover()
@@ -78,9 +77,8 @@ export function startRuntime(pod: PodRuntime): () => void {
   // 旧的例程换成挂触发器的常开任务；每日简报按设置建好它的常开任务。
   pod.migrateRoutines()
   pod.brief.ensure()
-  // 上次 dsh web 退出时正在执行的浏览器写操作和 X 写操作：标为状态未知，先问你。
+  // 上次 dsh web 退出时正在执行的浏览器写操作：标为状态未知，先问你。
   pod.browser.approvals.markUnknown()
-  pod.x.writes.markUnknown()
   const timeouts = [
     later(20_000, () => recoverAfterRestart(pod)),
     // 停机期间错过的触发器只补最近一次。
@@ -127,7 +125,6 @@ export function startRuntime(pod: PodRuntime): () => void {
     for (const timer of intervals) clearInterval(timer)
     pod.sleep.stop()
     stopIndexing()
-    stopAibot()
     void pod.searchIndex.stop()
     void pod.browser.browser.dispose()
     void pod.computer.dispose().catch(warn('让用电脑的小助手退出时出错'))

@@ -1,6 +1,6 @@
 import { defineConfig } from 'tsdown'
 
-// 宿主插件运行在 dsh 进程里：输出 ESM，把 pod-domain、pod-store 和 jq-wasm 打进来（专有的 aibot-x-post 已由自有存根替代），
+// 宿主插件运行在 dsh 进程里：输出 ESM，把 pod-domain、pod-store 和 jq-wasm 打进来（X 集成及专有的 aibot-x-post 已整体移除），
 // 不打包任何 dsh 包，dsh 的能力一律通过 ctx 上的服务拿。
 // jq 的 wasm 原样拷到 lib/x/，用到时再读（x/assets.ts）。
 export default defineConfig({

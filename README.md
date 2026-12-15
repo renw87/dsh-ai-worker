@@ -102,11 +102,9 @@ pnpm test         # 单元测试 + 端到端冒烟（真实宿主代码 + 模拟
 | 项目 | 许可证 | 在本仓库中的位置 | 我们的改动 |
 |---|---|---|---|
 | [xuanlanwuta/dsh-task-board](https://github.com/xuanlanwuta/dsh-task-board) | MIT | `packages/task-board/` | 11 处扩展（执行者字段、外部执行器钩子、宿主服务、看板嵌入模式、天蓝主题、删除/菜单体验、兼容性修复），清单见 `PATCHES.md` |
-| [aibot-fans/dsh-bot](https://github.com/aibot-fans/dsh-bot) | Apache-2.0 | `packages/pod/` | 并入为「AI Worker」工作台（侧栏入口、看板视图、天蓝主题）；**剔除** AGPL 的 Computer Use 与非商用的鲸鱼娘图标；记录见 `VENDORING.md` |
+| [aibot-fans/dsh-bot](https://github.com/aibot-fans/dsh-bot) | Apache-2.0 | `packages/pod/` | 并入为「AI Worker」工作台（侧栏入口、看板视图、天蓝主题）；**剔除** X（推特）集成及其专有依赖、AGPL 的 Computer Use、非商用的鲸鱼娘图标；记录见 `VENDORING.md` |
 
-随 dsh-bot 分发的第三方组件（aibot-x-post、jq-wasm、ProseMirror 等）及其许可见 `packages/pod/NOTICE.upstream`；本项目的整体声明见 `NOTICE`。
-
-如果基于本项目二次分发，请保留以上版权与许可声明，并自行确认 aibot-x-post 等“仅限作为 dsh-bot 一部分运行”的组件是否符合你的分发方式。
+随 dsh-bot 分发的第三方组件（jq-wasm、ProseMirror 等，均为 MIT）及其许可见 `packages/pod/NOTICE.upstream`；本项目的整体声明见 `NOTICE`。本仓库不包含任何非 MIT/Apache-2.0 许可的代码。
 
 ## 已知限制
 

@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import { LEAD_BOT_ID, LEAD_PERSONA, OWNER, POD, POD_VERSION, PRIORITY, botFolder, composePersona, dreamChanges, roomFolder, fail, sessionBrowses, sessionMakesPages, t, withLanguage, worthSummary, type Bot, type BotStats, type Language, type MemoryDream, type PodEvent, type PodResult, type PodSession, type Room, type Task, type TaskTeam, type TeamTemplate, triggerSource } from 'pod-domain'
 import { afterCommit, deliveryByMessageId, getMessage, inTransaction, listRooms, onAfterCommitError, pendingFor, pinnedMessages, raiseProblem, resolveProblem, runningTasksByRoom, taskCardMessage, taskConversationOf, teamsOfBot } from 'pod-store'
 import { SegmentManager } from './agents/segments.ts'
-import { AibotService } from './aibot/service.ts'
 import { DreamService } from './memory/dream/service.ts'
 import { orgFacts } from './memory/org.ts'
 import { MemoryExtractor } from './memory/extract.ts'
@@ -18,8 +17,6 @@ import { readPageOverHttp } from './routines/page.ts'
 import { migrateRoutines } from './routines/migrate.ts'
 import { RoutineService, type PageContent } from './routines/service.ts'
 import { TriggerClock } from './engine/triggers.ts'
-import { XSource } from './aibot/source.ts'
-import { X_PERSONA, xBot } from './aibot/seed.ts'
 import { AgentBinder } from './agents/binder.ts'
 import { Engine, isTicket } from './engine/index.ts'
 import { Intake } from './engine/intake.ts'
@@ -68,7 +65,6 @@ import { UsageMeter } from './usage/meter.ts'
 import { WaitService } from './waits/service.ts'
 import { ReadRefused } from './browser/actions.ts'
 import { createBrowserKit, type BrowserKit } from './browser/index.ts'
-import { createXKit, type XKit } from './x/index.ts'
 import { ComputerService } from './computer/service.ts'
 import { createEvolutionKit, type EvolutionKit } from './evolution/index.ts'
 import { ModelResolver } from './core/models.ts'
@@ -177,7 +173,6 @@ export class PodRuntime {
   readonly routines: RoutineService
   readonly brief: DailyBrief
   readonly triggers: TriggerClock
-  readonly xSource: XSource
   readonly sleep: SleepGuard
   readonly maintenance: Maintenance
   readonly lite: LiteLlm
@@ -187,9 +182,6 @@ export class PodRuntime {
   readonly chat: ChatExtras
   readonly pages: PageService
   readonly pageLibrary: PageLibrary
-  readonly aibot: AibotService
-  /** 用 dsh-bot 浏览器里登录的 X 账号读写 X、读加密聊天（x_ 工具）。 */
-  readonly x: XKit
   /** 用电脑：本机小助手在后台读写别的应用的窗口（computer_use 工具）。 */
   readonly computer: ComputerService
   readonly updates: UpdateService
@@ -847,24 +839,6 @@ export class PodRuntime {
         this.rooms.post(roomId, { author: session.botId, kind: 'browser', body: t('打开了 {host}', { host }), data: { tabId: tab.id, url: tab.url }, sessionId: session.id })
       },
     })
-    this.x = createXKit({
-      db,
-      browser: this.browser.browser,
-      waits: this.waits,
-      registry: this.registry,
-      dispatcher: this.dispatcher,
-      audit: this.audit,
-      settings: () => this.settings.get(),
-      now,
-      exposed: () => (this.exposureState.exposed ? this.exposureState.reasons.join('；') : undefined),
-      exfiltration: (session, key, candidate, title) => this.browser.actions.exfiltration(session, key, candidate, title),
-      // 读写 X 也扣 aibot 的次数；aibot 在后面才建，用到时再取。
-      meter: {
-        charge: (usage) => this.aibot.chargeLocal(usage),
-        refund: (charge, reason) => this.aibot.refundLocal(charge.receipt, reason),
-        blocked: () => this.aibot.localBlocked(),
-      },
-    })
     this.computer = new ComputerService({
       db,
       dataRoot: options.dataRoot,
@@ -886,10 +860,9 @@ export class PodRuntime {
         if (this.registry.get(sessionId) !== undefined) this.dispatcher.enqueue({ sessionId, mode: 'followup', priority: PRIORITY.owner, text, source: noticeSource(t('电脑面板')) })
       },
     })
-    // 写操作审批有三种：浏览器里的点击、X 写操作（data.channel 是 x）批准后各自执行；用电脑（computer）批准后记下授权，答复照常转回任务。
+    // 写操作审批有两种：浏览器里的点击批准后执行；用电脑（computer）批准后记下授权，答复照常转回任务。
     // bot 自己用汇报问的（不在标签页里）没有要替它执行的，答复照常转回任务。
     this.waits.setResolver('write', (wait, answer) => {
-      if (wait.data.channel === 'x') return this.x.writes.resolve(wait, answer)
       if (wait.data.channel === 'computer') return this.computer.grants.resolve(wait, answer)
       if (typeof wait.data.tabId !== 'string') return false
       return this.browser.approvals.resolveWrite(wait, answer)
@@ -927,29 +900,6 @@ export class PodRuntime {
     this.waits.setResolver('approval', (wait, answer) => this.evolutionKit.skills.resolveApproval(wait, answer))
     this.evolutionKit.skills.onChange((botIds) => this.binder.refreshSkills(botIds))
     this.sleep = new SleepGuard(warn)
-    this.aibot = new AibotService({
-      db,
-      bus: this.bus,
-      settings: () => this.settings.get(),
-      bots: this.bots,
-      rooms: this.rooms,
-      notifications: this.notifications,
-      version: POD_VERSION,
-      now,
-      warn,
-      toolsChanged: () => this.reinstallXTools(),
-      received: (view, message) => this.xSource.receive(view, message),
-    })
-    this.xSource = new XSource({
-      db,
-      engine: this.engine,
-      rooms: this.rooms,
-      triggers: this.triggers,
-      effects: this.effects,
-      lite: this.lite,
-      settings: () => this.settings.get(),
-      worker: () => xBot(db, this.bots) ?? this.bots.lead(),
-    })
     this.updates = new UpdateService({
       db,
       bus: this.bus,
@@ -963,7 +913,6 @@ export class PodRuntime {
     this.settings.onChange((next, previous) => {
       if (next.language !== previous.language) this.language.refresh()
       if (next.dailyBrief.time !== previous.dailyBrief.time || next.timezone !== previous.timezone || next.dailyBrief.enabled !== previous.dailyBrief.enabled) this.brief.ensure()
-      this.aibot.settingsChanged(next, previous)
       this.updates.settingsChanged(next, previous)
       if (next.paused !== previous.paused) this.pausedChanged(next.paused)
       if (next.computerUse !== previous.computerUse) this.computerUseChanged(next.computerUse)
@@ -971,7 +920,6 @@ export class PodRuntime {
     this.bots.onChange((bot) => this.front.retitle(bot))
     this.language.onChange(() => {
       this.bots.syncLeadSeed()
-      this.aibot.languageChanged()
       this.seeds.sync()
       this.refreshExposure()
       // 默认 bot 的名字、例程说明、各种状态提示是读的时候按语言翻的，页面要全部重新拉。
@@ -1158,7 +1106,6 @@ export class PodRuntime {
       teamNotes: settings.teamNotes,
       memory: this.memory.coreBlocks(session),
       browser: sessionBrowses(session),
-      x: this.aibot.coversX(session),
       pages: sessionMakesPages(session),
       tuning: this.evolutionKit.tuner.personaFor(bot.id),
     })
@@ -1428,13 +1375,7 @@ export class PodRuntime {
     })
   }
 
-  /** X 工具装好、换了或停了：会用到它们的在线会话重新装一遍工具，下一步就生效。 */
-  private reinstallXTools(): void {
-    const room = this.aibot.status().roomId
-    for (const session of this.registry.active()) {
-      if (this.aibot.wantsTools(session.botId) || (room !== null && session.roomId === room)) this.binder.reinstall(session.id)
-    }
-  }
+
 
   registerTool(extra: ExtraTool): () => void {
     this.extras.push(extra)

@@ -13,9 +13,8 @@ Copyright 2026 dsh-ai-worker contributors
    其原始 NOTICE 保留于 packages/pod/NOTICE.upstream。
 
 随 dsh-bot 一并分发的第三方组件（许可见其 NOTICE）：
-   - aibot-x-post（不开源，仅允许作为 dsh-bot 的一部分安装和运行）
    - jq-wasm / jq 1.8.2 / Oniguruma（MIT）
    - ProseMirror 系列（MIT）
-已从本产品中剔除：Computer Use 小助手（AGPL-3.0）、鲸鱼娘图标（CC BY-NC-SA 4.0）。
+已从本产品中剔除：X（推特）集成及其专有依赖 aibot-x-post、Computer Use 小助手（AGPL-3.0）、鲸鱼娘图标（CC BY-NC-SA 4.0）。
 
 本产品基于 DeepSeek Harness（DSH）运行，DSH 本身不包含在本仓库中。

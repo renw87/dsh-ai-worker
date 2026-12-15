@@ -1,6 +1,5 @@
 /** Pod 的全局设置：默认值、校验和部分修改。 */
 
-import { X_EVENT_LABELS } from './aibot.ts'
 import { parseModelChoice, type ModelChoice } from './bots.ts'
 import { asRecord } from './input.ts'
 import { isLanguageSetting, t, type LanguageSetting } from './i18n.ts'
@@ -24,22 +23,6 @@ export interface DailyBrief {
   readonly time: string
 }
 
-/**
- * X 监控的规则（两段过滤的快路径）：事件类型、账号、关键词三项里写了的都要对上才往下走，三项都空就都挡掉；
- * 过了的再问轻量模型值不值得做。改一次版本加 1，开出来的任务在来由里记下用的哪版。
- */
-export interface XRules {
-  readonly enabled: boolean
-  /** 事件类型（X_EVENT_LABELS 的 key）；空的不按类型筛。 */
-  readonly types: readonly string[]
-  /** 账号（不带 @，小写）；空的不按账号筛。 */
-  readonly accounts: readonly string[]
-  /** 关键词：标题、摘要、推文里出现任何一个就算；空的不按关键词筛。 */
-  readonly keywords: readonly string[]
-  /** 先起草回复：后台任务看完上下文起草好，作为结果发到 X 监控群，你回一句“发”它才发。 */
-  readonly draft: boolean
-  readonly version: number
-}
 
 export interface PodSettings {
   /** 例程，以及“明天”“下周”这类说法按这个时区解析。 */
@@ -81,8 +64,6 @@ export interface PodSettings {
   readonly chromePath: string
   /** 用电脑：做任务的 bot 能在后台读写这台 Mac 上别的应用（每个任务第一次用某个应用前先问你），默认关闭。 */
   readonly computerUse: boolean
-  /** aibot（X 数据和监控）接入；关掉后不调 aibot、不连事件流，Key 和安装码保留。 */
-  readonly aibotEnabled: boolean
   /** 每隔几小时问一次 npm 有没有新版本；只发包名。 */
   readonly checkUpdates: boolean
   /** 界面、系统消息和 bot 回答用的语言；auto 跟随 dsh 的界面语言。 */
@@ -93,7 +74,6 @@ export interface PodSettings {
    */
   readonly paused: boolean
   /** X 监控事件的规则：值得做的开后台任务。 */
-  readonly xRules: XRules
   /** 团队说明（沟通、任务范围、交付要求）里你改过的块，没改过的是 null。 */
   readonly teamNotes: TeamNotes
 }
@@ -120,11 +100,9 @@ export const DEFAULT_SETTINGS: PodSettings = {
   allowedHosts: [],
   chromePath: '',
   computerUse: false,
-  aibotEnabled: true,
   checkUpdates: true,
   language: 'auto',
   paused: false,
-  xRules: { enabled: true, types: [], accounts: [], keywords: [], draft: true, version: 1 },
   teamNotes: EMPTY_TEAM_NOTES,
 }
 
@@ -175,29 +153,6 @@ function wordList(raw: unknown, current: readonly string[], clean: (word: string
 }
 
 /** 只写了要改的几项；没写 version 就是你改的，版本加 1（存下来的带着 version，照原样读回）。 */
-function xRulesChange(raw: unknown, current: XRules): Change {
-  if (!isRecord(raw)) return { ok: false, message: t('X 监控规则格式不对') }
-  const types = wordList(raw.types, current.types, (word) => word)
-  const accounts = wordList(raw.accounts, current.accounts, (word) => word.replace(/^@/, '').toLowerCase())
-  const keywords = wordList(raw.keywords, current.keywords, (word) => word)
-  if (types === undefined || accounts === undefined || keywords === undefined) return { ok: false, message: t('事件类型、账号、关键词各最多 100 个') }
-  const unknown = types.find((type) => X_EVENT_LABELS[type] === undefined)
-  if (unknown !== undefined) return { ok: false, message: t('不认识的事件类型：{type}', { type: unknown }) }
-  const version = typeof raw.version === 'number' && Number.isInteger(raw.version) && raw.version >= 1 ? raw.version : current.version + 1
-  return {
-    ok: true,
-    value: {
-      xRules: {
-        enabled: typeof raw.enabled === 'boolean' ? raw.enabled : current.enabled,
-        types,
-        accounts,
-        keywords,
-        draft: typeof raw.draft === 'boolean' ? raw.draft : current.draft,
-        version,
-      },
-    },
-  }
-}
 
 const SITE_MODES: readonly SiteMode[] = ['blocked', 'read-only', 'approve-writes', 'free']
 const SITE_PATTERN = /^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)*$/i
@@ -225,7 +180,7 @@ function allowedHostsChange(raw: unknown): Change {
   return { ok: true, value: { allowedHosts: [...new Set(hosts)] } }
 }
 
-const BOOLEAN_KEYS = ['preventSleep', 'offPeak', 'memoryExtraction', 'memoryDream', 'browserNotifications', 'onboarded', 'aibotEnabled', 'checkUpdates', 'paused', 'computerUse'] as const
+const BOOLEAN_KEYS = ['preventSleep', 'offPeak', 'memoryExtraction', 'memoryDream', 'browserNotifications', 'onboarded', 'checkUpdates', 'paused', 'computerUse'] as const
 
 function oneChange(key: string, raw: unknown, current: PodSettings): Change {
   switch (key) {
@@ -256,8 +211,6 @@ function oneChange(key: string, raw: unknown, current: PodSettings): Change {
       return rangeChange('quietHours', raw, current.quietHours)
     case 'dailyBrief':
       return briefChange(raw, current.dailyBrief)
-    case 'xRules':
-      return xRulesChange(raw, current.xRules)
     case 'teamNotes': {
       const notes = readTeamNotesPatch(raw, current.teamNotes)
       return typeof notes === 'string' ? { ok: false, message: notes } : { ok: true, value: { teamNotes: notes } }

@@ -13,7 +13,7 @@
 | `dev/`、`docs/`、`scripts/` | 演示剧本、截图与发版脚本，与运行无关。 |
 
 ## 对源码的改动
-- `packages/runtime/src/api/icons.ts`：图标文件由 `.webp` 改为 `.svg`，Content-Type 改为 `image/svg+xml`。
+- **X（推特）集成已整体删除**（运行时 `src/x`、`src/aibot`、X 工具与 API、领域层的 X 规则与账号类型、存储层 aibot 表访问、界面上的 aibot/X 设置页与事件卡片），因为其依赖专有包 aibot-x-post（不允许再发布）。设置项 `aibotEnabled` / `xRules` 随之移除；数据库中已有的 aibot 表保留不再使用。- `packages/runtime/src/api/icons.ts`：图标文件由 `.webp` 改为 `.svg`，Content-Type 改为 `image/svg+xml`。
 - **整合为单一「AI Worker」菜单**（`packages/ui`）：
   - `client/index.tsx`：侧栏入口标签 `dsh-bot` → `AI Worker`；
   - `client/views/Shell.tsx`、`views/side/Sidebar.tsx`：新增「流水线」「看板」两个视图及侧栏入口（视图代码在 `views/work/`）；

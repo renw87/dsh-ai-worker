@@ -28,7 +28,6 @@ import { RateButtons } from './Rating.tsx'
 import { TaskCardItem } from './TaskCardItem.tsx'
 import { readTurnError, TurnErrorLine } from './TurnErrorLine.tsx'
 import { WeeklyCard } from './WeeklyCard.tsx'
-import { readXEvent, XEventCard } from './XEventCard.tsx'
 
 export interface MessageProps {
   readonly message: RoomMessage
@@ -147,7 +146,6 @@ export function MessageItem(props: MessageProps) {
   const owner = message.author === OWNER
   const attachment = typeof message.data.attachment === 'object' && message.data.attachment !== null ? (message.data.attachment as Record<string, unknown>) : undefined
   const pageId = typeof message.data.pageId === 'string' ? message.data.pageId : undefined
-  const xEvent = readXEvent(message.data.xEvent)
   const decided = decidedText(message.data.decided)
   const pinned = message.pinned ? <span className="pod-badge pod-badge-muted pod-msg-pinned">{t('已置顶')}</span> : null
   if (owner) {
@@ -164,7 +162,7 @@ export function MessageItem(props: MessageProps) {
     )
   }
   // 等你：发问的 bot 问的事画成卡片（问题、批准、登录）；X 上的事件是一张卡片。这两种不套灰气泡。
-  const card = message.kind === 'wait' ? <WaitCard message={message} /> : xEvent === undefined ? undefined : <XEventCard view={xEvent} />
+  const card = message.kind === 'wait' ? <WaitCard message={message} /> : undefined
   // 说到任务的话：句子里提到标题的地方画成任务链接，没提到标题的放在气泡开头。
   const refs = props.chip === true ? taskRefs(message) : []
   const links = buildTaskLinks(

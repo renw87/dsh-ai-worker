@@ -1,23 +1,3 @@
-// ../domain/src/aibot.ts
-/** 事件类型的中文名。 */
-const X_EVENT_LABELS = {
-	tweetOriginal: "发推",
-	tweetReply: "回复",
-	tweetQuote: "引用",
-	tweetDeleted: "删推",
-	followNew: "新关注",
-	followerNew: "新粉丝",
-	profileAvatarBanner: "换头像或横幅",
-	profileBioName: "改简介或名字",
-	profilePinned: "换置顶"
-};
-/** 摘要和标题、推文原文重复（摘要常常就是截短的原文）时不再单独显示。 */
-function xEventSummary(view) {
-	const summary = view.summary.trim();
-	if (summary === "" || summary === view.title.trim()) return "";
-	const head = summary.replace(/(…|\.\.\.)$/, "");
-	return view.tweetText !== "" && view.tweetText.startsWith(head) ? "" : summary;
-}
 const BOT_ICONS = ["lead", ...[
 	"member",
 	"coder",
@@ -748,11 +728,6 @@ const LANGUAGE_SETTINGS = [
 	"zh",
 	"en"
 ];
-/** 语言自己的名字：两种界面里都这么写，不翻译。 */
-const LANGUAGE_NAMES = {
-	zh: "中文",
-	en: "English"
-};
 let current = "zh";
 let english = new Map(Object.entries(DOMAIN_EN));
 function setLanguage(language) {
@@ -3933,12 +3908,6 @@ function intersectProfiles(left, right) {
 	return rank[left] <= rank[right] ? left : right;
 }
 // ../domain/src/policy.ts
-const SITE_MODE_LABELS = {
-	blocked: "禁止",
-	"read-only": "只读",
-	"approve-writes": "写操作需审批",
-	free: "免审批"
-};
 /** 内置的默认禁止清单：网银、支付、证券、网页邮箱、云服务控制台。可以修改。 */
 const DEFAULT_SITE_RULES = [
 	{
@@ -4205,18 +4174,9 @@ const DEFAULT_SETTINGS = {
 	allowedHosts: [],
 	chromePath: "",
 	computerUse: false,
-	aibotEnabled: true,
 	checkUpdates: true,
 	language: "auto",
 	paused: false,
-	xRules: {
-		enabled: true,
-		types: [],
-		accounts: [],
-		keywords: [],
-		draft: true,
-		version: 1
-	},
 	teamNotes: EMPTY_TEAM_NOTES
 };
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -4275,43 +4235,7 @@ function briefChange(raw, current) {
 		} }
 	};
 }
-function wordList(raw, current, clean) {
-	if (raw === void 0) return current;
-	if (!Array.isArray(raw) || raw.length > 100) return void 0;
-	const words = raw.map((item) => typeof item === "string" ? clean(item.trim()).slice(0, 80) : "").filter((word) => word !== "");
-	return [...new Set(words)];
-}
 /** 只写了要改的几项；没写 version 就是你改的，版本加 1（存下来的带着 version，照原样读回）。 */
-function xRulesChange(raw, current) {
-	if (!isRecord(raw)) return {
-		ok: false,
-		message: t("X 监控规则格式不对")
-	};
-	const types = wordList(raw.types, current.types, (word) => word);
-	const accounts = wordList(raw.accounts, current.accounts, (word) => word.replace(/^@/, "").toLowerCase());
-	const keywords = wordList(raw.keywords, current.keywords, (word) => word);
-	if (types === void 0 || accounts === void 0 || keywords === void 0) return {
-		ok: false,
-		message: t("事件类型、账号、关键词各最多 100 个")
-	};
-	const unknown = types.find((type) => X_EVENT_LABELS[type] === void 0);
-	if (unknown !== void 0) return {
-		ok: false,
-		message: t("不认识的事件类型：{type}", { type: unknown })
-	};
-	const version = typeof raw.version === "number" && Number.isInteger(raw.version) && raw.version >= 1 ? raw.version : current.version + 1;
-	return {
-		ok: true,
-		value: { xRules: {
-			enabled: typeof raw.enabled === "boolean" ? raw.enabled : current.enabled,
-			types,
-			accounts,
-			keywords,
-			draft: typeof raw.draft === "boolean" ? raw.draft : current.draft,
-			version
-		} }
-	};
-}
 const SITE_MODES = [
 	"blocked",
 	"read-only",
@@ -4375,7 +4299,6 @@ const BOOLEAN_KEYS = [
 	"memoryDream",
 	"browserNotifications",
 	"onboarded",
-	"aibotEnabled",
 	"checkUpdates",
 	"paused",
 	"computerUse"
@@ -4433,7 +4356,6 @@ function oneChange(key, raw, current) {
 		}
 		case "quietHours": return rangeChange("quietHours", raw, current.quietHours);
 		case "dailyBrief": return briefChange(raw, current.dailyBrief);
-		case "xRules": return xRulesChange(raw, current.xRules);
 		case "teamNotes": {
 			const notes = readTeamNotesPatch(raw, current.teamNotes);
 			return typeof notes === "string" ? {
@@ -4845,19 +4767,4 @@ const TEAM_TEMPLATES = [
 function teamTemplates(language = currentLanguage()) {
 	return language === "en" ? TEAM_TEMPLATES_EN : TEAM_TEMPLATES;
 }
-// ../domain/src/xaccount.ts
-/** dsh-bot 浏览器里登录的 X 账号：x_ 工具（读写 X、读加密聊天）用它。 */
-const UNCHECKED_X_ACCOUNT = {
-	state: "unchecked",
-	id: "",
-	handle: "",
-	name: "",
-	checkedAt: null,
-	message: ""
-};
-/** X 写操作按 x.com 的站点规则走：没有规则时写操作需审批。 */
-const X_SITE = "x.com";
-function xWriteMode(rules) {
-	return siteModeFor(X_SITE, rules).mode;
-}
-export { PAGE_ACCENTS as $, guessBotIcon as $n, SITE_GAP_MS as $t, leadSeed as A, estimateTokens as An, describeTrigger as At, withCall as B, languageOf as Bn, weeklyCron as Bt, affectedByAssumption as C, readId as Cn, clearlyWorse as Ct, validatePlan as D, readStringArray as Dn, looksInjected as Dt, readySubtasks as E, readString as En, isCorrection as Et, seedVersionOf as F, truncate as Fn, dailyCron as Ft, BOT_PRESETS as G, translate as Gn, nextOffPeak as Gt, withResult as H, setLanguage as Hn, inDailyRange as Ht, readPlan as I, LANGUAGE_NAMES as In, describeCron as It, compactDoc as J, pickBotColor as Jn, zonedTime as Jt, botPreset as K, BOT_COLOR_SCHEME as Kn, parseLocalTime as Kt, startProgress as L, addEnglish as Ln, everyCron as Lt, withLanguage as M, isRecord as Mn, readTriggerSpec as Mt, seedLatest as N, oneLine as Nn, recurring as Nt, LEAD_PERSONA as O, readText as On, skillName as Ot, seedText as P, textUnits as Pn, triggerSource as Pt, EMPTY_PAGE_DOC as Q, assignBotIcons as Qn, SECRET_FIELD_PATTERNS as Qt, stopThinking as R, currentLanguage as Rn, nextCronRun as Rt, siteModeFor as S, readEnum as Sn, EVOLUTION_LABELS as St, parsePlan as T, readObject as Tn, hasScript as Tt, withThought as U, t as Un, isDeepSeekPeak as Ut, withPlan as V, resolveLanguage as Vn, formatLocal as Vt, worthSummary as W, tc as Wn, localDate as Wt, mapBlocks as X, BOT_ICONS as Xn, CARD_FIELD_PATTERNS as Xt, describeDoc as Y, readableBotColor as Yn, CARD_AUTOCOMPLETE as Yt, parsePageDoc as Z, BOT_ICON_SET as Zn, SECRET_AUTOCOMPLETE as Zt, uploadNote as _, validatePatch as _n, admitMemory as _t, EMPTY_SIDEBAR as a, privateFragments as an, X_EVENT_LABELS as ar, dreamHold as at, checkUrl as b, asRecord as bn, retentionScore as bt, normalizeSettings as c, tabOwnerLabel as cn, noteLines as ct, OWNER as d, TOOL_PROFILES as dn, ALWAYS_LIMITS as dt, TAB_IDLE_MS as en, hasAvatar as er, POSTER_DIMENSIONS as et, autoGroupName as f, botConfig as fn, ARCHIVE_SCORE as ft, shortGroupName as g, validateDraft as gn, MEMORY_TYPE_LABELS as gt, isTemporaryRoom as h, parseModelChoice as hn, MEMORY_TYPES as ht, teamTemplates as i, exfiltrationHits as in, takenIcons as ir, dreamChanges as it, leadSeedPatch as j, fnv1a as jn, nextTriggerAt as jt, composePersona as k, charLength as kn, PAGE_MAX_MINUTES as kt, LEAD_ALIASES as l, maskSecrets as ln, quoteIn as lt, groupNameMax as m, describeConfigChange as mn, CORE_LIMITS as mt, X_SITE as n, classifyClick as nn, isAvatarImage as nr, NOTE_BODY_MAX as nt, parseSidebarPrefs as o, sameUrl as on, xEventSummary as or, noteBody as ot, botCallsSinceOwner as p, botLabel as pn, CORE_LABELS as pt, allBlocks as q, isBotColor as qn, wallClock as qt, xWriteMode as r, classifyEnter as rn, pickBotIcon as rr, datedNoteLines as rt, applySettingsPatch as s, siteKey as sn, noteIndexLine as st, UNCHECKED_X_ACCOUNT as t, checkFill as tn, iconAvatar as tr, EMPTY_DREAM_STATS as tt, MESSAGE_MAX as u, EMPTY_CARD as un, undated as ut, SITE_MODE_LABELS as v, fail as vn, isCredentialMemory as vt, intersectProfiles as w, readInt as wn, computeScorecard as wt, isPrivateHost as x, readBool as xn, sameMemory as xt, addressToUrl as y, ok as yn, isInstructionLike as yt, summarizeRun as z, intlLocale as zn, parseCron as zt };
+export { datedNoteLines as $, classifyEnter as $t, seedText as A, textUnits as An, triggerSource as At, worthSummary as B, BOT_COLOR_SCHEME as Bn, localDate as Bt, validatePlan as C, readStringArray as Cn, looksInjected as Ct, leadSeedPatch as D, fnv1a as Dn, nextTriggerAt as Dt, leadSeed as E, estimateTokens as En, describeTrigger as Et, summarizeRun as F, languageOf as Fn, parseCron as Ft, describeDoc as G, BOT_ICON_SET as Gn, CARD_AUTOCOMPLETE as Gt, botPreset as H, pickBotColor as Hn, parseLocalTime as Ht, withCall as I, resolveLanguage as In, weeklyCron as It, EMPTY_PAGE_DOC as J, hasAvatar as Jn, SECRET_FIELD_PATTERNS as Jt, mapBlocks as K, assignBotIcons as Kn, CARD_FIELD_PATTERNS as Kt, withPlan as L, setLanguage as Ln, formatLocal as Lt, readPlan as M, addEnglish as Mn, describeCron as Mt, startProgress as N, currentLanguage as Nn, everyCron as Nt, withLanguage as O, isRecord as On, readTriggerSpec as Ot, stopThinking as P, intlLocale as Pn, nextCronRun as Pt, NOTE_BODY_MAX as Q, takenIcons as Qn, classifyClick as Qt, withResult as R, t as Rn, inDailyRange as Rt, readySubtasks as S, readString as Sn, isCorrection as St, composePersona as T, charLength as Tn, PAGE_MAX_MINUTES as Tt, allBlocks as U, readableBotColor as Un, wallClock as Ut, BOT_PRESETS as V, isBotColor as Vn, nextOffPeak as Vt, compactDoc as W, BOT_ICONS as Wn, zonedTime as Wt, POSTER_DIMENSIONS as X, isAvatarImage as Xn, TAB_IDLE_MS as Xt, PAGE_ACCENTS as Y, iconAvatar as Yn, SITE_GAP_MS as Yt, EMPTY_DREAM_STATS as Z, pickBotIcon as Zn, checkFill as Zt, isPrivateHost as _, readBool as _n, sameMemory as _t, normalizeSettings as a, maskSecrets as an, quoteIn as at, intersectProfiles as b, readInt as bn, computeScorecard as bt, OWNER as c, botConfig as cn, ARCHIVE_SCORE as ct, groupNameMax as d, parseModelChoice as dn, MEMORY_TYPES as dt, exfiltrationHits as en, dreamChanges as et, isTemporaryRoom as f, validateDraft as fn, MEMORY_TYPE_LABELS as ft, checkUrl as g, asRecord as gn, retentionScore as gt, addressToUrl as h, ok as hn, isInstructionLike as ht, applySettingsPatch as i, tabOwnerLabel as in, noteLines as it, seedVersionOf as j, truncate as jn, dailyCron as jt, seedLatest as k, oneLine as kn, recurring as kt, autoGroupName as l, botLabel as ln, CORE_LABELS as lt, uploadNote as m, fail as mn, isCredentialMemory as mt, EMPTY_SIDEBAR as n, sameUrl as nn, noteBody as nt, LEAD_ALIASES as o, EMPTY_CARD as on, undated as ot, shortGroupName as p, validatePatch as pn, admitMemory as pt, parsePageDoc as q, guessBotIcon as qn, SECRET_AUTOCOMPLETE as qt, parseSidebarPrefs as r, siteKey as rn, noteIndexLine as rt, MESSAGE_MAX as s, TOOL_PROFILES as sn, ALWAYS_LIMITS as st, teamTemplates as t, privateFragments as tn, dreamHold as tt, botCallsSinceOwner as u, describeConfigChange as un, CORE_LIMITS as ut, siteModeFor as v, readEnum as vn, EVOLUTION_LABELS as vt, LEAD_PERSONA as w, readText as wn, skillName as wt, parsePlan as x, readObject as xn, hasScript as xt, affectedByAssumption as y, readId as yn, clearlyWorse as yt, withThought as z, tc as zn, isDeepSeekPeak as zt };
