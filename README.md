@@ -19,8 +19,7 @@
 
 - **侧栏「AI Worker」**（天蓝色主题，深浅色自适应）：
   - **团队**：Bot 列表、单聊、群组（含内置的「AI 研发团队」群）、记忆、设置
-  - **流水线**：主 bot 组队执行的研发需求——任务树、每个子任务的状态/负责人/交付物、团队动态
-  - **任务看板**：嵌入中间栏的完整看板
+  - **任务看板**：嵌入中间栏的完整看板——所有任务的状态、执行记录（每次尝试、Bot、dsh-bot 任务）与交付物都在这里查看
 - **对话右上角「任务看板」按钮**：在任意会话中打开全屏看板，默认选中**当前会话所属的工作区**（下拉已锁定）。
 
 ## 安装
@@ -43,11 +42,11 @@ dsh plugin --profile web add link:/绝对路径/dsh-task&bot
 
 ## 使用
 
-**方式一：交给主 bot 组队（推荐用于完整需求）** — 在流水线页「＋ 新建研发任务」，或直接在主对话里对 Super-agent 说需求。主 bot 会用「AI 研发团队」建队、拆分子任务并协调执行。
+**方式一：直接创建任务（推荐）** — 在看板「＋ 新建需求」，把任务拖到待执行；AI Worker 按任务类型自动匹配岗位 Bot（设计→架构师、开发→开发工程师、审核→审核员、测试→测试工程师）。也可在任务详情里手动指定 Bot。
 
-**方式二：直接创建单个任务** — 在看板「＋ 新建需求」，把任务拖到待执行；AI Worker 按任务类型自动匹配岗位 Bot（设计→架构师、开发→开发工程师、审核→审核员、测试→测试工程师）。也可在任务详情里手动指定 Bot。
+**方式二：交给主 bot 组队** — 在主对话里对 Super-agent 说需求（或使用 `ai_worker_submit_requirement` 工具），主 bot 会用「AI 研发团队」建队、拆分子任务并在 dsh-bot 的群组里协调执行。
 
-**在对话中下达**（agent 工具）：`ai_worker_submit_requirement`（交给主 bot 组队）、`ai_worker_create_task`、`ai_worker_list_tasks`、`ai_worker_task_status`、`ai_worker_cancel`、`ai_worker_list_bots`。
+**在对话中下达**（agent 工具）：`ai_worker_create_task`、`ai_worker_list_tasks`、`ai_worker_task_status`、`ai_worker_cancel`、`ai_worker_list_bots`、`ai_worker_submit_requirement`。
 
 **看板状态**
 
@@ -78,7 +77,7 @@ dsh plugin --profile web add link:/绝对路径/dsh-task&bot
 ├── package.json / pnpm-workspace.yaml / cordis.patch.yml   组合包（插入看板、AI Worker、pod 三组插件行）
 ├── packages/
 │   ├── task-board/   任务看板（上游扩展版）
-│   ├── ai-worker/    编排插件（宿主）：store / registry / runtime / adapter / pipeline / team-template / tools / rpc
+│   ├── ai-worker/    编排插件（宿主）：store / registry / runtime / adapter / team-template / tools / rpc
 │   └── pod/          dsh-bot 源码并入（domain / store / runtime / ui）
 └── README.md
 ```
@@ -94,13 +93,25 @@ pnpm test         # 单元测试 + 端到端冒烟（真实宿主代码 + 模拟
 - 看板改动清单：`packages/task-board/PATCHES.md`；dsh-bot 改动与剔除项：`packages/pod/VENDORING.md`。
 - 升级上游：覆盖对应 `src/`，按文档重新应用扩展点，运行 `pnpm test`。
 
+## 开源与许可
+
+本项目以 **Apache License 2.0** 开源（见 `LICENSE`），欢迎提交 Issue 与 PR。
+
+**致谢** — 本项目站在两个开源项目之上，特此致谢：
+
+| 项目 | 许可证 | 在本仓库中的位置 | 我们的改动 |
+|---|---|---|---|
+| [xuanlanwuta/dsh-task-board](https://github.com/xuanlanwuta/dsh-task-board) | MIT | `packages/task-board/` | 11 处扩展（执行者字段、外部执行器钩子、宿主服务、看板嵌入模式、天蓝主题、删除/菜单体验、兼容性修复），清单见 `PATCHES.md` |
+| [aibot-fans/dsh-bot](https://github.com/aibot-fans/dsh-bot) | Apache-2.0 | `packages/pod/` | 并入为「AI Worker」工作台（侧栏入口、看板视图、天蓝主题）；**剔除** AGPL 的 Computer Use 与非商用的鲸鱼娘图标；记录见 `VENDORING.md` |
+
+随 dsh-bot 分发的第三方组件（aibot-x-post、jq-wasm、ProseMirror 等）及其许可见 `packages/pod/NOTICE.upstream`；本项目的整体声明见 `NOTICE`。
+
+如果基于本项目二次分发，请保留以上版权与许可声明，并自行确认 aibot-x-post 等“仅限作为 dsh-bot 一部分运行”的组件是否符合你的分发方式。
+
 ## 已知限制
 
-- 完整研发需求由主 bot 拆分，拆分质量依赖模型；单任务路径更可控。
+- 交给主 bot 组队的路径依赖模型完成拆分与协调，进度主要在 dsh-bot 的群组中查看；单任务路径更可控。
 - 审核结论依赖 Bot 汇报 `VERDICT: pass|fail`（有自然语言回退解析）。
 - 审核通过后默认不自动合并到基线分支。
 - 阶段四能力（主动发现待办、例行检查、多岗位扩展）尚未实现。
 
-## 许可证
-
-自研代码 Apache-2.0；`packages/task-board` 为 MIT 上游扩展副本；`packages/pod` 为 Apache-2.0 上游源码副本（已剔除 AGPL 与非商用素材，第三方声明见其 NOTICE）。

@@ -1,0 +1,21 @@
+DSH AI Worker
+Copyright 2026 dsh-ai-worker contributors
+
+本产品包含来自以下开源项目的代码（详见各自目录中的许可与说明）：
+
+1. dsh-task-board — https://github.com/xuanlanwuta/dsh-task-board
+   MIT License, Copyright (c) 2026 xuanlanwuta
+   位于 packages/task-board/（扩展版）。相对上游的改动见 packages/task-board/PATCHES.md。
+
+2. dsh-bot — https://github.com/aibot-fans/dsh-bot
+   Apache License 2.0, Copyright aibot-fans
+   位于 packages/pod/（源码并入）。相对上游的改动与剔除项见 packages/pod/VENDORING.md；
+   其原始 NOTICE 保留于 packages/pod/NOTICE.upstream。
+
+随 dsh-bot 一并分发的第三方组件（许可见其 NOTICE）：
+   - aibot-x-post（不开源，仅允许作为 dsh-bot 的一部分安装和运行）
+   - jq-wasm / jq 1.8.2 / Oniguruma（MIT）
+   - ProseMirror 系列（MIT）
+已从本产品中剔除：Computer Use 小助手（AGPL-3.0）、鲸鱼娘图标（CC BY-NC-SA 4.0）。
+
+本产品基于 DeepSeek Harness（DSH）运行，DSH 本身不包含在本仓库中。
