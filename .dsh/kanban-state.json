@@ -1,5 +1,5 @@
 {
-  "version": 31,
+  "version": 35,
   "labels": [
     {
       "name": "缺陷",
@@ -219,6 +219,21 @@
           "who": "ai-worker",
           "at": "2026-12-15T07:52:04.195Z",
           "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:54:06.466Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:54:06.624Z",
+          "text": "Bot 执行器未就绪（dsh-ai-worker 未加载或 dsh-bot 不可用），已阻塞；安装后重新移到待执行即可"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T07:54:31.054Z",
+          "text": "已交给 Super-agent 执行"
         }
       ],
       "activity": [
@@ -261,14 +276,42 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T07:54:06.467Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:54:06.624Z",
+          "kind": "status",
+          "by": "system",
+          "from": "todo",
+          "to": "blocked"
+        },
+        {
+          "at": "2026-12-15T07:54:22.833Z",
+          "kind": "status",
+          "by": "system",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:54:31.054Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 7,
+      "version": 11,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-15T07:52:04.195Z",
+      "updatedAt": "2026-12-15T07:54:31.054Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -407,7 +450,7 @@
       "id": "k-mxobyopg-6",
       "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
       "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "status": "todo",
+      "status": "blocked",
       "priority": "high",
       "labels": [
         "改进"
@@ -433,6 +476,11 @@
           "who": "system",
           "at": "2026-12-15T07:32:45.419Z",
           "text": "执行派发失败: TypeError: signals[0] is not of type AbortSignal."
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:54:14.772Z",
+          "text": "没有可用的宿主会话，无法派发执行"
         }
       ],
       "activity": [
@@ -475,14 +523,21 @@
           "by": "system",
           "from": "in_progress",
           "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:54:14.772Z",
+          "kind": "status",
+          "by": "system",
+          "from": "todo",
+          "to": "blocked"
         }
       ],
       "retries": 2,
       "unread": true,
       "archivedAt": null,
-      "version": 7,
+      "version": 8,
       "createdAt": "2026-12-15T06:38:29.524Z",
-      "updatedAt": "2026-12-15T07:32:45.419Z",
+      "updatedAt": "2026-12-15T07:54:14.772Z",
       "run": {
         "batchId": null,
         "subagentId": null,
