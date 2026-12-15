@@ -1,5 +1,5 @@
 {
-  "version": 18,
+  "version": 26,
   "labels": [
     {
       "name": "缺陷",
@@ -390,11 +390,194 @@
       "version": 2,
       "createdAt": "2026-12-14T10:29:21.875Z",
       "updatedAt": "2026-12-14T10:29:21.875Z"
+    },
+    {
+      "id": "k-mxobyopg-6",
+      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "status": "todo",
+      "priority": "high",
+      "labels": [
+        "改进"
+      ],
+      "dueDate": null,
+      "assignee": null,
+      "assigneeType": null,
+      "assigneeId": null,
+      "taskType": null,
+      "acceptanceCriteria": null,
+      "participants": [],
+      "parentId": null,
+      "blockedBy": [],
+      "blocks": [],
+      "related": [],
+      "comments": [
+        {
+          "who": "system",
+          "at": "2026-12-15T06:39:41.213Z",
+          "text": "执行派发失败: TypeError: subagents.start is not a function"
+        }
+      ],
+      "activity": [
+        {
+          "at": "2026-12-15T06:38:29.525Z",
+          "kind": "create",
+          "by": "user"
+        },
+        {
+          "at": "2026-12-15T06:39:24.934Z",
+          "kind": "status",
+          "by": "user",
+          "from": "backlog",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T06:39:33.156Z",
+          "kind": "status",
+          "by": "system",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T06:39:41.213Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        }
+      ],
+      "retries": 1,
+      "unread": true,
+      "archivedAt": null,
+      "version": 5,
+      "createdAt": "2026-12-15T06:38:29.524Z",
+      "updatedAt": "2026-12-15T06:39:41.213Z",
+      "run": {
+        "batchId": null,
+        "subagentId": null,
+        "status": "failed"
+      },
+      "baseBranch": "master"
+    },
+    {
+      "id": "k-mxobyuyb-7",
+      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "status": "backlog",
+      "priority": "high",
+      "labels": [
+        "改进"
+      ],
+      "dueDate": null,
+      "assignee": null,
+      "assigneeType": null,
+      "assigneeId": null,
+      "taskType": null,
+      "acceptanceCriteria": null,
+      "participants": [],
+      "parentId": null,
+      "blockedBy": [],
+      "blocks": [],
+      "related": [],
+      "comments": [],
+      "activity": [
+        {
+          "at": "2026-12-15T06:38:37.619Z",
+          "kind": "create",
+          "by": "user"
+        }
+      ],
+      "retries": 0,
+      "unread": false,
+      "archivedAt": null,
+      "version": 2,
+      "createdAt": "2026-12-15T06:38:37.619Z",
+      "updatedAt": "2026-12-15T06:38:37.619Z"
+    },
+    {
+      "id": "k-mxobz15o-8",
+      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "status": "backlog",
+      "priority": "high",
+      "labels": [
+        "改进"
+      ],
+      "dueDate": null,
+      "assignee": null,
+      "assigneeType": null,
+      "assigneeId": null,
+      "taskType": null,
+      "acceptanceCriteria": null,
+      "participants": [],
+      "parentId": null,
+      "blockedBy": [],
+      "blocks": [],
+      "related": [],
+      "comments": [],
+      "activity": [
+        {
+          "at": "2026-12-15T06:38:45.660Z",
+          "kind": "create",
+          "by": "user"
+        }
+      ],
+      "retries": 0,
+      "unread": false,
+      "archivedAt": null,
+      "version": 2,
+      "createdAt": "2026-12-15T06:38:45.660Z",
+      "updatedAt": "2026-12-15T06:38:45.660Z"
+    },
+    {
+      "id": "k-mxobz7cz-9",
+      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
+      "status": "backlog",
+      "priority": "high",
+      "labels": [
+        "改进"
+      ],
+      "dueDate": null,
+      "assignee": null,
+      "assigneeType": null,
+      "assigneeId": null,
+      "taskType": null,
+      "acceptanceCriteria": null,
+      "participants": [],
+      "parentId": null,
+      "blockedBy": [],
+      "blocks": [],
+      "related": [],
+      "comments": [],
+      "activity": [
+        {
+          "at": "2026-12-15T06:38:53.699Z",
+          "kind": "create",
+          "by": "user"
+        }
+      ],
+      "retries": 0,
+      "unread": false,
+      "archivedAt": null,
+      "version": 2,
+      "createdAt": "2026-12-15T06:38:53.699Z",
+      "updatedAt": "2026-12-15T06:38:53.699Z"
     }
   ],
-  "batches": [],
+  "batches": [
+    {
+      "id": "batch-mxoc01sq-5824",
+      "status": "done",
+      "issueIds": [
+        "k-mxobyopg-6"
+      ],
+      "startedAt": "2026-12-15T06:39:33.146Z",
+      "finishedAt": "2026-12-15T06:39:49.268Z"
+    }
+  ],
   "autoAccept": false,
-  "seq": 6,
+  "seq": 10,
   "autoExec": {
     "enabled": false,
     "intervalSec": 60,
