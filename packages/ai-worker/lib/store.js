@@ -12,7 +12,22 @@
  * task-board). Mutations are serialized per workspace; every write bumps version.
  */
 
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { dirname } from 'node:path'
+
 export const STORE_VERSION = 1
+
+/** Write the ledger with Node's own fs: the plugin runs inside the DSH host process, which has
+ *  plain disk access, so this avoids the sandboxed fs service / shell-API quirks that silently
+ *  dropped every persist (and lost all runs on restart). Falls back to the DSH fs service. */
+async function writeFileDurable(path, text, dshFs, workspaceRoot) {
+  try {
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, text)
+    return
+  } catch (e) { /* fall through to the DSH fs service */ }
+  if (dshFs) await dshFs.writeText(path, text, undefined, undefined, { mode: 'danger-full-access', workspaceRoot })
+}
 
 export const DEFAULT_CONFIG = Object.freeze({
   globalConcurrency: 4,
@@ -215,12 +230,7 @@ export function createStoreManager({ fs, shell, warn }) {
       const io = {
         readText: (path) => fs.readText(path),
         // fs first; shell fallback when the host's atomic temp-dir rename fails (EXDEV etc.)
-        writeText: async (path, text) => {
-          try { await fs.writeText(path, text, undefined, undefined, { mode: 'danger-full-access', workspaceRoot: ws.path }) } catch (e) {
-            if (!shell || !shell.available) throw e
-            await writeViaShell(shell, path, text, ws.path)
-          }
-        },
+        writeText: (path, text) => writeFileDurable(path, text, fs, ws.path),
         warn,
       }
       store = new WorkspaceStore(ws, io)

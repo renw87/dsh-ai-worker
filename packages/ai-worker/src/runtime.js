@@ -53,6 +53,14 @@ export class TaskRuntime {
       }
       for (const store of this.stores.all()) {
         if (!store.state) continue
+        // adopt live dsh-bot tasks whose ledger run was lost (restart with a dropped persist)
+        try {
+          if (this.kanban && this.pod) {
+            const orphaned = await this.kanban.listIssues(store.ws.id, (i) => i.assigneeType === 'bot' && i.status === 'in_progress' && !i.archivedAt)
+            for (const issue of orphaned) await this.adoptLivePodTask(store, issue)
+          }
+        } catch (e) { /* best effort */ }
+        try { if (this.pod) await this.sweepOrphanPodTasks(store) } catch (e) { /* best effort */ }
         try { await this.reconcile(store) } catch (e) { this.warn('ai-worker: reconcile failed ' + store.ws.id, e) }
         try { await this.sweep(store) } catch (e) { this.warn('ai-worker: sweep failed ' + store.ws.id, e) }
         // dispatch() also handles "dsh-bot unavailable" (parks bot issues with a hint)
@@ -79,6 +87,48 @@ export class TaskRuntime {
         if (t && ['queued', 'running', 'waiting', 'paused'].includes(t.status)) this.adapter.cancel(r, '重新派发前取消旧任务')
       } catch (e) { /* best effort */ }
     }
+  }
+
+  /** After a restart (or a lost ledger) an in_progress bot issue may have no TaskRun while its
+   *  dsh-bot task is still alive. Adopt that task into a fresh run instead of re-dispatching and
+   *  opening a second session. Returns true when a live pod task was adopted. */
+  async adoptLivePodTask(store, issue) {
+    if (!this.pod || !this.pod.tasks || typeof this.pod.tasks.roots !== 'function') return false
+    if (store.runsOf(issue.id).some((r) => ACTIVE_RUN_STATUSES.has(r.status))) return false
+    try {
+      const live = this.pod.tasks.roots(50).filter((t) => !t.endedAt && ['queued', 'running', 'waiting', 'paused'].includes(t.status) && (t.title || '').includes('[' + issue.id + ']'))
+      if (!live.length) return false
+      const podTask = live[live.length - 1]
+      await store.mutate((s) => {
+        const r = s.createRun({ taskId: issue.id, workspaceId: store.ws.id, botId: podTask.ownerBotId || issue.assigneeId, botName: issue.assignee, executorType: 'BOT', executorId: podTask.ownerBotId || issue.assigneeId, taskType: issue.taskType || 'general' })
+        s.updateRun(r.id, { status: RUN_STATUS.RUNNING, podTaskId: podTask.id, startedAt: nowIso(), heartbeatAt: nowIso() })
+        s.addStep(r.id, '接管重启前已在执行的 dsh-bot 任务', 'running', podTask.id)
+        s.addEvent({ taskId: issue.id, runId: r.id, eventType: 'run.adopted', actorType: 'SYSTEM', payload: { podTaskId: podTask.id } })
+      })
+      this.log?.('ai-worker: ' + issue.id + ' 接管了已在执行的 dsh-bot 任务 ' + podTask.id)
+      return true
+    } catch (e) { return false }
+  }
+
+  /** One dsh-bot task per issue: cancel live pod tasks that no active run references
+   *  (left behind by re-dispatches before this rule existed). */
+  async sweepOrphanPodTasks(store) {
+    if (!this.pod || !this.pod.tasks || typeof this.pod.tasks.roots !== 'function') return
+    try {
+      const live = this.pod.tasks.roots(100).filter((t) => !t.endedAt && ['queued', 'running', 'waiting', 'paused'].includes(t.status))
+      const referenced = new Set(store.activeRuns().map((r) => r.podTaskId).filter(Boolean))
+      for (const t of live) {
+        const m = (t.title || '').match(/\[(k-[a-z0-9-]+)\]/)
+        if (!m || referenced.has(t.id)) continue
+        // keep the newest live task of an in_progress issue that has no run yet (adoption takes it)
+        const issue = await this.kanban.getIssue(store.ws.id, m[1])
+        if (issue && issue.status === 'in_progress' && !store.runsOf(issue.id).some((r) => ACTIVE_RUN_STATUSES.has(r.status))) {
+          const newest = live.filter((x) => (x.title || '').includes('[' + m[1] + ']')).at(-1)
+          if (newest && newest.id === t.id) continue
+        }
+        try { this.adapter.cancel({ podTaskId: t.id }, '清理多余的会话') ; this.log?.('ai-worker: 取消多余的 dsh-bot 任务 ' + t.id) } catch (e) { /* best effort */ }
+      }
+    } catch (e) { /* best effort */ }
   }
 
   /** A todo issue whose run still says 'running' (no live TaskRun behind it) is a stale marker: clear it. */

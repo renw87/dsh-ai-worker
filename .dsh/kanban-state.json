@@ -1,5 +1,5 @@
 {
-  "version": 53,
+  "version": 55,
   "labels": [
     {
       "name": "缺陷",
@@ -67,7 +67,7 @@
       "id": "k-mxn4r7tl-3",
       "title": "开发实现：测试",
       "description": "按技术方案实现功能，在独立 worktree 中编码并提交到任务分支。",
-      "status": "in_progress",
+      "status": "todo",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -93,6 +93,21 @@
           "who": "ai-worker",
           "at": "2026-12-15T08:19:07.201Z",
           "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T08:23:08.048Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:23:08.049Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:28:16.556Z",
+          "text": "失败（第 1 次）: 执行超过 300 秒无进展且会话已不活跃（租约过期），1 分钟后自动重试"
         }
       ],
       "activity": [
@@ -114,21 +129,36 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:23:08.048Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:23:08.049Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:28:16.556Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 4,
+      "version": 7,
       "createdAt": "2026-12-14T10:28:57.561Z",
-      "updatedAt": "2026-12-15T08:19:07.201Z",
-      "run": {
-        "batchId": null,
-        "subagentId": null,
-        "status": "running",
-        "executor": "bot",
-        "assigneeId": "bot_lead"
-      }
+      "updatedAt": "2026-12-15T08:28:16.556Z",
+      "run": null
     },
     {
       "id": "k-mxn4re2w-4",
