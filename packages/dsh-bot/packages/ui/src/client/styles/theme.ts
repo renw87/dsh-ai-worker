@@ -33,6 +33,12 @@ export const THEME_CSS = `
 .pod-theme-dark.pod-app { --dsw-alias-brand-primary: #4ea7fc; --dsw-alias-link: #4ea7fc; --pod-info: #4ea7fc; --pod-working: #4ea7fc; }
 .pod-theme-dark.pod-app .pod-side-item-active { background: rgba(78, 167, 252, .18); color: #8cc6ff; }
 .pod-theme-dark.pod-app .pod-side-item-active .pod-side-row-title { color: #8cc6ff; }
+/* 设置弹窗：防止内容（长标签 + 固定宽输入框）把弹窗撑出视口 */
+.pod-app .pod-settings, .pod-settings { max-width: calc(100vw - 32px); }
+.pod-settings-body { flex: 1; min-width: 0; overflow-x: hidden; overflow-y: auto; }
+.pod-settings-row { flex-wrap: wrap; }
+.pod-settings-row > * { min-width: 0; }
+.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; }
 /* 嵌入的看板浮层也跟随天蓝 */
 .kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }
 `
