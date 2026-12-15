@@ -1,0 +1,30 @@
+{
+  "name": "dsh-task-board",
+  "description": "任务看板（dsh-ai-team 扩展版）：上游 dsh-task-board + assigneeType/assigneeId、外部执行器钩子、ctx.kanban 宿主服务",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  },
+  "files": [
+    "lib/index.js",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "license": "MIT"
+}

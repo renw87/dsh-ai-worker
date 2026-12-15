@@ -1,0 +1,214 @@
+/** HTTP RPC surface for the browser half: POST { method, args } → JSON. */
+import { TASK_TYPES, DEFAULT_CONFIG, DEFAULT_ROLES } from './store.js'
+import { staticPlan, normalizePlan } from './planner.js'
+import { submitRequirement, listPipelines, getPipeline } from './pipeline.js'
+
+export function createRpc({ stores, kanban, pod, registry, runtime, workflow, planner, workspaceRegistry, agents }) {
+  function sessionCwd() {
+    try {
+      const init = agents && typeof agents.currentInitiator === 'function' ? agents.currentInitiator() : undefined
+      const s = init && init.session
+      return (s && ((s.header && s.header.cwd) || (s.meta && s.meta.cwd))) || null
+    } catch (e) { return null }
+  }
+
+  async function storeOf(workspaceId) {
+    if (!workspaceRegistry || !stores) return null
+    let ws = workspaceId ? workspaceRegistry.get(workspaceId) : null
+    if (!ws) {
+      const cwd = sessionCwd()
+      if (cwd) { try { ws = await workspaceRegistry.resolveByPath(cwd) } catch (e) { ws = null } }
+      if (!ws) ws = workspaceRegistry.list()[0]
+    }
+    return ws ? stores.storeOf(ws) : null
+  }
+
+  async function snapshot(store) {
+    const wsId = store.ws.id
+    const issues = kanban ? await kanban.listIssues(wsId, (i) => (i.labels || []).includes('ai-team') || i.assigneeType === 'bot') : []
+    const pipelines = Object.values(store.state.pipelines).map((p) => ({
+      ...p, processed: undefined,
+      parent: issues.find((i) => i.id === p.id) || null,
+      children: p.childIds.map((id) => issues.find((i) => i.id === id)).filter(Boolean),
+    }))
+    return {
+      workspace: { id: wsId, title: store.ws.title, path: store.ws.path },
+      issues,
+      pipelines,
+      runs: store.state.runs.filter((r) => r.taskId && issues.some((i) => i.id === r.taskId)).slice(-300).reverse(),
+      events: store.state.events.slice(-300).reverse(),
+      artifacts: store.state.artifacts.slice(-300).reverse(),
+      config: store.state.config,
+      botRoles: store.state.botRoles,
+      bots: registry.list(store),
+    }
+  }
+
+  const handlers = {
+    // 主 bot 原生编排：投喂需求给 Super-agent，由它建队执行
+    'team.submitRequirement': async (args) => {
+      if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用' }
+      const title = String((args && args.title) || '').trim()
+      if (!title) return { ok: false, message: '标题不能为空' }
+      return submitRequirement(pod, { title, description: String((args && args.description) || '') })
+    },
+    'team.listPipelines': async () => {
+      if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用', pipelines: [] }
+      try { return { ok: true, pipelines: listPipelines(pod) } } catch (e) { return { ok: false, message: String(e && e.message || e), pipelines: [] } }
+    },
+    'team.getPipeline': async (args) => {
+      if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用' }
+      const p = getPipeline(pod, args.rootId)
+      return p ? { ok: true, pipeline: p } : { ok: false, message: '流水线不存在' }
+    },
+
+    'team.getWorkspaces': async () => {
+      const workspaces = workspaceRegistry ? workspaceRegistry.list().map((w) => ({ id: w.id, title: w.title, path: w.path })) : []
+      let defaultWorkspaceId = null
+      const cwd = sessionCwd()
+      if (cwd && workspaceRegistry) { try { const ws = await workspaceRegistry.resolveByPath(cwd); if (ws) defaultWorkspaceId = ws.id } catch (e) {} }
+      if (!defaultWorkspaceId && workspaces.length) defaultWorkspaceId = workspaces[0].id
+      return { ok: true, workspaces, defaultWorkspaceId }
+    },
+
+    'team.getStatus': async () => ({
+      ok: true,
+      kanban: !!kanban, pod: registry.available(), runtimeReady: runtime.ready(), lastTickAt: runtime.lastTickAt,
+      bots: registry.available() ? registry.list(null).length : 0,
+    }),
+
+    'team.getState': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '没有可用的工作区' }
+      return { ok: true, state: await snapshot(store) }
+    },
+
+    'team.createTask': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '没有可用的工作区' }
+      if (!kanban) return { ok: false, message: '任务看板扩展（dsh-task-board）未加载' }
+      const title = String((args && args.title) || '').trim()
+      if (!title) return { ok: false, message: '标题不能为空' }
+      const description = String((args && args.description) || '')
+      const type = TASK_TYPES.includes(args.type) ? args.type : 'development'
+      const store2 = store
+      if (args.mode === 'pipeline') {
+        if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用：请先安装 dsh-bot 并创建 Bot' }
+        const plan = args.plan ? normalizePlan(args.plan, { title, description })
+          : (args.useLlm ?? store2.config().llmPlanning) ? await planner.plan({ title, description, type, store: store2, registry })
+          : staticPlan({ title, description, type })
+        const pipeline = await workflow.createPipeline(store2, { title, description, type, priority: args.priority || 'high', plan })
+        void runtime.tick()
+        return { ok: true, parentId: pipeline.id, children: pipeline.children, plan: { summary: plan.summary, subtasks: plan.subtasks }, message: '已创建流水线（' + plan.subtasks.length + ' 个子任务）' }
+      }
+      const bot = (args.assigneeBotId && registry.get(args.assigneeBotId, store2)) || registry.pickFor(type, store2)
+      if (!bot && registry.available()) return { ok: false, message: '没有匹配的 Bot，请先指定 Bot 或调整角色映射' }
+      const out = await kanban.createIssue(store2.ws.id, {
+        title, description, type, taskType: type, priority: args.priority || 'high',
+        assigneeType: bot ? 'bot' : 'agent', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : (args.assignee || null),
+        acceptanceCriteria: Array.isArray(args.acceptanceCriteria) ? args.acceptanceCriteria : undefined,
+        labels: ['ai-team', type], status: 'todo',
+      })
+      if (out.ok) { void runtime.tick(); return { ...out, issueId: out.issueId, bot: bot ? { id: bot.id, name: bot.name } : null } }
+      return out
+    },
+
+    'team.previewPlan': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '没有可用的工作区' }
+      const title = String((args && args.title) || '').trim() || '（未命名需求）'
+      if (!args.useLlm || !registry.available()) return { ok: true, plan: staticPlan({ title, description: args.description || '', type: args.type || 'development' }) }
+      const plan = await planner.plan({ title, description: args.description || '', type: args.type || 'development', store, registry })
+      return { ok: true, plan }
+    },
+
+    'team.assignBot': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store || !kanban) return { ok: false, message: '看板不可用' }
+      const bot = registry.get(args.botId, store) || registry.resolve(args.botId, store)
+      if (!bot) return { ok: false, message: 'Bot 不存在' }
+      const out = await kanban.updateIssue(store.ws.id, args.issueId, { assigneeType: 'bot', assigneeId: bot.id, assignee: bot.name })
+      if (out.ok) void runtime.tick()
+      return out
+    },
+
+    'team.cancelRun': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '看板不可用' }
+      return runtime.cancelRun(store, args.issueId, args.reason || '用户取消')
+    },
+
+    'team.retryIssue': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store || !kanban) return { ok: false, message: '看板不可用' }
+      const issue = await kanban.getIssue(store.ws.id, args.issueId)
+      if (!issue) return { ok: false, message: '任务不存在' }
+      await store.mutate((s) => { for (const r of s.runsOf(issue.id)) if (r.status === 'FAILED' || r.status === 'CANCELLED') r.status = 'CANCELLED' })
+      const out = await kanban.setStatus(store.ws.id, issue.id, 'todo', { by: 'user', resetRun: true, comment: '手动重试，重新加入执行队列' })
+      if (out.ok) void runtime.tick()
+      return out
+    },
+
+    'team.setConfig': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '没有可用的工作区' }
+      const patch = (args && args.patch) || {}
+      await store.mutate((s) => {
+        for (const k of Object.keys(DEFAULT_CONFIG)) {
+          if (!(k in patch)) continue
+          if (k === 'botMaxConcurrency') s.config.botMaxConcurrency = { ...s.config.botMaxConcurrency, ...(patch[k] || {}) }
+          else s.config[k] = patch[k]
+        }
+        s.addEvent({ eventType: 'config.updated', actorType: 'USER', payload: patch })
+      })
+      return { ok: true, config: store.config() }
+    },
+
+    'team.setBotRole': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '没有可用的工作区' }
+      const role = args.role
+      if (!DEFAULT_ROLES[role]) return { ok: false, message: '未知角色' }
+      await store.mutate((s) => {
+        s.botRoles[role] = { ...(s.botRoles[role] || {}), ...(args.botId !== undefined ? { botId: args.botId } : {}), ...(Array.isArray(args.keywords) ? { keywords: args.keywords } : {}) }
+        s.addEvent({ eventType: 'roles.updated', actorType: 'USER', payload: { role } })
+      })
+      return { ok: true, botRoles: store.state.botRoles, mapping: Object.fromEntries(Object.keys(DEFAULT_ROLES).map((r) => [r, (registry.pickFor(r === 'lead' ? 'general' : r, store) || {}).name || null])) }
+    },
+
+    'team.getTaskDetail': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store || !kanban) return { ok: false, message: '看板不可用' }
+      const issue = await kanban.getIssue(store.ws.id, args.issueId)
+      if (!issue) return { ok: false, message: '任务不存在' }
+      return { ok: true, issue, runs: store.runsOf(issue.id).reverse(), artifacts: store.artifactsOf(issue.id), events: store.state.events.filter((e) => e.taskId === issue.id).slice(-200).reverse(), pipeline: store.pipelineOf(issue.id) || store.pipeline(issue.id) }
+    },
+
+    'team.openBotTask': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '没有可用的工作区' }
+      const run = store.state.runs.find((r) => r.id === args.runId)
+      if (!run || !run.podTaskId || !pod) return { ok: false, message: '没有对应的 dsh-bot 任务' }
+      const t = pod.tasks.get(run.podTaskId)
+      const sessions = pod.registry ? pod.registry.forTask(run.podTaskId) : []
+      return { ok: true, podTask: t ? { id: t.id, status: t.status, sessionId: sessions[0]?.id || null } : null }
+    },
+  }
+
+  async function handle(req, res) {
+    res.setHeader('Content-Type', 'application/json')
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.method !== 'POST') { res.writeHead(405); res.end(JSON.stringify({ ok: false, message: 'method not allowed' })); return }
+    let payload = null
+    try {
+      const chunks = []; let total = 0
+      for await (const chunk of req) { total += chunk.length; if (total > 4 * 1024 * 1024) throw new Error('body too large'); chunks.push(chunk) }
+      payload = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+    } catch (e) { res.writeHead(400); res.end(JSON.stringify({ ok: false, message: 'bad request' })); return }
+    const handler = handlers[payload && payload.method]
+    if (!handler) { res.writeHead(404); res.end(JSON.stringify({ ok: false, message: 'unknown method: ' + (payload && payload.method) })); return }
+    try { const out = await handler(payload.args); res.writeHead(200); res.end(JSON.stringify(out)) } catch (e) { res.writeHead(500); res.end(JSON.stringify({ ok: false, message: 'handler error: ' + String(e && e.message || e) })) }
+  }
+
+  return { handlers, handle }
+}

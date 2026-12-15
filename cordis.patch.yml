@@ -1,0 +1,170 @@
+# dsh-ai-team-bundle：DSH AI 员工平台组合包（单机多 Bot）。
+#
+# 插入的行：
+# - dsh-task-board：任务看板（扩展版），唯一任务账本；
+# - dsh-ai-team：编排插件（Bot Registry / Planner / Workflow / Adapter / Task Runtime / 面板）；
+# - pod-runtime / pod-ui / 三个 agent 预设：dsh-bot（源码并入 packages/dsh-bot，Apache-2.0），
+#   提供 ctx.pod —— Bot 身份、记忆、会话、协作。
+#
+# 安装：dsh plugin --profile web add link:<本目录绝对路径>
+# 若之前装过上游 dsh-task-board 或 @aibot_fans/dsh-bot，请先移除（同名插件只能装一个）。
+- insert:
+    - id: dsh-task-board
+      name: dsh-task-board
+    - id: dsh-ai-team
+      name: dsh-ai-team
+    - id: pod-runtime
+      name: 'pod-runtime'
+      config:
+        dataRoot: !!js dshHomePath('pod')
+
+    - id: pod-ui
+      name: 'pod-ui'
+
+    - id: preset-pod
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: pod
+        name: dsh-bot · 执行
+        description: dsh-bot 的 bot 会话：文件、沙箱 shell、web 搜索、插件管理
+        order: 40
+        plugins:
+          - id: pod-agent
+            name: 'pod-runtime/agent'
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          # 装、卸、开关插件走 dsh 自己的插件管理（和 dsh web 的插件页同一套）。没有完全访问权限时每次都要用户批准。
+          - id: tool-plugin-manager
+            name: '@deepseek-ai/dsh-plugin-manager/tools'
+            disabled: !!js "!ctx.get('profileContext')"
+
+    - id: preset-pod-research
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: pod-research
+        name: dsh-bot · 研究
+        description: dsh-bot 的 bot 会话：文件和 web 搜索，没有 shell
+        order: 41
+        plugins:
+          - id: pod-agent
+            name: 'pod-runtime/agent'
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+
+    - id: preset-pod-talk
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: pod-talk
+        name: dsh-bot · 对话
+        description: dsh-bot 的 bot 会话：只聊天、读记忆、搜聊天记录
+        order: 42
+        plugins:
+          - id: pod-agent
+            name: 'pod-runtime/agent'
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

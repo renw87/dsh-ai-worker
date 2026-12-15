@@ -1,0 +1,387 @@
+{
+  "version": 15,
+  "labels": [
+    {
+      "name": "缺陷",
+      "color": "#eb5757"
+    },
+    {
+      "name": "特性",
+      "color": "#bb87fc"
+    },
+    {
+      "name": "改进",
+      "color": "#4ea7fc"
+    },
+    {
+      "name": "phase-1",
+      "color": "#6f7ce8"
+    },
+    {
+      "name": "phase-2",
+      "color": "#22b889"
+    },
+    {
+      "name": "phase-3",
+      "color": "#f0bf00"
+    },
+    {
+      "name": "phase-4",
+      "color": "#1687f8"
+    },
+    {
+      "name": "phase-5",
+      "color": "#e8833a"
+    },
+    {
+      "name": "phase-6",
+      "color": "#9aa4b2"
+    },
+    {
+      "name": "ai-team",
+      "color": "#8a94a6"
+    },
+    {
+      "name": "pipeline",
+      "color": "#8a94a6"
+    },
+    {
+      "name": "design",
+      "color": "#8a94a6"
+    },
+    {
+      "name": "development",
+      "color": "#8a94a6"
+    },
+    {
+      "name": "review",
+      "color": "#8a94a6"
+    },
+    {
+      "name": "test",
+      "color": "#8a94a6"
+    }
+  ],
+  "issues": [
+    {
+      "id": "k-mxn4qv9b-1",
+      "title": "测试",
+      "description": "研发流水线：架构设计 → 开发 → 并行审核与测试\n\n测试",
+      "status": "blocked",
+      "priority": "high",
+      "labels": [
+        "ai-team",
+        "pipeline"
+      ],
+      "dueDate": null,
+      "assignee": "Super-agent",
+      "assigneeType": "bot",
+      "assigneeId": "bot_lead",
+      "taskType": "development",
+      "acceptanceCriteria": null,
+      "participants": [],
+      "parentId": null,
+      "blockedBy": [],
+      "blocks": [],
+      "related": [],
+      "comments": [
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T10:29:29.955Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T10:29:46.115Z",
+          "text": "AI 研发流水线已创建（4 个子任务），将按依赖顺序自动执行"
+        },
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T11:58:55.618Z",
+          "text": "Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中"
+        },
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T12:19:03.718Z",
+          "text": "有子任务受阻，流水线暂停；解决后把子任务移回待执行即可继续"
+        }
+      ],
+      "activity": [
+        {
+          "at": "2026-12-14T10:28:41.279Z",
+          "kind": "create",
+          "by": "user"
+        },
+        {
+          "at": "2026-12-14T10:29:13.787Z",
+          "kind": "status",
+          "by": "user",
+          "from": "backlog",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-14T10:29:29.955Z",
+          "kind": "status",
+          "by": "ai-team",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-14T11:58:55.618Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        },
+        {
+          "at": "2026-12-14T11:59:03.705Z",
+          "kind": "status",
+          "by": "system",
+          "from": "blocked",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-14T12:19:03.718Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        }
+      ],
+      "retries": 0,
+      "unread": true,
+      "archivedAt": null,
+      "version": 7,
+      "createdAt": "2026-12-14T10:28:41.279Z",
+      "updatedAt": "2026-12-14T12:19:03.718Z",
+      "run": {
+        "batchId": null,
+        "subagentId": null,
+        "status": "running",
+        "executor": "bot",
+        "assigneeId": "bot_lead"
+      }
+    },
+    {
+      "id": "k-mxn4r1k7-2",
+      "title": "架构设计：测试",
+      "description": "输出技术方案、数据模型和接口定义，并拆分开发工作。",
+      "status": "blocked",
+      "priority": "high",
+      "labels": [
+        "ai-team",
+        "design"
+      ],
+      "dueDate": null,
+      "assignee": "Super-agent",
+      "assigneeType": "bot",
+      "assigneeId": "bot_lead",
+      "taskType": "design",
+      "acceptanceCriteria": [
+        "技术方案覆盖需求中的全部功能点",
+        "给出数据模型与接口定义",
+        "说明风险与未决问题"
+      ],
+      "participants": [],
+      "parentId": "k-mxn4qv9b-1",
+      "blockedBy": [],
+      "blocks": [],
+      "related": [],
+      "comments": [
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T10:29:38.040Z",
+          "text": "前置任务已完成，进入执行队列"
+        },
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T10:29:54.195Z",
+          "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "ai-team",
+          "at": "2026-12-14T12:18:55.631Z",
+          "text": "Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中"
+        }
+      ],
+      "activity": [
+        {
+          "at": "2026-12-14T10:28:49.447Z",
+          "kind": "create",
+          "by": "user"
+        },
+        {
+          "at": "2026-12-14T10:29:38.040Z",
+          "kind": "status",
+          "by": "system",
+          "from": "backlog",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-14T10:29:54.195Z",
+          "kind": "status",
+          "by": "ai-team",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-14T12:18:55.631Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        }
+      ],
+      "retries": 0,
+      "unread": true,
+      "archivedAt": null,
+      "version": 5,
+      "createdAt": "2026-12-14T10:28:49.447Z",
+      "updatedAt": "2026-12-14T12:18:55.631Z",
+      "run": {
+        "batchId": null,
+        "subagentId": null,
+        "status": "running",
+        "executor": "bot",
+        "assigneeId": "bot_lead"
+      }
+    },
+    {
+      "id": "k-mxn4r7tl-3",
+      "title": "开发实现：测试",
+      "description": "按技术方案实现功能，在独立 worktree 中编码并提交到任务分支。",
+      "status": "backlog",
+      "priority": "high",
+      "labels": [
+        "ai-team",
+        "development"
+      ],
+      "dueDate": null,
+      "assignee": "Super-agent",
+      "assigneeType": "bot",
+      "assigneeId": "bot_lead",
+      "taskType": "development",
+      "acceptanceCriteria": [
+        "按技术方案实现功能",
+        "运行相关测试并通过",
+        "只在自己的分支上提交，不合并主分支"
+      ],
+      "participants": [],
+      "parentId": "k-mxn4qv9b-1",
+      "blockedBy": [
+        "k-mxn4r1k7-2"
+      ],
+      "blocks": [],
+      "related": [],
+      "comments": [],
+      "activity": [
+        {
+          "at": "2026-12-14T10:28:57.562Z",
+          "kind": "create",
+          "by": "user"
+        }
+      ],
+      "retries": 0,
+      "unread": false,
+      "archivedAt": null,
+      "version": 2,
+      "createdAt": "2026-12-14T10:28:57.561Z",
+      "updatedAt": "2026-12-14T10:28:57.562Z"
+    },
+    {
+      "id": "k-mxn4re2w-4",
+      "title": "代码审核：测试",
+      "description": "审核开发分支的代码。",
+      "status": "backlog",
+      "priority": "high",
+      "labels": [
+        "ai-team",
+        "review"
+      ],
+      "dueDate": null,
+      "assignee": "Super-agent",
+      "assigneeType": "bot",
+      "assigneeId": "bot_lead",
+      "taskType": "review",
+      "acceptanceCriteria": [
+        "逐条检查代码规范、安全与逻辑缺陷",
+        "输出明确结论：VERDICT: pass 或 VERDICT: fail",
+        "fail 时列出可执行的返工点"
+      ],
+      "participants": [],
+      "parentId": "k-mxn4qv9b-1",
+      "blockedBy": [
+        "k-mxn4r7tl-3"
+      ],
+      "blocks": [],
+      "related": [],
+      "comments": [],
+      "activity": [
+        {
+          "at": "2026-12-14T10:29:05.672Z",
+          "kind": "create",
+          "by": "user"
+        }
+      ],
+      "retries": 0,
+      "unread": false,
+      "archivedAt": null,
+      "version": 2,
+      "createdAt": "2026-12-14T10:29:05.672Z",
+      "updatedAt": "2026-12-14T10:29:05.672Z"
+    },
+    {
+      "id": "k-mxn4rqkz-5",
+      "title": "自动化测试：测试",
+      "description": "在开发分支上补充并运行自动化测试。",
+      "status": "backlog",
+      "priority": "high",
+      "labels": [
+        "ai-team",
+        "test"
+      ],
+      "dueDate": null,
+      "assignee": "Super-agent",
+      "assigneeType": "bot",
+      "assigneeId": "bot_lead",
+      "taskType": "test",
+      "acceptanceCriteria": [
+        "编写或补充自动化测试",
+        "运行测试并给出结果",
+        "输出测试报告与缺陷清单"
+      ],
+      "participants": [],
+      "parentId": "k-mxn4qv9b-1",
+      "blockedBy": [
+        "k-mxn4r7tl-3"
+      ],
+      "blocks": [],
+      "related": [],
+      "comments": [],
+      "activity": [
+        {
+          "at": "2026-12-14T10:29:21.875Z",
+          "kind": "create",
+          "by": "user"
+        }
+      ],
+      "retries": 0,
+      "unread": false,
+      "archivedAt": null,
+      "version": 2,
+      "createdAt": "2026-12-14T10:29:21.875Z",
+      "updatedAt": "2026-12-14T10:29:21.875Z"
+    }
+  ],
+  "batches": [],
+  "autoAccept": false,
+  "seq": 6,
+  "autoExec": {
+    "enabled": false,
+    "intervalSec": 60,
+    "model": null,
+    "provider": null,
+    "effort": null,
+    "concurrency": 3
+  }
+}

@@ -1,0 +1,8 @@
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+本仓库中的自研代码（packages/ai-team、根组合包）以 Apache-2.0 许可发布。
+packages/task-board 是 xuanlanwuta/dsh-task-board（MIT License）的扩展副本，
+其原始许可（见 packages/task-board/LICENSE）继续适用。
+运行时依赖的 dsh-bot（aibot-fans/dsh-bot）为 Apache-2.0，其第三方组件许可以其仓库 NOTICE 为准。

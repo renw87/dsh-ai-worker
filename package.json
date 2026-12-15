@@ -1,0 +1,46 @@
+{
+  "name": "dsh-ai-team-bundle",
+  "description": "DSH AI 员工平台组合包：dsh-task-board（扩展版，任务账本）+ dsh-ai-team（编排）+ dsh-bot（AI 员工运行时，源码并入）",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node packages/task-board/build.mjs && node packages/ai-team/build.mjs && pnpm --filter pod-runtime --filter pod-ui run build",
+    "test": "node --test packages/ai-team/test/*.test.js",
+    "typecheck:dsh-bot": "tsc -p packages/dsh-bot/tsconfig.json"
+  },
+  "dependencies": {
+    "dsh-task-board": "workspace:*",
+    "dsh-ai-team": "workspace:*",
+    "pod-runtime": "workspace:*",
+    "pod-ui": "workspace:*"
+  },
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24",
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/react": "18.3.31",
+    "tsdown": "0.23.1",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,326 @@
+/**
+ * Task Runtime: Scheduler + Worker + Run Manager + Recovery Manager.
+ *
+ *  - tick(): every schedulerIntervalSec, for each known workspace:
+ *      reconcile() — poll dsh-bot for every active run, write results back to the
+ *                    kanban, fail runs whose lease expired (Recovery Manager);
+ *      dispatch()   — claim ready bot-assigned issues within global/per-bot
+ *                    concurrency limits and start them through the adapter (Worker);
+ *      sweep()      — roll finished children up to their pipeline parent.
+ *  - consider(workspaceId, issueId): the hook task-board calls for todo bot issues.
+ *  Every write-back is guarded by run.status so a restart can never apply it twice.
+ */
+import { RUN_STATUS, ACTIVE_RUN_STATUSES } from './store.js'
+import { readyIssue } from './workflow.js'
+import { runStatusFromPod, isDelivered, firstLine } from './pod-status.js'
+import { reportPathFor, podWorkspaceRoot } from './adapter.js'
+
+const nowIso = () => new Date().toISOString()
+
+export class TaskRuntime {
+  constructor({ stores, kanban, pod, registry, adapter, workflow, log, warn, workspaceRegistry }) {
+    this.stores = stores
+    this.workspaceRegistry = workspaceRegistry
+    this.kanban = kanban
+    this.pod = pod
+    this.registry = registry
+    this.adapter = adapter
+    this.workflow = workflow
+    this.log = log || console.log
+    this.warn = warn || console.warn
+    this.claiming = new Set()
+    this.ticking = false
+    this.lastTickAt = null
+  }
+
+  ready() { return !!(this.kanban && this.pod && this.registry.available()) }
+
+  // ------------------------------------------------------------------ scheduler
+  /** One pass over all workspaces. Concurrent callers wait for the in-flight pass and then run once more, so a
+   *  caller that just created tasks never observes a tick that started before they existed. */
+  async tick() {
+    if (this.pending) { await this.pending.catch(() => {}); if (this.pending) return this.pending }
+    this.pending = this.runTick().finally(() => { this.pending = null })
+    return this.pending
+  }
+
+  async runTick() {
+    this.ticking = true
+    try {
+      // make sure every registered workspace has a loaded store (they are created lazily)
+      for (const ws of (this.workspaceRegistry ? this.workspaceRegistry.list() : [])) {
+        try { await this.stores.storeOf(ws) } catch (e) { /* skip */ }
+      }
+      for (const store of this.stores.all()) {
+        if (!store.state) continue
+        try { await this.reconcile(store) } catch (e) { this.warn('ai-team: reconcile failed ' + store.ws.id, e) }
+        try { await this.sweep(store) } catch (e) { this.warn('ai-team: sweep failed ' + store.ws.id, e) }
+        // dispatch() also handles "dsh-bot unavailable" (parks bot issues with a hint)
+        if (this.kanban) { try { await this.dispatch(store) } catch (e) { this.warn('ai-team: dispatch failed ' + store.ws.id, e) } }
+      }
+      this.lastTickAt = nowIso()
+    } finally {
+      this.ticking = false
+    }
+  }
+
+  /** task-board executor hook: try to start one bot-assigned issue right now. */
+  async consider(workspaceId, issueId) {
+    if (!this.kanban) return false
+    if (!this.registry.available()) {
+      await this.kanban.setStatus(workspaceId, issueId, 'blocked', { by: 'system', comment: 'dsh-bot 不可用：请安装并启用 dsh-bot（或启动其宿主插件），任务会自动回到待执行' })
+      return false
+    }
+    if (!this.ready()) return false
+    const ws = this.kanban.workspaceOf ? this.kanban.workspaceOf(workspaceId) : null
+    const store = ws ? await this.stores.storeOf(ws) : null
+    if (!store) return false
+    if (this.claiming.has(issueId)) return false
+    this.claiming.add(issueId)
+    try {
+      const issue = await this.kanban.getIssue(workspaceId, issueId)
+      if (!issue || issue.assigneeType !== 'bot' || store.pipeline(issueId)) return false
+      const all = await this.kanban.listIssues(workspaceId)
+      // a parent is a container, never an executable task (covers pipelines created before this guard)
+      if (all.some((c) => c.parentId === issueId)) return false
+      const byId = Object.fromEntries(all.map((i) => [i.id, i]))
+      if (!readyIssue(issue, byId)) return false
+      return await this.startRun(store, issue)
+    } finally {
+      this.claiming.delete(issueId)
+    }
+  }
+
+  async dispatch(store) {
+    const wsId = store.ws.id
+    if (!this.registry.available()) {
+      // dsh-bot is not installed/enabled: park bot issues with an explanation instead of leaving them in todo
+      const pending = await this.kanban.listIssues(wsId, (i) => i.assigneeType === 'bot' && i.status === 'todo' && !i.archivedAt)
+      for (const i of pending) await this.kanban.setStatus(wsId, i.id, 'blocked', { by: 'system', comment: 'dsh-bot 不可用：请安装并启用 dsh-bot（或启动其宿主插件），任务会自动回到待执行' })
+      return
+    }
+    // dsh-bot is back: release issues that were parked only because it was unavailable
+    for (const i of await this.kanban.listIssues(wsId, (x) => x.assigneeType === 'bot' && x.status === 'blocked' && (x.comments || []).some((c) => String(c.text || '').includes('dsh-bot 不可用')))) {
+      await this.kanban.setStatus(wsId, i.id, 'todo', { by: 'system', comment: 'dsh-bot 已可用，重新加入执行队列' })
+    }
+    const issues = await this.kanban.listIssues(wsId, (i) => i.assigneeType === 'bot' && i.status === 'todo' && !i.archivedAt)
+    const byId = Object.fromEntries((await this.kanban.listIssues(wsId)).map((i) => [i.id, i]))
+    const parentIds = new Set(Object.values(byId).filter((x) => x.parentId).map((x) => x.parentId))
+    for (const issue of issues) {
+      if (store.pipeline(issue.id) || parentIds.has(issue.id)) continue // parents are containers
+      if (!readyIssue(issue, byId)) continue
+      if (await this.startRun(store, issue)) byId[issue.id] = { ...issue, status: 'in_progress' }
+    }
+  }
+
+  // ------------------------------------------------------------------ worker
+  capacityFor(store, bot) {
+    const cfg = store.config()
+    const active = store.activeRuns()
+    if (active.length >= cfg.globalConcurrency) return false
+    return store.activeRunsByBot(bot.id).length < store.maxConcurrencyFor(bot.id)
+  }
+
+  async startRun(store, issue) {
+    if (this.claiming.has(issue.id)) return false
+    const bot = this.registry.get(issue.assigneeId, store) || this.registry.pickFor(issue.taskType, store)
+    if (!bot || !bot.enabled) {
+      await this.kanban.setStatus(store.ws.id, issue.id, 'blocked', { by: 'system', comment: '没有可用的 Bot（请在 dsh-bot 中创建并启用对应的 Bot，或调整 AI 团队的角色映射）' })
+      return false
+    }
+    if (!this.capacityFor(store, bot)) return false
+    this.claiming.add(issue.id)
+    try {
+      const claimed = await this.kanban.claimForBot(store.ws.id, issue.id, bot.id, bot.name)
+      if (!claimed || !claimed.ok) return false
+      const cfg = store.config()
+      const run = await store.mutate((s) => {
+        const r = s.createRun({ taskId: issue.id, workspaceId: store.ws.id, botId: bot.id, botName: bot.name, executorType: 'BOT', executorId: bot.id, taskType: issue.taskType || 'general', leaseUntil: new Date(Date.now() + cfg.leaseSec * 1000).toISOString() })
+        s.addStep(r.id, '分配给 ' + bot.name, 'done')
+        s.addEvent({ taskId: issue.id, runId: r.id, eventType: 'run.queued', actorType: 'SYSTEM', payload: { botId: bot.id } })
+        return r
+      })
+      try {
+        const out = await this.adapter.execute({ store, issue, bot, pipeline: store.pipelineOf(issue.id) })
+        await store.mutate((s) => {
+          s.updateRun(run.id, { status: RUN_STATUS.RUNNING, podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch, prompt: out.prompt, startedAt: nowIso(), heartbeatAt: nowIso() })
+          s.addStep(run.id, out.worktreePath ? '已创建 worktree ' + out.branch : '已交给 dsh-bot', 'running', out.podTaskId)
+          s.addEvent({ taskId: issue.id, runId: run.id, eventType: 'run.started', actorType: 'BOT', actorId: bot.id, payload: { podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch } })
+        })
+        this.log('ai-team: ' + issue.id + ' → ' + bot.name + ' (pod ' + out.podTaskId + ')')
+        return true
+      } catch (e) {
+        await this.failRun(store, store.updateRun(run.id, { error: String(e && e.message || e) }), '派发失败: ' + String(e && e.message || e))
+        return false
+      }
+    } finally {
+      this.claiming.delete(issue.id)
+    }
+  }
+
+  // ------------------------------------------------------------------ run manager
+  async reconcile(store) {
+    const cfg = store.config()
+    const runs = store.activeRuns()
+    if (!runs.length) return
+    if (!this.pod || !this.pod.tasks) return
+    let paused = false
+    try { paused = !!this.pod.settings.get().paused } catch (e) { paused = false }
+    for (const run of runs) {
+      const st = this.adapter.getStatus(run)
+      if (st.missing) { await this.finishRun(store, run, { status: RUN_STATUS.FAILED, error: 'dsh-bot 中找不到任务 ' + run.podTaskId + '（数据可能已重置）' }); continue }
+      const podTask = st.podTask
+      // heartbeat / lease: the run is alive while dsh-bot reports progress (task
+      // updatedAt) OR its session is still running a turn (a long test command
+      // produces no task update for minutes). Only a stale task with NO live
+      // session for a whole lease is treated as lost — never re-dispatch blindly.
+      const touched = typeof podTask.updatedAt === 'number' ? podTask.updatedAt : null
+      const since = touched ? Date.now() - touched : Date.now() - new Date(run.heartbeatAt || run.createdAt).getTime()
+      const liveSession = this.sessionLive(run, podTask)
+      if (since < cfg.leaseSec * 1000 || liveSession) {
+        if (since < cfg.leaseSec * 1000) await store.mutate((s) => s.updateRun(run.id, { heartbeatAt: nowIso(), leaseUntil: new Date(Date.now() + cfg.leaseSec * 1000).toISOString() }), false)
+      } else if (st.status === RUN_STATUS.RUNNING && !paused) {
+        await this.finishRun(store, run, { status: RUN_STATUS.FAILED, error: '执行超过 ' + cfg.leaseSec + ' 秒无进展且会话已不活跃（租约过期）' })
+        continue
+      }
+      const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
+      if (!issue) { await this.finishRun(store, run, { status: RUN_STATUS.CANCELLED, error: '看板议题已删除' }); continue }
+      if (isDelivered(podTask.status) || podTask.status === 'failed' || podTask.status === 'cancelled' || podTask.status === 'stopped') {
+        const result = this.adapter.getResult(podTask)
+        // 'review' = the bot delivered and awaits acceptance inside dsh-bot: that is a
+        // successful run from the Task Center's point of view (we accept it in finishRun).
+        const status = isDelivered(podTask.status) ? RUN_STATUS.SUCCEEDED : runStatusFromPod(podTask.status)
+        await this.finishRun(store, run, { status, result, podStatus: podTask.status })
+        continue
+      }
+      // live state → mirror waiting/running on the kanban
+      if (st.status === RUN_STATUS.WAITING_INPUT && !run.waitingFlagged) {
+        await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.WAITING_INPUT, waitingFlagged: true }); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.waiting_input', actorType: 'SYSTEM', payload: { podStatus: podTask.status } }) })
+        await this.kanban.setStatus(run.workspaceId, run.taskId, 'blocked', { by: 'system', comment: 'Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中' })
+      } else if (st.status === RUN_STATUS.RUNNING && run.waitingFlagged) {
+        await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.RUNNING, waitingFlagged: false }) })
+        await this.kanban.setStatus(run.workspaceId, run.taskId, 'in_progress', { by: 'system', comment: 'Bot 已恢复执行' })
+      } else if (run.status !== st.status) {
+        await store.mutate((s) => s.updateRun(run.id, { status: st.status }), false)
+      }
+    }
+  }
+
+  /** Is one of the dsh-bot sessions for this task still running a turn? (best effort; false when unavailable) */
+  sessionLive(run, podTask) {
+    try {
+      const registry = this.pod && this.pod.registry
+      const dispatcher = this.pod && this.pod.dispatcher
+      if (!registry || typeof registry.forTask !== 'function') return false
+      const sessions = registry.forTask(podTask.id) || []
+      return sessions.some((s) => s.status === 'active' && (!dispatcher || typeof dispatcher.isRunning !== 'function' || dispatcher.isRunning(s.id)))
+    } catch (e) { return false }
+  }
+
+  /** The bot writes its full report inside the Pod workspace (sandbox-free). Copy it into
+   * the project workspace as the artifact; returns the project-relative uri, or null. */
+  async importBotReportToProject(store, issue, run) {
+    const podRoot = podWorkspaceRoot(this.pod)
+    const fs = this.adapter.fs
+    if (!podRoot || !fs) return null
+    const src = reportPathFor(issue, podRoot)
+    let text = null
+    try { text = await fs.readText(src) } catch (e) { return null }
+    if (!text || !text.trim()) return null
+    return this.adapter.writeReport(store.ws, issue.id + '-run' + run.attempt + '.md', text)
+  }
+
+  /** Terminal write-back (idempotent: only applies to an active run). */
+  async finishRun(store, run, outcome) {
+    if (!run || !ACTIVE_RUN_STATUSES.has(run.status)) return
+    const ws = store.ws
+    const cfg = store.config()
+    const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
+    const result = outcome.result || { summary: outcome.error || '', files: [], assumptions: [], unverified: [], verdict: null }
+    const status = outcome.status
+    await store.mutate((s) => {
+      s.updateRun(run.id, { status, finishedAt: nowIso(), result, error: outcome.error || null, podStatus: outcome.podStatus || null })
+      s.addStep(run.id, status === RUN_STATUS.SUCCEEDED ? '交付' : '结束：' + status, status === RUN_STATUS.SUCCEEDED ? 'done' : 'failed', firstLine(result.summary, 200))
+      s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.' + status.toLowerCase(), actorType: 'BOT', actorId: run.botId, payload: { error: outcome.error || null, files: result.files } })
+    })
+    if (issue && (result.summary || result.files.length)) {
+      // prefer the bot's own full report (written inside the Pod workspace), copied here;
+      // fall back to a report generated from the returned summary
+      let uri = await this.importBotReportToProject(store, issue, run)
+      if (!uri) uri = await this.adapter.writeReport(ws, issue.id + '-run' + run.attempt + '.md', this.adapter.reportText(issue, { ...run, finishedAt: nowIso() }, result))
+      if (uri) await store.mutate((s) => s.addArtifact({ taskId: issue.id, runId: run.id, type: this.adapter.artifactType(issue.taskType), name: issue.title + ' · 执行报告 #' + run.attempt, uri, botId: run.botId }))
+    }
+    if (!issue) return
+    const head = firstLine(result.summary, 140)
+    const ref = (await store.artifactsOf(issue.id)).at(-1)?.uri
+    const withRef = (t) => t + (ref ? '（详见 ' + ref + '）' : '')
+
+    if (status === RUN_STATUS.SUCCEEDED) {
+      if (outcome.podStatus === 'review') this.adapter.accept(run)
+      const pipeline = store.pipelineOf(issue.id)
+      if ((issue.taskType || 'general') === 'development' && pipeline) {
+        await store.mutate((s) => { const p = s.pipelines[pipeline.id]; if (run.branch) { p.lastDevBranch = run.branch; p.lastDevIssueId = issue.id } })
+      }
+      if (issue.taskType === 'review' && result.verdict === 'fail') {
+        const rework = await this.workflow.createRework(store, issue, 'fail', result.summary)
+        await this.kanban.setStatus(run.workspaceId, issue.id, 'done', { by: 'system', comment: rework ? '审核未通过，已创建返工任务 ' + rework.reworkId + ' 与复审任务' : '审核未通过，且已达到返工上限（' + cfg.maxReworks + '），请人工处理' })
+        if (!rework) await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system' })
+        if (!rework) await this.kanban.comment(run.workspaceId, pipeline ? pipeline.id : issue.id, 'ai-team', '流水线因审核反复未通过而暂停')
+      } else {
+        const human = cfg.approvalMode === 'human' && (issue.taskType === 'development' || issue.taskType === 'design')
+        await this.kanban.setStatus(run.workspaceId, issue.id, human ? 'in_review' : 'done', { by: 'system', comment: withRef('完成: ' + (head || '已交付')) + (run.branch ? '，分支 ' + run.branch : '') })
+        if (issue.taskType === 'review' && result.verdict === 'pass' && pipeline && pipeline.lastDevBranch && cfg.mergeOnReviewPass) {
+          const base = await this.adapter.currentBranch(ws)
+          if (base) {
+            const m = await this.adapter.mergeBranch(ws, pipeline.lastDevBranch, base, pipeline.lastDevIssueId)
+            await this.kanban.comment(run.workspaceId, pipeline.id, 'ai-team', m.ok ? '审核通过，已合并 ' + pipeline.lastDevBranch + ' → ' + base : '合并失败：' + m.error)
+          }
+        }
+      }
+      // worktree no longer needed on success (the branch stays); keep it on failure for debugging
+      if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
+    } else if (status === RUN_STATUS.FAILED) {
+      const retry = run.attempt < cfg.maxAttempts
+      await this.kanban.setStatus(run.workspaceId, issue.id, retry ? 'todo' : 'blocked', { by: 'system', resetRun: true, comment: withRef('失败（第 ' + run.attempt + ' 次）: ' + (head || outcome.error || '未知原因')) + (retry ? '，将自动重试' : '，已达最大重试次数，请人工处理') })
+      if (retry) this.kanban.scheduleBatch?.(await this.kanban.storeOf(run.workspaceId))
+    } else if (status === RUN_STATUS.CANCELLED) {
+      await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', resetRun: true, comment: '已取消: ' + (outcome.error || '用户或 dsh-bot 停止了任务') })
+    }
+    await this.sweep(store)
+  }
+
+  async failRun(store, run, message) {
+    if (!run) return
+    await this.finishRun(store, { ...run, status: RUN_STATUS.RUNNING }, { status: RUN_STATUS.FAILED, error: message, result: { summary: message, files: [], assumptions: [], unverified: [], verdict: null } })
+  }
+
+  async cancelRun(store, taskId, reason) {
+    const run = store.runsOf(taskId).find((r) => ACTIVE_RUN_STATUSES.has(r.status))
+    if (!run) return { ok: false, message: '该任务没有进行中的执行' }
+    if (run.podTaskId) this.adapter.cancel(run, reason)
+    await this.finishRun(store, run, { status: RUN_STATUS.CANCELLED, error: reason || '用户取消', result: { summary: reason || '用户取消', files: [], assumptions: [], unverified: [], verdict: null } })
+    return { ok: true, runId: run.id }
+  }
+
+  // ------------------------------------------------------------------ roll-up
+  /** Roll children states up to pipeline parents; idempotent, called every tick. */
+  async sweep(store) {
+    for (const pipeline of Object.values(store.state.pipelines)) {
+      if (!pipeline.childIds.length) continue
+      const children = await this.kanban.listIssues(pipeline.workspaceId, (i) => pipeline.childIds.includes(i.id))
+      const allTerminal = children.length > 0 && children.every((c) => c.status === 'done' || c.status === 'canceled')
+      const anyStuck = children.some((c) => c.status === 'blocked')
+      const parent = await this.kanban.getIssue(pipeline.workspaceId, pipeline.id)
+      if (!parent) continue
+      // a child finished (by bot or by human acceptance) → unblock its dependents (once per child)
+      for (const c of children) if (c.status === 'done' && !pipeline.processed?.[c.id]) await this.workflow.onChildTerminal(store, c.id, 'done')
+      await store.mutate((s) => { const p = s.pipelines[pipeline.id]; p.processed = { ...(p.processed || {}) }; for (const c of children) if (c.status === 'done' || c.status === 'canceled') p.processed[c.id] = true })
+      const next = allTerminal ? 'done' : anyStuck ? 'blocked' : 'in_progress'
+      if (parent.status === next) continue
+      if (parent.status === 'done' && next !== 'done') continue // manual override wins
+      const comment = next === 'done' ? '全部子任务已完成，流水线交付' : next === 'blocked' ? '有子任务受阻，流水线暂停；解决后把子任务移回待执行即可继续' : undefined
+      await this.kanban.setStatus(pipeline.workspaceId, pipeline.id, next, { by: 'system', comment })
+      await store.mutate((s) => { s.pipelines[pipeline.id].status = next; s.addEvent({ taskId: pipeline.id, eventType: 'pipeline.' + next, actorType: 'SYSTEM' }) })
+    }
+  }
+}
