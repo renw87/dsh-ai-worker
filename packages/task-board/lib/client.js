@@ -20,6 +20,21 @@ window.__ModuleLoader__.load({
 		    })()
 		    const sessionsSvc = ctx.get('sessions')
 		    const el = React.createElement
+		    // [ai-worker extension] a fixed-position context menu clamped to the viewport after measuring its real size
+		    function CtxMenu(props) {
+		      const ref = React.useRef(null)
+		      const [pos, setPos] = React.useState({ left: props.x, top: props.y })
+		      React.useLayoutEffect(() => {
+		        const node = ref.current
+		        if (!node) return
+		        const r = node.getBoundingClientRect()
+		        let left = props.x, top = props.y
+		        if (left + r.width > window.innerWidth - 8) left = Math.max(8, window.innerWidth - r.width - 8)
+		        if (top + r.height > window.innerHeight - 8) top = Math.max(8, window.innerHeight - r.height - 8)
+		        if (left !== pos.left || top !== pos.top) setPos({ left, top })
+		      }, [props.x, props.y])
+		      return el('div', { ref, className: 'kb-ctxmenu', style: { left: pos.left, top: pos.top }, onClick: (e) => e.stopPropagation(), onContextMenu: (e) => { e.preventDefault(); e.stopPropagation() } }, props.children)
+		    }
 		
 		    // ---------------- shared open store ----------------
 		    const store = { open: false, listeners: new Set(), selectedWsId: null, workspaces: [], defaultWsId: null }
@@ -238,7 +253,7 @@ window.__ModuleLoader__.load({
 		      '.kb-chip-x:hover { color: var(--kb-danger); }',
 		      '.kb-tagwrap { display: inline-flex; align-items: center; gap: 2px; background: #eef1f5; border-radius: 999px; padding: 1px 3px 1px 0; }',
 		      '.kb-tagwrap .kb-tagpick { border: none; background: transparent; padding: 2px 6px; }',
-		      '.kb-ctxmenu { position: fixed; z-index: 1300; min-width: 190px; background: #fff; border: 1px solid var(--kb-border2); border-radius: 10px; box-shadow: 0 10px 34px -10px rgba(0,0,0,.35); padding: 5px; font-size: 12.5px; }',
+		      '.kb-ctxmenu { position: fixed; z-index: 1300; min-width: 190px; max-height: calc(100vh - 12px); overflow-y: auto; background: #fff; border: 1px solid var(--kb-border2); border-radius: 10px; box-shadow: 0 10px 34px -10px rgba(0,0,0,.35); padding: 5px; font-size: 12.5px; }',
 		      '.kb-ctxmenu .item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 7px; cursor: pointer; color: var(--kb-text); }',
 		      '.kb-ctxmenu .item:hover { background: var(--kb-accent-soft); }',
 		      '.kb-ctxmenu .item.danger { color: var(--kb-danger); }',
@@ -526,7 +541,8 @@ window.__ModuleLoader__.load({
 		      const issue = issueById(ctxMenu.id)
 		      if (!issue) return null
 		      const sub = ctxMenu.sub
-		      const menu = (children) => el('div', { className: 'kb-ctxmenu', style: { left: ctxMenu.x, top: ctxMenu.y }, onClick: (e) => e.stopPropagation(), onContextMenu: (e) => { e.preventDefault(); e.stopPropagation() } }, children)
+		      // [ai-worker extension] context menu that measures itself and stays inside the viewport
+		      const menu = (children) => el(CtxMenu, { x: ctxMenu.x, y: ctxMenu.y }, children)
 		      if (sub === 'status') {
 		        return menu(STATUSES.map(s => el('div', { key: s.key, className: 'item' + (issue.status === s.key ? ' active' : ''), onClick: () => { moveIssue(issue.id, s.key); closeMenu() } },
 		          el('span', { style: { width: 9, height: 9, borderRadius: 3, background: s.color } }),
@@ -1719,7 +1735,8 @@ window.__ModuleLoader__.load({
 		        if (!issue) return null
 		        const sub = ctxMenu.sub
 		        const items = []
-		        const menu = (children) => el('div', { className: 'kb-ctxmenu', style: { left: ctxMenu.x, top: ctxMenu.y }, onClick: (e) => e.stopPropagation(), onContextMenu: (e) => { e.preventDefault(); e.stopPropagation() } }, children)
+		        // [ai-worker extension] context menu that measures itself and stays inside the viewport
+		      const menu = (children) => el(CtxMenu, { x: ctxMenu.x, y: ctxMenu.y }, children)
 		
 		        if (sub === 'status') {
 		          return menu(STATUSES.map(s => el('div', { key: s.key, className: 'item' + (issue.status === s.key ? ' active' : ''), onClick: () => { moveIssue(issue.id, s.key); setCtxMenu(null) } },
