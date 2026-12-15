@@ -3573,12 +3573,15 @@ window.__ModuleLoader__.load({
 .pod-theme-dark.pod-app { --dsw-alias-brand-primary: #4ea7fc; --dsw-alias-link: #4ea7fc; --pod-info: #4ea7fc; --pod-working: #4ea7fc; }
 .pod-theme-dark.pod-app .pod-side-item-active { background: rgba(78, 167, 252, .18); color: #8cc6ff; }
 .pod-theme-dark.pod-app .pod-side-item-active .pod-side-row-title { color: #8cc6ff; }
-/* 设置弹窗：防止内容（长标签 + 固定宽输入框）把弹窗撑出视口 */
-.pod-app .pod-settings, .pod-settings { max-width: calc(100vw - 32px); }
-.pod-settings-body { flex: 1; min-width: 0; overflow-x: hidden; overflow-y: auto; }
+/* 设置弹窗：硬性限制在视口内，任何内部内容都不能把它撑宽 */
+.pod-app .pod-settings, .pod-settings { width: min(960px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; box-sizing: border-box; }
+.pod-settings > * { min-width: 0; }
+.pod-settings-nav { flex: none; width: 190px; max-width: 40%; }
+.pod-settings-body { flex: 1 1 0; min-width: 0; max-width: 100%; overflow-x: hidden; overflow-y: auto; }
+.pod-settings-section { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .pod-settings-row { flex-wrap: wrap; }
-.pod-settings-row > * { min-width: 0; }
-.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; }
+.pod-settings-row > * { min-width: 0; max-width: 100%; }
+.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; box-sizing: border-box; }
 /* 嵌入的看板浮层也跟随天蓝 */
 .kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }
 `;
@@ -5122,6 +5125,62 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			return () => {
 				tag.remove();
 			};
+		}
+		// src/client/views/work/kanban.ts
+		/**
+		* 按需加载扩展版 task-board 的客户端包并激活它（当前 DSH 外壳不会主动激活这类
+		* 传统 __ModuleLoader__ 包）。激活后它会：注册对话标题行的「任务看板」按钮与全屏浮层，
+		* 并在 window 上暴露 __AI_TEAM_BOARD__ / __AI_TEAM_BOARD_OPEN__ / __AI_TEAM_BOARD_STORE__。
+		*
+		* 包地址来自启动清单，必须按页面 baseURI 解析（站点可能部署在 /dsh/ 这样的前缀下，
+		* 用根路径会拿到 nginx 的 404 HTML → "Unexpected token '<'"）。
+		*/
+		let loading = null;
+		function ensureKanban(slots) {
+			const w = window;
+			if (w.__AI_TEAM_BOARD__) return Promise.resolve(true);
+			if (loading) return loading;
+			loading = (async () => {
+				const entry = ((w.__DSH_BOOT__ || {}).entries || []).find((e) => e.id === "dsh-task-board");
+				if (!entry) throw new Error("启动清单里没有 dsh-task-board");
+				const url = new URL(entry.url, document.baseURI).toString();
+				const res = await fetch(url);
+				if (!res.ok) throw new Error("HTTP " + res.status);
+				const code = await res.text();
+				if (!/^s*(window.)?__ModuleLoader__/.test(code) && code.trimStart().startsWith("<")) throw new Error("拿到的不是脚本（HTML）: " + url);
+				let captured;
+				const saved = w.__ModuleLoader__;
+				w.__ModuleLoader__ = {
+					load: (m) => {
+						captured = m;
+					},
+					create: saved?.create,
+					mode: saved?.mode,
+					pendingQueue: saved?.pendingQueue
+				};
+				try {
+					new Function(code)();
+				} finally {
+					w.__ModuleLoader__ = saved;
+				}
+				if (!captured) throw new Error("看板包没有注册模块");
+				captured.factory((name) => name === "react" ? react : void 0).apply({
+					get: (n) => n === "slots" ? slots : void 0,
+					slots,
+					effect: (fn) => fn()
+				});
+				if (!w.__AI_TEAM_BOARD__) throw new Error("看板包激活后未暴露组件");
+				return true;
+			})().catch((e) => {
+				loading = null;
+				throw e;
+			});
+			return loading;
+		}
+		function openKanban() {
+			try {
+				window.__AI_TEAM_BOARD_OPEN__?.(true);
+			} catch {}
 		}
 		// src/client/api/http.ts
 		/**
@@ -25834,62 +25893,6 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			font: "inherit",
 			fontSize: 13
 		};
-		// src/client/views/work/kanban.ts
-		/**
-		* 按需加载扩展版 task-board 的客户端包并激活它（当前 DSH 外壳不会主动激活这类
-		* 传统 __ModuleLoader__ 包）。激活后它会：注册对话标题行的「任务看板」按钮与全屏浮层，
-		* 并在 window 上暴露 __AI_TEAM_BOARD__ / __AI_TEAM_BOARD_OPEN__ / __AI_TEAM_BOARD_STORE__。
-		*
-		* 包地址来自启动清单，必须按页面 baseURI 解析（站点可能部署在 /dsh/ 这样的前缀下，
-		* 用根路径会拿到 nginx 的 404 HTML → "Unexpected token '<'"）。
-		*/
-		let loading = null;
-		function ensureKanban(slots) {
-			const w = window;
-			if (w.__AI_TEAM_BOARD__) return Promise.resolve(true);
-			if (loading) return loading;
-			loading = (async () => {
-				const entry = ((w.__DSH_BOOT__ || {}).entries || []).find((e) => e.id === "dsh-task-board");
-				if (!entry) throw new Error("启动清单里没有 dsh-task-board");
-				const url = new URL(entry.url, document.baseURI).toString();
-				const res = await fetch(url);
-				if (!res.ok) throw new Error("HTTP " + res.status);
-				const code = await res.text();
-				if (!/^s*(window.)?__ModuleLoader__/.test(code) && code.trimStart().startsWith("<")) throw new Error("拿到的不是脚本（HTML）: " + url);
-				let captured;
-				const saved = w.__ModuleLoader__;
-				w.__ModuleLoader__ = {
-					load: (m) => {
-						captured = m;
-					},
-					create: saved?.create,
-					mode: saved?.mode,
-					pendingQueue: saved?.pendingQueue
-				};
-				try {
-					new Function(code)();
-				} finally {
-					w.__ModuleLoader__ = saved;
-				}
-				if (!captured) throw new Error("看板包没有注册模块");
-				captured.factory((name) => name === "react" ? react : void 0).apply({
-					get: (n) => n === "slots" ? slots : void 0,
-					slots,
-					effect: (fn) => fn()
-				});
-				if (!w.__AI_TEAM_BOARD__) throw new Error("看板包激活后未暴露组件");
-				return true;
-			})().catch((e) => {
-				loading = null;
-				throw e;
-			});
-			return loading;
-		}
-		function openKanban() {
-			try {
-				window.__AI_TEAM_BOARD_OPEN__?.(true);
-			} catch {}
-		}
 		// src/client/views/work/BoardView.tsx
 		/**
 		* 看板视图：激活扩展版 task-board 的完整看板（五列、拖拽、右键、仪表盘、甘特图）。
@@ -37574,9 +37577,6 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		function PodApp(props) {
 			const [app] = (0, react.useState)(() => new AppState());
 			const [workView, setWorkView] = (0, react.useState)(null);
-			(0, react.useEffect)(() => {
-				if (props.slots) ensureKanban(props.slots).catch(() => {});
-			}, [props.slots]);
 			(0, react.useEffect)(() => () => app.dispose(), [app]);
 			const language = useLanguage(app, props.locale);
 			const theme = useSurfaceTheme();
@@ -37627,6 +37627,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		*/
 		function apply(ctx) {
 			ctx.effect(() => injectStyles(), "pod-ui: styles");
+			ctx.effect(() => {
+				ensureKanban(ctx.slots).catch(() => {});
+			}, "pod-ui: kanban preload");
 			const locale = {
 				get() {
 					const runtime = ctx.get("locale");

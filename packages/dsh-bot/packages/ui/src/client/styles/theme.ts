@@ -33,12 +33,15 @@ export const THEME_CSS = `
 .pod-theme-dark.pod-app { --dsw-alias-brand-primary: #4ea7fc; --dsw-alias-link: #4ea7fc; --pod-info: #4ea7fc; --pod-working: #4ea7fc; }
 .pod-theme-dark.pod-app .pod-side-item-active { background: rgba(78, 167, 252, .18); color: #8cc6ff; }
 .pod-theme-dark.pod-app .pod-side-item-active .pod-side-row-title { color: #8cc6ff; }
-/* 设置弹窗：防止内容（长标签 + 固定宽输入框）把弹窗撑出视口 */
-.pod-app .pod-settings, .pod-settings { max-width: calc(100vw - 32px); }
-.pod-settings-body { flex: 1; min-width: 0; overflow-x: hidden; overflow-y: auto; }
+/* 设置弹窗：硬性限制在视口内，任何内部内容都不能把它撑宽 */
+.pod-app .pod-settings, .pod-settings { width: min(960px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; box-sizing: border-box; }
+.pod-settings > * { min-width: 0; }
+.pod-settings-nav { flex: none; width: 190px; max-width: 40%; }
+.pod-settings-body { flex: 1 1 0; min-width: 0; max-width: 100%; overflow-x: hidden; overflow-y: auto; }
+.pod-settings-section { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .pod-settings-row { flex-wrap: wrap; }
-.pod-settings-row > * { min-width: 0; }
-.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; }
+.pod-settings-row > * { min-width: 0; max-width: 100%; }
+.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; box-sizing: border-box; }
 /* 嵌入的看板浮层也跟随天蓝 */
 .kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }
 `

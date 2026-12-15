@@ -14,7 +14,6 @@ import { Conversation } from './chat/Conversation.tsx'
 import { Onboarding } from './Onboarding.tsx'
 import { PipelineView } from './work/PipelineView.tsx'
 import { BoardView } from './work/BoardView.tsx'
-import { ensureKanban } from './work/kanban.ts'
 import { PageViewer } from './pages/PageViewer.tsx'
 import { useSurfaceTheme } from './pages/theme.ts'
 import { Drawers } from './panel/Drawers.tsx'
@@ -143,8 +142,6 @@ function Layout({ workView, setWorkView, slots }: { readonly workView: 'pipeline
 export function PodApp(props: { readonly locale: HostLocale; readonly slots?: unknown }) {
   const [app] = useState(() => new AppState())
   const [workView, setWorkView] = useState<'pipeline' | 'board' | null>(null)
-  // 预加载看板包：打开「AI 团队」后，对话标题行的「任务看板」按钮即可用
-  useEffect(() => { if (props.slots) void ensureKanban(props.slots).catch(() => {}) }, [props.slots])
   useEffect(() => () => app.dispose(), [app])
   // 换语言时整页按新语言重画一遍（导航和数据在 AppState 里，不会丢）。
   const language = useLanguage(app, props.locale)
