@@ -1,5 +1,5 @@
 {
-  "version": 41,
+  "version": 45,
   "labels": [
     {
       "name": "缺陷",
@@ -158,6 +158,16 @@
           "who": "ai-worker",
           "at": "2026-12-15T07:59:22.008Z",
           "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T08:04:34.734Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T08:04:34.735Z",
+          "text": "已交给 Super-agent 执行"
         }
       ],
       "activity": [
@@ -270,14 +280,28 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T08:04:34.734Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T08:04:34.735Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 17,
+      "version": 19,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-15T07:59:22.008Z",
+      "updatedAt": "2026-12-15T08:04:34.735Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -517,41 +541,6 @@
         "status": "failed"
       },
       "baseBranch": "master"
-    },
-    {
-      "id": "k-mxobyuyb-7",
-      "title": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "description": "AI worker 打开任务看板，期望可以看到左侧的工作区。 而在会话里打开，左侧工作区自动隐藏。 上面的工作区默认选中，不可编辑。",
-      "status": "backlog",
-      "priority": "high",
-      "labels": [
-        "改进"
-      ],
-      "dueDate": null,
-      "assignee": null,
-      "assigneeType": null,
-      "assigneeId": null,
-      "taskType": null,
-      "acceptanceCriteria": null,
-      "participants": [],
-      "parentId": null,
-      "blockedBy": [],
-      "blocks": [],
-      "related": [],
-      "comments": [],
-      "activity": [
-        {
-          "at": "2026-12-15T06:38:37.619Z",
-          "kind": "create",
-          "by": "user"
-        }
-      ],
-      "retries": 0,
-      "unread": false,
-      "archivedAt": null,
-      "version": 2,
-      "createdAt": "2026-12-15T06:38:37.619Z",
-      "updatedAt": "2026-12-15T06:38:37.619Z"
     },
     {
       "id": "k-mxobz15o-8",

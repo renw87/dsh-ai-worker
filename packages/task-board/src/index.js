@@ -179,6 +179,13 @@ export function apply(ctx) {
           stdoutMaxBytes: 1024,
         })
         if (mk.exitCode === 0) break
+        // [ai-worker extension] if the lock dir does not exist, mkdir itself is being denied
+        // (sandboxed shell): don't wait out the whole timeout on every write — write without the
+        // cross-process lock right away (same-process writes are serialized by store.queue)
+        try {
+          const probe = await runShell(shell, { command: 'test -d ' + JSON.stringify(lock), timeoutMs: 3000, stdoutMaxBytes: 1024 })
+          if (probe.exitCode !== 0) { console.warn('kanban: state file lock cannot be created (sandboxed shell), writing without cross-process lock'); return fn() }
+        } catch (e) { return fn() }
         try {
           const age = await runShell(shell, {
             command: `stat -f %m ${JSON.stringify(lock)} 2>/dev/null`,

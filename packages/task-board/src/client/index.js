@@ -1756,6 +1756,8 @@ function apply(ctx) {
             setCtxMenu(null); setOpen(false)
           } }, '在对话中打开'),
           el('div', { key: 'arch', className: 'item danger', onClick: () => { void act(() => call('archiveIssue', { workspaceId: selWs.id, id: issue.id, version: issue.version, archived: true })); setCtxMenu(null) } }, '归档议题', el('span', { className: 'k' }, '⌘⌫')),
+          // [ai-worker extension] delete directly from the column-view card (with a confirm)
+          el('div', { key: 'del', className: 'item danger', onClick: () => { if (!window.confirm('确定删除议题「' + issue.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: issue.id, version: issue.version })); setCtxMenu(null) } }, '删除议题', el('span', { className: 'k' }, 'Del')),
         )
         return menu(items)
       }
