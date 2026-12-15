@@ -32,7 +32,7 @@ addEnglish(UI_EN)
  */
 export function apply(ctx: ClientContext): void {
   ctx.effect(() => injectStyles(), 'pod-ui: styles')
-  // 预加载看板包：让对话标题行的「任务看板」按钮在进入任何会话时都可用（不必先打开 AI 团队）
+  // 预加载看板包：让对话标题行的「任务看板」按钮在进入任何会话时都可用（不必先打开 AI Worker）
   ctx.effect(() => { void ensureKanban(ctx.slots).catch(() => {}) }, 'pod-ui: kanban preload')
 
   // dsh 的界面语言（dsh-client-locale）：dsh-bot 的语言设置是“跟随 dsh”时照它显示。
@@ -50,7 +50,7 @@ export function apply(ctx: ClientContext): void {
   ctx.effect(
     () =>
       ctx.slots.inject('sidebar.panellist', () =>
-        ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: PANEL_ORDER, label: 'AI 团队' }, PodIcon),
+        ctx.slots.register({ name: 'sidebar.panellist', id: PANEL_ID, order: PANEL_ORDER, label: 'AI Worker' }, PodIcon),
       ),
     'pod-ui: sidebar entry',
   )

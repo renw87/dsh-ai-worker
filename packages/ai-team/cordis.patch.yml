@@ -1,5 +1,0 @@
-# dsh-ai-team 组合包：插入编排插件（宿主 + 浏览器半边）。
-# 依赖扩展版 dsh-task-board（提供 ctx.kanban）与 dsh-bot（提供 ctx.pod）。
-- insert:
-    - id: dsh-ai-team
-      name: dsh-ai-team

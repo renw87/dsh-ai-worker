@@ -31,7 +31,7 @@ export function apply(ctx) {
     const HEALTH_SCAN_MS = 60 * 1000
 
 
-    // [ai-team extension] shell compatibility: DSH ≥ 0.2.2 executors expose
+    // [ai-worker extension] shell compatibility: DSH ≥ 0.2.2 executors expose
     // resolve()/execute() (a handle whose result() resolves to ShellRunResult);
     // older ones exposed run(). Normalize both to { exitCode, stdout: { text }, stderr: { text } }.
     async function runShell(shell, request) {
@@ -169,7 +169,7 @@ export function apply(ctx) {
       const lock = ws.path + '/.dsh/kanban.lock'
       const start = Date.now()
       const wait = maxWaitMs || 8000
-      // [ai-team extension] the state dir may not exist yet on a fresh workspace
+      // [ai-worker extension] the state dir may not exist yet on a fresh workspace
       // (mkdir of the lock would fail and the board would never persist)
       try { await runShell(shell, { command: 'mkdir -p ' + JSON.stringify(ws.path + '/.dsh'), timeoutMs: 10000, stdoutMaxBytes: 1024 }) } catch (e) {}
       for (;;) {
@@ -194,7 +194,7 @@ export function apply(ctx) {
           }
         } catch (e) {}
         if (Date.now() - start > wait) {
-          // [ai-team extension] the lock is only a cross-process guard; when the shell
+          // [ai-worker extension] the lock is only a cross-process guard; when the shell
           // cannot create it (sandbox policy, read-only fs) still persist — same-process
           // writes are already serialized through store.queue.
           console.warn('kanban: state file lock unavailable, writing without cross-process lock')
@@ -236,7 +236,7 @@ export function apply(ctx) {
       } catch (e) { console.error('kanban: persist failed', e) }
     }
 
-    // [ai-team extension] write the state file through fs; if the host's atomic
+    // [ai-worker extension] write the state file through fs; if the host's atomic
     // temp-dir rename fails (e.g. temp on another device), fall back to a shell write
     async function writeStateText(store, target, text) {
       try {
@@ -306,7 +306,7 @@ export function apply(ctx) {
         retries: i.retries || 0, unread: !!i.unread, archivedAt: i.archivedAt || null,
         version: i.version || 1, createdAt: i.createdAt, updatedAt: i.updatedAt,
         lastFailure: i.lastFailure || null, acceptedAt: i.acceptedAt || null,
-        // [ai-team extension] executor identity + workflow metadata
+        // [ai-worker extension] executor identity + workflow metadata
         assigneeType: i.assigneeType || (i.assignee ? 'agent' : null), assigneeId: i.assigneeId || null,
         taskType: i.taskType || null, acceptanceCriteria: i.acceptanceCriteria || null,
       }
@@ -667,8 +667,8 @@ export function apply(ctx) {
         // default 3); non-git workspaces stay sequential to avoid shared-dir clashes
         const auto = store.state.autoExec || {}
         const limit = isGit ? Math.max(1, Math.min(10, Number(auto.concurrency) || 3)) : 1
-        // [ai-team extension] issues assigned to a bot (assigneeType === 'bot') are
-        // executed by the registered external executor (dsh-ai-team Task Runtime),
+        // [ai-worker extension] issues assigned to a bot (assigneeType === 'bot') are
+        // executed by the registered external executor (dsh-ai-worker Task Runtime),
         // never by the generic subagent below. The orchestrator owns dependency
         // readiness (parent/child wiring does not exclude them) and performs the
         // claim itself, so a concurrency-limited hand-off leaves the issue in todo.
@@ -703,7 +703,7 @@ export function apply(ctx) {
       if (store.state.autoAccept) void runAcceptancePass(store).catch((e) => console.error('kanban: acceptance pass failed', e))
     }
 
-    // [ai-team extension] external executor hook: the orchestrator registers one
+    // [ai-worker extension] external executor hook: the orchestrator registers one
     // function and is asked to consider a bot-assigned issue. It returns false (or
     // throws) when it cannot take the issue right now; the issue stays untouched.
     let externalExecutor = null
@@ -718,7 +718,7 @@ export function apply(ctx) {
             const cur = findIssue(s, issue.id)
             if (!cur || cur.status !== 'todo' || cur.archivedAt) return { commit: false }
             cur.status = 'blocked'
-            addComment(cur, 'system', 'Bot 执行器未就绪（dsh-ai-team 未加载或 dsh-bot 不可用），已阻塞；安装后重新移到待执行即可')
+            addComment(cur, 'system', 'Bot 执行器未就绪（dsh-ai-worker 未加载或 dsh-bot 不可用），已阻塞；安装后重新移到待执行即可')
             logActivity(cur, 'status', 'system', 'todo', 'blocked')
             return { commit: true }
           })
@@ -898,7 +898,7 @@ export function apply(ctx) {
         for (const i of s.issues) {
           if (i.archivedAt) continue
           if (i.status === 'in_progress' && i.run && i.run.status === 'running') {
-            // [ai-team extension] bot-executed issues are reconciled by dsh-ai-team
+            // [ai-worker extension] bot-executed issues are reconciled by dsh-ai-worker
             // (it tracks the dsh-bot task, leases and checkpoints itself)
             if (i.run.executor === 'bot') continue
             let alive = null
@@ -1099,7 +1099,7 @@ export function apply(ctx) {
             id: nextId(s), title, description: (args && typeof args.description === 'string' ? args.description : '') || '',
             status: 'backlog', priority: args && args.priority || 'none', labels,
             dueDate: args && args.dueDate || null, assignee: args && args.assignee || null,
-            // [ai-team extension] who executes: a generic DSH agent (default) or a long-lived bot
+            // [ai-worker extension] who executes: a generic DSH agent (default) or a long-lived bot
             assigneeType: args && args.assigneeType === 'bot' ? 'bot' : (args && args.assigneeType === 'agent' ? 'agent' : null),
             assigneeId: args && typeof args.assigneeId === 'string' ? args.assigneeId : null,
             taskType: args && typeof args.taskType === 'string' ? args.taskType : null,
@@ -1109,7 +1109,7 @@ export function apply(ctx) {
             createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
           }
           s.issues.push(issue)
-          // [ai-team extension] the orchestrator creates workflow tasks directly in todo
+          // [ai-worker extension] the orchestrator creates workflow tasks directly in todo
           if (args && args.status === 'todo' && (issue.blockedBy || []).length === 0) issue.status = 'todo'
           logActivity(issue, 'create', 'user')
           return { commit: true, issueId: issue.id }
@@ -1124,7 +1124,7 @@ export function apply(ctx) {
         const patch = args && args.patch
         if (!id || !patch) return { ok: false, message: '参数缺失' }
         const allowed = ['title', 'description', 'priority', 'labels', 'dueDate', 'parentId', 'blockedBy', 'blocks', 'related', 'recurrence', 'unread',
-          // [ai-team extension] executor assignment is editable (assignee is the display name)
+          // [ai-worker extension] executor assignment is editable (assignee is the display name)
           'assignee', 'assigneeType', 'assigneeId']
         return mutate(store, (s) => {
           const cur = findIssue(s, id)
@@ -1661,7 +1661,7 @@ export function apply(ctx) {
       ctx.tools.register(tool)
     }
 
-    // [ai-team extension] host-side Task Center API consumed by dsh-ai-team
+    // [ai-worker extension] host-side Task Center API consumed by dsh-ai-worker
     // (Task Runtime → Bot Execution Adapter). Task Board stays the single task
     // ledger; the orchestrator only reads/writes issues through this surface.
     const kanbanApi = {
@@ -1713,7 +1713,7 @@ export function apply(ctx) {
         return mutate(store, (s) => {
           const cur = findIssue(s, id)
           if (!cur) return { ok: false, message: '议题不存在' }
-          addComment(cur, who || 'ai-team', String(text || ''))
+          addComment(cur, who || 'ai-worker', String(text || ''))
           return { commit: true, ok: true }
         })
       },
@@ -1727,8 +1727,8 @@ export function apply(ctx) {
           if (!cur || cur.status !== 'todo' || cur.archivedAt || (cur.run && cur.run.status === 'running')) return { ok: false, commit: false }
           cur.status = 'in_progress'
           cur.run = { batchId: null, subagentId: null, status: 'running', executor: 'bot', assigneeId: botId || cur.assigneeId || null }
-          logActivity(cur, 'status', 'ai-team', 'todo', 'in_progress')
-          addComment(cur, 'ai-team', '已交给 ' + (botName || botId || 'Bot') + ' 执行')
+          logActivity(cur, 'status', 'ai-worker', 'todo', 'in_progress')
+          addComment(cur, 'ai-worker', '已交给 ' + (botName || botId || 'Bot') + ' 执行')
           return { commit: true, ok: true }
         })
       },
@@ -1746,8 +1746,8 @@ export function apply(ctx) {
           cur.status = to
           if (meta && meta.resetRun) cur.run = null
           if (to === 'done') cur.acceptedAt = new Date().toISOString()
-          if (meta && meta.comment) addComment(cur, (meta && meta.who) || 'ai-team', meta.comment)
-          logActivity(cur, 'status', (meta && meta.by) || 'ai-team', from, to)
+          if (meta && meta.comment) addComment(cur, (meta && meta.who) || 'ai-worker', meta.comment)
+          logActivity(cur, 'status', (meta && meta.by) || 'ai-worker', from, to)
           return { commit: true, ok: true, version: cur.version, from, to }
         })
         if (out && out.ok && to === 'todo') scheduleBatch(store)

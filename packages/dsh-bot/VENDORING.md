@@ -14,10 +14,10 @@
 
 ## 对源码的改动
 - `packages/runtime/src/api/icons.ts`：图标文件由 `.webp` 改为 `.svg`，Content-Type 改为 `image/svg+xml`。
-- **整合为单一「AI 团队」菜单**（`packages/ui`）：
-  - `client/index.tsx`：侧栏入口标签 `dsh-bot` → `AI 团队`；
+- **整合为单一「AI Worker」菜单**（`packages/ui`）：
+  - `client/index.tsx`：侧栏入口标签 `dsh-bot` → `AI Worker`；
   - `client/views/Shell.tsx`、`views/side/Sidebar.tsx`：新增「流水线」「看板」两个视图及侧栏入口（视图代码在 `views/work/`）；
-  - `client/views/work/PipelineView.tsx`：渲染 AI 研发流水线（数据来自 dsh-ai-team 宿主 RPC）；
+  - `client/views/work/PipelineView.tsx`：渲染 AI 研发流水线（数据来自 dsh-ai-worker 宿主 RPC）；
   - `client/views/work/BoardView.tsx`：渲染扩展版 task-board 暴露的完整看板组件；
   - `client/styles/theme.ts`：天蓝色主题（仅覆盖 `.pod-app` 内的强调色变量）。
 

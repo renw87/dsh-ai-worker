@@ -6,7 +6,7 @@ const React = require('react')
 function apply(ctx) {
   const slots = ctx.get('slots')
   const timer = ctx.get('timer')
-    // [ai-team extension] DSH 的 workspaces 服务没有 listDirectory（目录浏览在 uiWorkspace 上）
+    // [ai-worker extension] DSH 的 workspaces 服务没有 listDirectory（目录浏览在 uiWorkspace 上）
     const workspacesSvc = (() => {
       const ws = ctx.get('workspaces')
       if (ws && typeof ws.listDirectory === 'function') return ws
@@ -43,7 +43,7 @@ function apply(ctx) {
     }
     async function call(method, args) {
       try {
-        // [ai-team extension] resolve against <base href> so prefix deployments (/dsh/) work
+        // [ai-worker extension] resolve against <base href> so prefix deployments (/dsh/) work
         const res = await fetch(new URL('dsh-task-board', document.baseURI).toString(), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -77,7 +77,7 @@ function apply(ctx) {
       '  --kb-text: #1d222b;',
       '  --kb-text2: #5a6472;',
       '  --kb-text3: #98a1ad;',
-      // [ai-team extension] sky-blue theme (was orange #ff7236 / #e9642a / #fff0e8)
+      // [ai-worker extension] sky-blue theme (was orange #ff7236 / #e9642a / #fff0e8)
       '  --kb-accent: #1687f8;',
       '  --kb-accent-hover: #0f6fe0;',
       '  --kb-accent-soft: #e8f2ff;',
@@ -1266,7 +1266,7 @@ function apply(ctx) {
     // ============ 标签管理页（P2 增量，模块级组件：Board 重渲染不会重挂载） ============
     function LabelsView({ state, selWs, act, refresh }) {
       const [newName, setNewName] = React.useState('')
-      const [newColor, setNewColor] = React.useState('#1687f8') // [ai-team extension] sky-blue default
+      const [newColor, setNewColor] = React.useState('#1687f8') // [ai-worker extension] sky-blue default
       const [renaming, setRenaming] = React.useState(null) // 正在改名的标签名
       const [renameValue, setRenameValue] = React.useState('')
       const renameDone = React.useRef(false) // 防止 Enter 保存后 blur 重复提交
@@ -1347,7 +1347,7 @@ function apply(ctx) {
     }
 
     function Board(props) {
-      // [ai-team extension] inline mode: embed inside the「AI 团队」workbench without the
+      // [ai-worker extension] inline mode: embed inside the「AI Worker」workbench without the
       // full-screen overlay and without depending on the shared open flag (the conversation
       // header button still opens the overlay version).
       const inline = !!(props && props.inline)
@@ -1409,7 +1409,7 @@ function apply(ctx) {
       }, [selWs])
 
       React.useEffect(() => {
-        // [ai-team extension] inline 嵌入模式也需要拉取工作区数据（open 可能为 false）
+        // [ai-worker extension] inline 嵌入模式也需要拉取工作区数据（open 可能为 false）
         if (open || inline) {
           void refreshMeta()
           if (selWs) void refresh()
@@ -1526,7 +1526,7 @@ function apply(ctx) {
       }
 
       const addWorkspace = async () => {
-        // [ai-team extension] 目录服务不可用时也打开弹窗（可手动输入路径），不再直接拒绝
+        // [ai-worker extension] 目录服务不可用时也打开弹窗（可手动输入路径），不再直接拒绝
         setWsPicker({ cwd: null, listing: null, input: '', err: '' })
         if (workspacesSvc && typeof workspacesSvc.listDirectory === 'function') {
           try {
@@ -2247,9 +2247,9 @@ function apply(ctx) {
       )
     }
 
-    // [ai-team extension] also expose the full Board component so the unified「AI 团队」
+    // [ai-worker extension] also expose the full Board component so the unified「AI Worker」
     // workbench (pod-ui) can render it as its「看板」view; the original entry below is kept.
-    try { window.__AI_TEAM_BOARD__ = Board; window.__AI_TEAM_BOARD_OPEN__ = setOpen; window.__AI_TEAM_BOARD_STORE__ = store } catch (e) { /* non-fatal */ }
+    try { window.__AI_WORKER_BOARD__ = Board; window.__AI_WORKER_BOARD_OPEN__ = setOpen; window.__AI_WORKER_BOARD_STORE__ = store } catch (e) { /* non-fatal */ }
 
     // 入口：仅保留会话标题行 utilities（Session log 左边）与全屏浮层
     slots.inject('conversation.session.header.utilities', () => slots.register(

@@ -1,0 +1,220 @@
+/**
+ * Bot Execution Adapter — the contract from the design doc:
+ *   execute({ taskId, botId, prompt, workspaceId, worktreePath, context }) → { runId, sessionId }
+ *   getStatus(runId) / cancel(runId) / getResult(runId)
+ * implemented on top of dsh-bot's public surface: ctx.pod.createTask / tasks.get /
+ * tasks.control. dsh-bot owns the session, persona, memory and watchdog; this
+ * adapter only translates a kanban issue into a bot task and reads the outcome.
+ */
+import { dirname as pathDirname } from 'node:path'
+import { RUN_STATUS, ROLE_FOR_TYPE } from './store.js'
+import { runStatusFromPod, isDelivered, parseVerdict, firstLine, ARTIFACT_TYPE_FOR_TASK } from './pod-status.js'
+
+const ROLE_LABEL = { design: '架构师', development: '开发工程师', review: '代码审核员', test: '测试工程师', general: '团队成员' }
+
+function err(e) { return e instanceof Error ? e.message : String(e) }
+
+/** dsh-bot's own workspace root (bots can read/write here without a sandbox approval). */
+export function podWorkspaceRoot(pod) {
+  try { return (pod && pod.workspaceRoot) || null } catch (e) { return null }
+}
+/** Code worktrees live INSIDE the Pod workspace so the bot never writes outside its
+ * own sandbox. The branch still belongs to the project repo (git worktree can live anywhere). */
+export function worktreePathFor(ws, issue, podRoot) {
+  return (podRoot || pathDirname(ws.path)) + '/ai-worker/worktrees/' + issue.id
+}
+export function reportPathFor(issue, podRoot) {
+  return (podRoot || '/tmp') + '/ai-worker/reports/' + issue.id + '.md'
+}
+export function branchFor(issue) { return 'at/' + issue.id }
+
+export class BotExecutionAdapter {
+  constructor({ shell, fs, pod, kanban, log, warn }) {
+    this.shell = shell
+    this.fs = fs
+    this.pod = pod
+    this.kanban = kanban
+    this.log = log || (() => {})
+    this.warn = warn || console.warn
+    this.mergeQueue = new Map()
+  }
+
+  /** Run a command through whichever shell API this DSH exposes (run() on older hosts, execute() on ≥ 0.2.2). */
+  async run(request) {
+    const shell = typeof this.shell.run === 'function' ? this.shell : (this.shell.available ? this.shell : null)
+    if (!shell) return { exitCode: 1, stdout: { text: '' }, stderr: { text: 'shell unavailable' } }
+    try {
+      if (typeof shell.run === 'function') return await shell.run(shell.resolve(request))
+      const execution = await shell.execute(shell.resolve(request))
+      const r = await execution.result()
+      return { exitCode: r.exitCode === null ? 1 : r.exitCode, stdout: r.stdout || { text: '' }, stderr: r.stderr || { text: '' } }
+    } catch (e) { return { exitCode: 1, stdout: { text: '' }, stderr: { text: err(e) } } }
+  }
+
+  podRoot() { return podWorkspaceRoot(this.pod) }
+
+  async git(args, cwd, timeoutMs = 30000) {
+    return this.run({ command: 'git ' + args, workdir: cwd, cwd, timeoutMs, stdoutMaxBytes: 16384 })
+  }
+
+  async isGit(ws) {
+    if (!ws || !ws.path || !this.shell) return false
+    const r = await this.git('-C ' + JSON.stringify(ws.path) + ' rev-parse --is-inside-work-tree', ws.path, 10000)
+    return r.exitCode === 0 && String(r.stdout.text).trim() === 'true'
+  }
+
+  async currentBranch(ws) {
+    const r = await this.git('-C ' + JSON.stringify(ws.path) + ' branch --show-current', ws.path, 10000)
+    return r.exitCode === 0 ? (String(r.stdout.text).trim() || null) : null
+  }
+
+  /** Create (or recreate) an isolated worktree for a code task. fromBranch → detached checkout (review/test). */
+  async ensureWorktree(ws, issue, { fromBranch = null, createBranch = true } = {}) {
+    const dir = worktreePathFor(ws, issue, this.podRoot())
+    await this.git('-C ' + JSON.stringify(ws.path) + ' worktree remove --force ' + JSON.stringify(dir), ws.path, 30000)
+    let r
+    if (createBranch) {
+      const branch = branchFor(issue)
+      const exists = await this.git('-C ' + JSON.stringify(ws.path) + ' rev-parse --verify --quiet ' + JSON.stringify(branch), ws.path, 10000)
+      r = exists.exitCode === 0
+        ? await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add ' + JSON.stringify(dir) + ' ' + JSON.stringify(branch), ws.path, 60000)
+        : await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add -b ' + JSON.stringify(branch) + ' ' + JSON.stringify(dir), ws.path, 60000)
+      if (r.exitCode !== 0) throw new Error('创建 worktree 失败: ' + firstLine(r.stderr.text, 300))
+      return { path: dir, branch, detached: false }
+    }
+    r = await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add --detach ' + JSON.stringify(dir) + (fromBranch ? ' ' + JSON.stringify(fromBranch) : ''), ws.path, 60000)
+    if (r.exitCode !== 0) throw new Error('创建审核 worktree 失败: ' + firstLine(r.stderr.text, 300))
+    return { path: dir, branch: fromBranch, detached: true }
+  }
+
+  removeWorktree(ws, issue) {
+    return this.git('-C ' + JSON.stringify(ws.path) + ' worktree remove --force ' + JSON.stringify(worktreePathFor(ws, issue, this.podRoot())), ws.path, 30000)
+  }
+
+  /** Merge the task branch into the base branch, one merge at a time per workspace. */
+  async mergeBranch(ws, branch, base, issueId) {
+    const prev = this.mergeQueue.get(ws.id) || Promise.resolve()
+    const run = prev.then(async () => {
+      const r = await this.git('-C ' + JSON.stringify(ws.path) + ' merge --no-ff -m ' + JSON.stringify('AI Worker合并: ' + issueId + ' 审核通过') + ' ' + JSON.stringify(branch), ws.path, 120000)
+      return r.exitCode === 0 ? { ok: true } : { ok: false, error: firstLine(r.stderr.text, 300) }
+    })
+    this.mergeQueue.set(ws.id, run.catch(() => {}))
+    return run
+  }
+
+  /** Compose the brief handed to the bot (pure; exported for tests). */
+  buildBrief({ ws, issue, bot, worktree, upstream = [], pipeline }) {
+    const type = issue.taskType || 'general'
+    const role = ROLE_LABEL[type] || ROLE_LABEL.general
+    const lines = [
+      '你是 AI 研发团队中的' + role + '（' + bot.name + '）。请完成下面这项看板任务。',
+      '',
+      '工作区: ' + (ws.title || '') + ' (' + ws.path + ')',
+      '任务: [' + issue.id + '] ' + issue.title,
+      issue.parentId ? '父任务: ' + issue.parentId + (pipeline && pipeline.title ? '（' + pipeline.title + '）' : '') : '',
+      '任务类型: ' + type,
+      '',
+      '任务说明:',
+      issue.description || '（无）',
+      '',
+      '验收标准:',
+      ...((issue.acceptanceCriteria || []).length ? issue.acceptanceCriteria : ['完成任务并说明结果']).map((c) => '- ' + c),
+    ]
+    if (worktree) {
+      lines.push('', '工作目录（重要）: ' + worktree.path,
+        worktree.detached ? '这是从分支 ' + worktree.branch + ' 检出的只读审核副本，不要提交修改。' : '这是为本次任务创建的独立 git worktree，任务分支为 ' + worktree.branch + '，请只在该分支上提交。',
+        '你的会话默认目录不是代码仓库：所有命令请使用 git -C ' + worktree.path + ' 或先 cd ' + worktree.path + '；文件路径请写绝对路径。不要修改主工作区 ' + ws.path + '。')
+    } else {
+      lines.push('', '工作目录: ' + ws.path + '（本任务不涉及代码修改）')
+    }
+    if (upstream.length) {
+      lines.push('', '上游交付物（请先阅读）:')
+      for (const u of upstream) lines.push('- ' + u)
+    }
+    if (pipeline && pipeline.lastDevBranch && type === 'test') lines.push('', '待测分支: ' + pipeline.lastDevBranch)
+    lines.push('',
+      '要求:',
+      '1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。',
+      '2. 完整报告写入 ' + reportPathFor(issue, this.podRoot()) + '（Markdown，该目录在你的工作区内，可直接写入），汇报里只写要点和该文件路径。',
+      '3. 汇报（summary）第一行必须是 STATUS: done 或 STATUS: failed。')
+    if (type === 'review') lines.push('4. 第二行必须是 VERDICT: pass 或 VERDICT: fail；fail 时逐条列出可执行的返工点。')
+    lines.push((type === 'review' ? '5' : '4') + '. 禁止合并到主分支/master，禁止 push 到受保护分支。')
+    return lines.filter((l) => l !== '').join('\n')
+  }
+
+  async execute({ store, issue, bot, pipeline }) {
+    const ws = store.ws
+    const cfg = store.config()
+    const type = issue.taskType || 'general'
+    let worktree = null
+    const git = cfg.isolatedWorktrees ? await this.isGit(ws) : false
+    if (git && type === 'development') worktree = await this.ensureWorktree(ws, issue, { createBranch: true })
+    else if (git && (type === 'test' || type === 'review')) worktree = await this.ensureWorktree(ws, issue, { fromBranch: pipeline && pipeline.lastDevBranch ? 'at/' + pipeline.lastDevIssueId : null, createBranch: false })
+
+    const upstream = []
+    for (const depId of issue.blockedBy || []) {
+      for (const a of store.artifactsOf(depId)) upstream.push(a.name + ' → ' + a.uri)
+      const dep = await this.kanban.getIssue(ws.id, depId)
+      if (dep) for (const c of dep.comments || []) if (c.who === 'ai-worker' || c.who === 'bot') upstream.push('[' + depId + '] ' + c.text)
+    }
+    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream, pipeline })
+    const deliverable = type === 'design' ? '技术设计文档（Markdown）' : type === 'review' ? '审核报告与结论' : type === 'test' ? '测试报告' : '代码提交（任务分支）与实现说明'
+
+    const res = await this.pod.createTask({
+      bot: bot.id, title: '[' + issue.id + '] ' + issue.title, brief,
+      acceptance: (issue.acceptanceCriteria || []).length ? issue.acceptanceCriteria : ['按任务说明完成并提交报告'],
+      deliverable,
+    })
+    if (!res || !res.ok) throw new Error('dsh-bot 拒绝任务: ' + ((res && res.message) || 'unknown'))
+    return { podTaskId: res.value.id, worktreePath: worktree ? worktree.path : null, branch: worktree ? worktree.branch : null, prompt: brief }
+  }
+
+  getStatus(run) {
+    const t = this.pod.tasks.get(run.podTaskId)
+    if (!t) return { status: RUN_STATUS.FAILED, podStatus: null, missing: true }
+    return { status: runStatusFromPod(t.status), podStatus: t.status, podTask: t }
+  }
+
+  cancel(run, reason) {
+    try { this.pod.tasks.control(run.podTaskId, 'cancel', 'ai-worker', reason || '用户取消') ; return true } catch (e) { this.warn('ai-worker: cancel failed ' + err(e)); return false }
+  }
+
+  /** Accept a delivered ('review') pod task so dsh-bot's own ledger closes it. */
+  accept(run, note) {
+    try { this.pod.tasks.control(run.podTaskId, 'accept', 'ai-worker', note || 'AI Worker已接收交付') } catch (e) { /* non-fatal */ }
+  }
+
+  getResult(podTask) {
+    const r = (podTask && podTask.result) || {}
+    return {
+      summary: r.summary || '', files: [...(r.files || [])], assumptions: [...(r.assumptions || [])],
+      unverified: [...(r.unverified || [])], verdict: podTask && (podTask.status === 'done' || podTask.status === 'review') ? parseVerdict(r.summary) : null,
+    }
+  }
+
+  artifactType(type) { return ARTIFACT_TYPE_FOR_TASK[type] || 'OTHER' }
+
+  async writeReport(ws, name, text) {
+    const dir = ws.path + '/.dsh/ai-worker-reports'
+    try {
+      await this.run({ command: 'mkdir -p ' + JSON.stringify(dir), workdir: ws.path, cwd: ws.path, timeoutMs: 10000, stdoutMaxBytes: 4096 })
+      if (!this.fs) return null
+      await this.fs.writeText(dir + '/' + name, String(text || ''), undefined, undefined, { mode: 'danger-full-access', workspaceRoot: ws.path })
+      return '.dsh/ai-worker-reports/' + name
+    } catch (e) { this.warn('ai-worker: write report failed ' + err(e)); return null }
+  }
+
+  reportText(issue, run, result) {
+    return [
+      '# ' + issue.title + ' — 执行报告',
+      '',
+      '- 任务: ' + issue.id, '- 执行: ' + run.id + '（第 ' + run.attempt + ' 次）', '- Bot: ' + run.botId, '- 分支: ' + (run.branch || '（无）'), '- 时间: ' + run.finishedAt,
+      '', '## 汇报', result.summary || '（无）',
+      result.files.length ? '\n## 文件\n' + result.files.map((f) => '- ' + f).join('\n') : '',
+      result.assumptions.length ? '\n## 前提\n' + result.assumptions.map((f) => '- ' + f).join('\n') : '',
+      result.unverified.length ? '\n## 未验证\n' + result.unverified.map((f) => '- ' + f).join('\n') : '',
+      '', '## 汇报原文（dsh-bot 任务 ' + run.podTaskId + '）',
+    ].join('\n')
+  }
+}
+export { runStatusFromPod, isDelivered, firstLine, parseVerdict }

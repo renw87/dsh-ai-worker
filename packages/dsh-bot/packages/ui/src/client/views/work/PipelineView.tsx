@@ -2,10 +2,10 @@ import { Fragment, useCallback, useEffect, useState } from 'react'
 
 /**
  * 流水线视图：主 bot（Super-agent）建队执行的研发任务树。
- * 数据来自 ai-team 宿主插件的 RPC（/dsh-ai-team），主 bot 负责建队、拆计划、派活、验收。
+ * 数据来自 ai-worker 宿主插件的 RPC（/dsh-ai-worker），主 bot 负责建队、拆计划、派活、验收。
  */
 
-const RPC = new URL('dsh-ai-team', document.baseURI).toString()
+const RPC = new URL('dsh-ai-worker', document.baseURI).toString()
 async function call(method: string, args?: unknown): Promise<any> {
   const res = await fetch(RPC, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, args: args ?? null }) })
   return res.json()

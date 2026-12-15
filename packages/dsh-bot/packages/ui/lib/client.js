@@ -3538,7 +3538,7 @@ window.__ModuleLoader__.load({
 .pod-xevent-foot { display: flex; align-items: center; gap: 12px; color: var(--dsw-alias-label-tertiary); font-size: 12px; }
 `;
 		// src/client/styles/theme.ts
-		/** 「AI 团队」主题：以天蓝色为主色。只作用于 .pod-app 内部，不影响 DSH 其他页面。 */
+		/** 「AI Worker」主题：以天蓝色为主色。只作用于 .pod-app 内部，不影响 DSH 其他页面。 */
 		const THEME_CSS = `
 .pod-app {
   --dsw-alias-brand-primary: #1687f8;
@@ -5133,7 +5133,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		/**
 		* 按需加载扩展版 task-board 的客户端包并激活它（当前 DSH 外壳不会主动激活这类
 		* 传统 __ModuleLoader__ 包）。激活后它会：注册对话标题行的「任务看板」按钮与全屏浮层，
-		* 并在 window 上暴露 __AI_TEAM_BOARD__ / __AI_TEAM_BOARD_OPEN__ / __AI_TEAM_BOARD_STORE__。
+		* 并在 window 上暴露 __AI_WORKER_BOARD__ / __AI_WORKER_BOARD_OPEN__ / __AI_WORKER_BOARD_STORE__。
 		*
 		* 包地址来自启动清单，必须按页面 baseURI 解析（站点可能部署在 /dsh/ 这样的前缀下，
 		* 用根路径会拿到 nginx 的 404 HTML → "Unexpected token '<'"）。
@@ -5141,7 +5141,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		let loading = null;
 		function ensureKanban(slots, workspaces, uiWorkspace) {
 			const w = window;
-			if (w.__AI_TEAM_BOARD__) return Promise.resolve(true);
+			if (w.__AI_WORKER_BOARD__) return Promise.resolve(true);
 			if (loading) return loading;
 			loading = (async () => {
 				const entry = ((w.__DSH_BOOT__ || {}).entries || []).find((e) => e.id === "dsh-task-board");
@@ -5174,7 +5174,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					uiWorkspace,
 					effect: (fn) => fn()
 				});
-				if (!w.__AI_TEAM_BOARD__) throw new Error("看板包激活后未暴露组件");
+				if (!w.__AI_WORKER_BOARD__) throw new Error("看板包激活后未暴露组件");
 				return true;
 			})().catch((e) => {
 				loading = null;
@@ -25405,9 +25405,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		// src/client/views/work/PipelineView.tsx
 		/**
 		* 流水线视图：主 bot（Super-agent）建队执行的研发任务树。
-		* 数据来自 ai-team 宿主插件的 RPC（/dsh-ai-team），主 bot 负责建队、拆计划、派活、验收。
+		* 数据来自 ai-worker 宿主插件的 RPC（/dsh-ai-worker），主 bot 负责建队、拆计划、派活、验收。
 		*/
-		const RPC = new URL("dsh-ai-team", document.baseURI).toString();
+		const RPC = new URL("dsh-ai-worker", document.baseURI).toString();
 		async function call(method, args) {
 			return (await fetch(RPC, {
 				method: "POST",
@@ -25895,7 +25895,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		};
 		// src/client/views/work/BoardView.tsx
 		/**
-		* 看板视图：把扩展版 task-board 的完整看板**嵌入**「AI 团队」中间栏（inline 模式），
+		* 看板视图：把扩展版 task-board 的完整看板**嵌入**「AI Worker」中间栏（inline 模式），
 		* 保留上游全部功能（五列、拖拽、右键、仪表盘、甘特图），不弹全屏浮层。
 		* 对话标题行的「任务看板」按钮仍然打开全屏浮层版本，互不影响。
 		*/
@@ -25908,7 +25908,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				ensureKanban(props.slots, props.workspaces, props.uiWorkspace).then(() => {
 					if (!alive) return;
 					setReady(true);
-					const B = window.__AI_TEAM_BOARD__;
+					const B = window.__AI_WORKER_BOARD__;
 					if (B) setComp(() => B);
 				}).catch((e) => {
 					if (alive) {
@@ -37633,7 +37633,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				name: "sidebar.panellist",
 				id: PANEL_ID,
 				order: PANEL_ORDER,
-				label: "AI 团队"
+				label: "AI Worker"
 			}, PodIcon)), "pod-ui: sidebar entry");
 			ctx.effect(() => ctx.slots.inject("main", () => ctx.slots.register({
 				name: "main",

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ensureKanban } from './kanban.ts'
 
 /**
- * 看板视图：把扩展版 task-board 的完整看板**嵌入**「AI 团队」中间栏（inline 模式），
+ * 看板视图：把扩展版 task-board 的完整看板**嵌入**「AI Worker」中间栏（inline 模式），
  * 保留上游全部功能（五列、拖拽、右键、仪表盘、甘特图），不弹全屏浮层。
  * 对话标题行的「任务看板」按钮仍然打开全屏浮层版本，互不影响。
  */
@@ -16,7 +16,7 @@ export function BoardView(props: { readonly slots?: unknown; readonly workspaces
     void ensureKanban(props.slots, props.workspaces, props.uiWorkspace).then(() => {
       if (!alive) return
       setReady(true)
-      const B = (window as any).__AI_TEAM_BOARD__
+      const B = (window as any).__AI_WORKER_BOARD__
       if (B) setComp(() => B)
     }).catch((e) => { if (alive) { setError(String(e && e.message || e)); setReady(false) } })
     return () => { alive = false }

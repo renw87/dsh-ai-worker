@@ -1,4 +1,4 @@
-/** 「AI 团队」主题：以天蓝色为主色。只作用于 .pod-app 内部，不影响 DSH 其他页面。 */
+/** 「AI Worker」主题：以天蓝色为主色。只作用于 .pod-app 内部，不影响 DSH 其他页面。 */
 export const THEME_CSS = `
 .pod-app {
   --dsw-alias-brand-primary: #1687f8;

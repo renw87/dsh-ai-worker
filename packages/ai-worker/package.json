@@ -1,0 +1,30 @@
+{
+  "name": "dsh-ai-worker",
+  "description": "AI 员工平台编排：以 dsh-task-board 为任务账本、dsh-bot 为 AI 员工，负责任务规划、Bot 调度、执行记录与故障恢复（含统一看板面板）",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web"
+    }
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node --test test/*.test.js"
+  },
+  "license": "Apache-2.0"
+}

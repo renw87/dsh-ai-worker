@@ -1,8 +1,8 @@
-# dsh-ai-team-bundle：DSH AI 员工平台组合包（单机多 Bot）。
+# dsh-ai-worker-bundle：DSH AI 员工平台组合包（单机多 Bot）。
 #
 # 插入的行：
 # - dsh-task-board：任务看板（扩展版），唯一任务账本；
-# - dsh-ai-team：编排插件（Bot Registry / Planner / Workflow / Adapter / Task Runtime / 面板）；
+# - dsh-ai-worker：编排插件（Bot Registry / Planner / Workflow / Adapter / Task Runtime / 面板）；
 # - pod-runtime / pod-ui / 三个 agent 预设：dsh-bot（源码并入 packages/dsh-bot，Apache-2.0），
 #   提供 ctx.pod —— Bot 身份、记忆、会话、协作。
 #
@@ -11,8 +11,8 @@
 - insert:
     - id: dsh-task-board
       name: dsh-task-board
-    - id: dsh-ai-team
-      name: dsh-ai-team
+    - id: dsh-ai-worker
+      name: dsh-ai-worker
     - id: pod-runtime
       name: 'pod-runtime'
       config:

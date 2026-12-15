@@ -1,6 +1,6 @@
 {
-  "name": "dsh-ai-team-bundle",
-  "description": "DSH AI 员工平台组合包：dsh-task-board（扩展版，任务账本）+ dsh-ai-team（编排）+ dsh-bot（AI 员工运行时，源码并入）",
+  "name": "dsh-ai-worker-bundle",
+  "description": "DSH AI 员工平台组合包：dsh-task-board（扩展版，任务账本）+ dsh-ai-worker（编排）+ dsh-bot（AI 员工运行时，源码并入）",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -22,13 +22,13 @@
     "README.md"
   ],
   "scripts": {
-    "build": "node packages/task-board/build.mjs && node packages/ai-team/build.mjs && pnpm --filter pod-runtime --filter pod-ui run build",
-    "test": "node --test packages/ai-team/test/*.test.js",
+    "build": "node packages/task-board/build.mjs && node packages/ai-worker/build.mjs && pnpm --filter pod-runtime --filter pod-ui run build",
+    "test": "node --test packages/ai-worker/test/*.test.js",
     "typecheck:dsh-bot": "tsc -p packages/dsh-bot/tsconfig.json"
   },
   "dependencies": {
     "dsh-task-board": "workspace:*",
-    "dsh-ai-team": "workspace:*",
+    "dsh-ai-worker": "workspace:*",
     "pod-runtime": "workspace:*",
     "pod-ui": "workspace:*"
   },
