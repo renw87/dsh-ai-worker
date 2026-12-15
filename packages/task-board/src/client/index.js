@@ -1494,6 +1494,17 @@ function apply(ctx) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [open, detailId, ctxMenu, showAdd, confirmDel, selWs])
 
+      // [ai-worker extension] close the context menu when clicking anywhere outside it
+      React.useEffect(() => {
+        if (!ctxMenu) return
+        const onDown = (e) => {
+          if (e.target && e.target.closest && e.target.closest('.kb-ctxmenu')) return
+          setCtxMenu(null)
+        }
+        document.addEventListener('mousedown', onDown, true)
+        return () => document.removeEventListener('mousedown', onDown, true)
+      }, [ctxMenu])
+
       if (!open && !inline) return null
 
       const act = async (fn, optimistic) => {

@@ -1,5 +1,5 @@
 {
-  "version": 36,
+  "version": 38,
   "labels": [
     {
       "name": "缺陷",
@@ -244,6 +244,16 @@
           "who": "ai-worker",
           "at": "2026-12-15T07:55:35.946Z",
           "text": "已交给 Super-agent 执行"
+        },
+        {
+          "who": "system",
+          "at": "2026-12-15T07:56:39.662Z",
+          "text": "执行中断（进程重启），已回到待执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-15T07:56:39.664Z",
+          "text": "已交给 Super-agent 执行"
         }
       ],
       "activity": [
@@ -328,14 +338,28 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-15T07:56:39.663Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-15T07:56:39.664Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 13,
+      "version": 15,
       "createdAt": "2026-12-14T10:28:49.447Z",
-      "updatedAt": "2026-12-15T07:55:35.946Z",
+      "updatedAt": "2026-12-15T07:56:39.664Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -390,7 +414,7 @@
       "id": "k-mxn4re2w-4",
       "title": "代码审核：测试",
       "description": "审核开发分支的代码。",
-      "status": "backlog",
+      "status": "canceled",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -419,14 +443,21 @@
           "at": "2026-12-14T10:29:05.672Z",
           "kind": "create",
           "by": "user"
+        },
+        {
+          "at": "2026-12-15T07:56:56.356Z",
+          "kind": "status",
+          "by": "user",
+          "from": "backlog",
+          "to": "canceled"
         }
       ],
       "retries": 0,
       "unread": false,
       "archivedAt": null,
-      "version": 2,
+      "version": 3,
       "createdAt": "2026-12-14T10:29:05.672Z",
-      "updatedAt": "2026-12-14T10:29:05.672Z"
+      "updatedAt": "2026-12-15T07:56:56.356Z"
     },
     {
       "id": "k-mxn4rqkz-5",
