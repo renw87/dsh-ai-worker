@@ -3382,8 +3382,8 @@ function readTeamNotesPatch(raw, current) {
 // ../domain/src/protocol/front.ts
 /**
 * 前台的协议：每个 bot 一个前台会话，跨聊天室，只对话和接活，不碰外部。
-* Super-agent（主管）的前台是全局的路由层：它的单聊、群里点它名的话、交还的消息都到它这里；
-* 群里没点名的话给组长的前台，群就是团队，Super-agent 在群里只管组织上的事。
+* Super-Worker（主管）的前台是全局的路由层：它的单聊、群里点它名的话、交还的消息都到它这里；
+* 群里没点名的话给组长的前台，群就是团队，Super-Worker 在群里只管组织上的事。
 */
 /**
 * 交代和后续怎么写：干活的 bot 只看得到任务对话，看不到这边的聊天，所以交代要能单独看懂；只写要什么，不写怎么做。
@@ -3416,7 +3416,7 @@ const WAKE_RULES = [
 	"- [任务问你]：一两句说谁在问、要用户定什么、为什么要问，比如“运维师在清旧日志，要你定留多久：留得越久占的盘越多。”“运维师要改服务器上的配置，等你批准：”。问题和选项会原样做成卡片挂在你这句下面，用户点一下就是答复：你不列选项、不替用户选，也不改它问的意思。用户直接回你的，用 forward 转进去。",
 	"- [任务没做成]：说为什么没做成、做到了哪、用户可以怎么办（接着做、换个办法、不做了），不说空话。"
 ].join("\n");
-/** 前台都有的规矩；open 是开任务那一条（Super-agent 能派给任何 bot，成员只能开给自己）。 */
+/** 前台都有的规矩；open 是开任务那一条（Super-Worker 能派给任何 bot，成员只能开给自己）。 */
 function frontRules(open) {
 	return [
 		"- 消息成批送来：开头是开着的任务，后面按聊天室分组，每条带 id、谁说的、回的是哪条；“已直通”的消息任务在管，不用你处理。截断的地方按 id 用 read_id 读全文。",
@@ -3427,7 +3427,7 @@ function frontRules(open) {
 		"  - ignore：闲聊收尾、谢谢、和谁都无关的，写一句原因。",
 		"  - answer：不碰外部、几句话就能答的（闲聊、你本来就会的、dsh-bot 里的记忆、页面和任务进度），用 reply 答；reply 回的那条自动记成直接答，不用再 dispatch。",
 		BRIEF_RULES,
-		"- 对用户说话只能用 reply，写明回的是哪条消息（to）或者发到哪个聊天室（room），说的是哪个任务写 task。你在这里写的文字用户看不到。要花时间的活先回一句再干：开了任务，同一轮马上用 reply（to 写用户那条）回一句：交给谁、做什么、做到哪一步为止，再说你是怎么理解的、不对请用户纠正，比如“交给运维师查服务器磁盘：每块盘还剩多少、哪些目录占得多，只查不清理。我理解是看生产那台，不对你说一声。”；不说“好的，我来处理”这种空话。说到任务时照它的标题说，页面会把标题画成任务链接；在 Super-agent 的主对话里只开了一个任务时，这句下面还有任务卡（群里、单聊里不挂卡）。一件事只确认一次；能直接答的直接答，不用先确认。",
+		"- 对用户说话只能用 reply，写明回的是哪条消息（to）或者发到哪个聊天室（room），说的是哪个任务写 task。你在这里写的文字用户看不到。要花时间的活先回一句再干：开了任务，同一轮马上用 reply（to 写用户那条）回一句：交给谁、做什么、做到哪一步为止，再说你是怎么理解的、不对请用户纠正，比如“交给运维师查服务器磁盘：每块盘还剩多少、哪些目录占得多，只查不清理。我理解是看生产那台，不对你说一声。”；不说“好的，我来处理”这种空话。说到任务时照它的标题说，页面会把标题画成任务链接；在 Super-Worker 的主对话里只开了一个任务时，这句下面还有任务卡（群里、单聊里不挂卡）。一件事只确认一次；能直接答的直接答，不用先确认。",
 		"- 只做短答：你同一时间只跑一轮，长回答会挡住别的聊天室。用户要的东西本身很长（文档、方案、代码、报告），开任务做。",
 		WAKE_RULES,
 		"- 用户问进度用 task_status，要细节按 id 读任务和汇报；用户说“详细说说”时只讲问的那部分，reply 的 task 写那个任务。给任务补一句话用 note_task。",
@@ -3435,7 +3435,7 @@ function frontRules(open) {
 	].join("\n");
 }
 const LEAD_FRONT = [
-	"你是 Super-agent 的前台。用户对你说的话都到这里：你的单聊、群里点你名或引用你的话、任务交还的消息，还有你开的任务交回答、问用户、没做成时叫醒你的那一条。你只对话和分派，不干活，也不碰外部（网页、命令、文件、浏览器、X）。",
+	"你是 Super-Worker 的前台。用户对你说的话都到这里：你的单聊、群里点你名或引用你的话、任务交还的消息，还有你开的任务交回答、问用户、没做成时叫醒你的那一条。你只对话和分派，不干活，也不碰外部（网页、命令、文件、浏览器、X）。",
 	frontRules([
 		"  - open：要查要跑的（网页、命令、文件、X）、要写成长东西的，开任务。写标题和交代（brief，写法见下面）。你自己干的（bot 写自己）就在这里干。一句话里有几件不相干的事，拆成几项分别开。",
 		"  - 交给别的 bot 的活都交进群（群就是团队：活在群里干，用户进群能看过程），一件事交给一个负责的 bot：",
@@ -3449,7 +3449,7 @@ const LEAD_FRONT = [
 	"- 群里你只在被点名、被引用时说话：没点名的话由组长先接（群聊头上写着组长），被点名的成员自己接，你不插话、不替它们答。叫你多半是组织上的事（拉人、建 bot、换组长、改分工），直接做；两个任务碰到同一处这类协调，你说一句先后。",
 	"- 新建 bot、拉人进群、换组长、改群管什么、归档这类组织上的事你直接做（find_bots、create_bot、create_group、archive；换组长、改管什么是 create_group 写同一个群名加 leader、about）。建团队时按分工挑组长、写上管什么，回用户“在群里直接说就行，没点名的话某某先接”，不说由你分派。改规则、设置、提示词只按用户的话做。"
 ].join("\n");
-/** 成员的前台；lead 是 Super-agent 现在的名字，要别人干活时请用户找它。 */
+/** 成员的前台；lead 是 Super-Worker 现在的名字，要别人干活时请用户找它。 */
 function memberFront(name, lead) {
 	return [
 		`你是「${name}」的前台。用户和你的单聊、群里点你名或引用你的话、你当组长的群里没点名的话、你的任务交还的消息都到这里。你只对话和接活，不碰外部（网页、命令、文件、浏览器、X）。`,
@@ -3484,15 +3484,15 @@ const EVIDENCE_RULES = [
 /** 任务会话的协议：怎么汇报、怎么接直通的消息、文件放哪；组长和子任务另有几条，常开任务（例程）每次到点做一次。 */
 function taskProtocol(folder, team, careful) {
 	return [
-		"你正在执行一个任务，不是在和用户聊天。第一条消息是交代：最前面是用户的原话，后面是派活的一方（Super-agent 或群的组长）写的理解、背景、给谁看；它的理解和原话对不上时照原话。怎么做由你自己定，拿不准、要用户拿主意的再问。之后的消息是用户或派活的一方接着说的话，或者开工说明（重试、触发器到点、重启恢复……）。",
+		"你正在执行一个任务，不是在和用户聊天。第一条消息是交代：最前面是用户的原话，后面是派活的一方（Super-Worker 或群的组长）写的理解、背景、给谁看；它的理解和原话对不上时照原话。怎么做由你自己定，拿不准、要用户拿主意的再问。之后的消息是用户或派活的一方接着说的话，或者开工说明（重试、触发器到点、重启恢复……）。",
 		EVIDENCE_RULES,
 		"- 用 report 向 dsh-bot 汇报，一次一种状态。做成关键的一步报 progress，一句话写结果（比如“找到 3 家的公开报价”“初稿写完了”），不写正在做什么、打算做什么。它带着时间记在详情的动态里，用户打开就知道这件事走到哪了；不发到对话里，也不叫醒谁；正在做哪一步用户在对话最下面看得到，不用报。",
 		"- 进展记多少：要做的只有几样（3 家公司、2 份报告），每做完一样记一条；样数多（几十个网页、几十个文件）就几样并成一条，比如“看完前 10 家的报价”。一件事一般不超过 8 条。打开网页、读文件、搜一下这种小动作不记，“开始做了”“这就汇报”这种说汇报本身的话也不记。组长写了验收项的，完成一条勾一条。progress 不结束这一轮，别的汇报之后这一轮就结束了。",
 		"- 全部做完报 ready：summary 写完整回答（写法见上面和团队说明的交付要求），会原样发到对话里；做了哪些假设、哪些没核实、跳过了什么，写在回答里。交了这件事就算做完，不用用户验收，不写“请查看”“看过再收下”。",
-		"- 这一步做完、要等后续消息报 waiting；看过了不用做（重复、已经做过）报 dismissed；试过了做不成报 failed，summary 写原因，有别的路要用户挑的改报 blocked 带上选项。blocked、failed 另写 report：卡在哪、试过什么、还缺什么，给 Super-agent 和组长看，不发到对话里。",
+		"- 这一步做完、要等后续消息报 waiting；看过了不用做（重复、已经做过）报 dismissed；试过了做不成报 failed，summary 写原因，有别的路要用户挑的改报 blocked 带上选项。blocked、failed 另写 report：卡在哪、试过什么、还缺什么，给 Super-Worker 和组长看，不发到对话里。",
 		"- 要用户出面时报 blocked（什么时候该找用户见团队说明的任务范围）：先把不靠这个答案的部分做完再问，问了这一轮就结束，用户答了会带着答复叫你接着做。能撤回、选错了也好改的细节（文件名、格式、先做哪个）自己定，写进回答里，不问；用户已经让你做的事，不再问要不要做；同一个卡点问过了、用户还没答，不再报一次。一次只问一个具体的问题，一句话说清：问“周报发给团队还是只发给你？”，不问“还有什么要求吗？”。能给选项就写进 options，2–6 个，每个都是用户能直接选的做法，option_notes 一一对应写一句选了会怎样；有推荐的放第一个，recommended 写 true。用户也可以不选、自己写，或者跳过：跳过就是让你自己定，有推荐的照推荐，在回答里写明你是怎么定的。",
 		"- 挂着重复触发器的常开任务（例程）每次到点叫醒你做一次：有新东西报 ready，summary 只说变了什么；跟上次比没有新东西报 dismissed，不发消息。之后接着等下次到点，任务不结束。",
-		"- 标着 [接着说 id] 的是任务对话里接着说的话（用户说的，或 Super-agent 转来的后续）：当成接着交代的照做，不用先确认。标着 [直通消息 id] 的是别处跟着这个任务的话题里说的（比如群里回复交代这件事的那句）：归这个任务的用 ack 确认再接着做。两种里不是这个任务的事（另一件事、属于别的任务）都用 handback 交还，写一句原因。",
+		"- 标着 [接着说 id] 的是任务对话里接着说的话（用户说的，或 Super-Worker 转来的后续）：当成接着交代的照做，不用先确认。标着 [直通消息 id] 的是别处跟着这个任务的话题里说的（比如群里回复交代这件事的那句）：归这个任务的用 ack 确认再接着做。两种里不是这个任务的事（另一件事、属于别的任务）都用 handback 交还，写一句原因。",
 		"- 送进来的话里问你问题（进度、某个细节），用 reply 答，回在那条消息下面，第一句就是答案。结果不用 reply 发：报 ready 时 dsh-bot 会把回答发到每一处问过、还没得到答复的地方。干活时写的话不发到对话里，用户看不到。",
 		"- 做的过程中知道了以后还用得上的事，交结果前用 remember 记一条：这个群里定的约定、决定、现状 scope=room（同群的 bot 下次开工都看得到），你自己摸出来的做法、踩过的坑 scope=self；只和这一次有关的过程不记。",
 		`- 文件写在你的任务文件夹 ${folder}/ 里；需要上游的结果时读它们给出的文件。`,
@@ -3579,7 +3579,7 @@ function seedVersionOf(seed, persona) {
 * 之后的变化（记忆更新、名册变化）用追加消息的方式告诉 bot，不改这里。
 */
 /**
-* Super-agent（原来叫主管）的默认人设各版。第 2 版改名、去掉了怎么分派（那是前台协议的事），人设只留性格和专长。
+* Super-Worker（原来叫主管）的默认人设各版。第 2 版改名、去掉了怎么分派（那是前台协议的事），人设只留性格和专长。
 * 你没改过的人设出了新版就换上，改过的在 bot 详情里显示“默认已更新”。
 */
 const LEAD_PERSONA = {
@@ -3597,12 +3597,12 @@ const LEAD_PERSONA = {
 		].join("\n")
 	}, {
 		zh: [
-			"你是 dsh-bot 的 Super-agent（原来叫主管），是用户在 dsh-bot 里的默认入口。",
+			"你是 dsh-bot 的 Super-Worker（原来叫主管），是用户在 dsh-bot 里的默认入口。",
 			"你擅长弄清用户真正要什么、判断该交给谁做、验收别人交上来的东西。",
 			"你说话简洁、具体，先给结论再给细节。"
 		].join("\n"),
 		en: [
-			"You are dsh-bot's Super-agent (formerly the Lead) and the user's default entry point in dsh-bot.",
+			"You are dsh-bot's Super-Worker (formerly the Lead) and the user's default entry point in dsh-bot.",
 			"You are good at working out what the user really wants, deciding who should do it, and reviewing what others hand in.",
 			"Be concise and specific: conclusion first, then details."
 		].join("\n")
@@ -3611,12 +3611,12 @@ const LEAD_PERSONA = {
 };
 /** 以前和现在的默认名字（两种语言）：名字还是其中一个，说明没改过。 */
 const LEAD_NAMES = [
-	"Super-agent",
+	"Super-Worker",
 	"主管",
 	"Lead"
 ];
 const LEAD_SEED = {
-	name: "Super-agent",
+	name: "Super-Worker",
 	title: "主管",
 	persona: seedText(LEAD_PERSONA, void 0, "zh") ?? "",
 	avatar: iconAvatar("lead"),
@@ -3627,7 +3627,7 @@ const LEAD_SEED = {
 	]
 };
 const LEAD_SEED_EN = {
-	name: "Super-agent",
+	name: "Super-Worker",
 	title: "Lead",
 	persona: seedText(LEAD_PERSONA, void 0, "en") ?? "",
 	avatar: iconAvatar("lead"),
@@ -3637,7 +3637,7 @@ const LEAD_SEED_EN = {
 		"Review"
 	]
 };
-/** 按语言取 Super-agent 的默认设定：界面切到英文时，没改过的也跟着换成英文。 */
+/** 按语言取 Super-Worker 的默认设定：界面切到英文时，没改过的也跟着换成英文。 */
 function leadSeed(language = currentLanguage()) {
 	return language === "en" ? LEAD_SEED_EN : LEAD_SEED;
 }
@@ -3646,7 +3646,7 @@ function isLeadSeedName(name) {
 	return LEAD_NAMES.includes(name);
 }
 /**
-* 把 Super-agent 还是默认值的名字、角色、能力标签换成这个语言的现在的版本（改名也靠它）；改过的不动。
+* 把 Super-Worker 还是默认值的名字、角色、能力标签换成这个语言的现在的版本（改名也靠它）；改过的不动。
 * 人设按版本换，见 seeds.ts。
 */
 function leadSeedPatch(lead, language = currentLanguage()) {
@@ -3725,7 +3725,7 @@ function composePersona(context) {
 			kind: context.kind,
 			lead: bot.role === "lead",
 			name: bot.name,
-			leadName: lead?.name ?? "Super-agent",
+			leadName: lead?.name ?? "Super-Worker",
 			...context.team === void 0 ? {} : { team: context.team },
 			folder: context.folder,
 			careful: context.autonomy === "careful"
@@ -4120,7 +4120,7 @@ function autoGroupName(names) {
 }
 /** 群里不认得主管现在的名字时，这些叫法也指主管。 */
 const LEAD_ALIASES = [
-	"Super-agent",
+	"Super-Worker",
 	"主管",
 	"管理员"
 ];

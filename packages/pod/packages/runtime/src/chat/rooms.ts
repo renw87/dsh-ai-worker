@@ -123,7 +123,7 @@ export interface RoomServiceDeps {
 /**
  * 房间和消息：你的话先看话题，有任务跟进就直通任务；没有就交给前台（每个 bot 一个，跨聊天室）：
  * 单聊是那个 bot 的，群里被 @ 或被引用的成员是它自己的，其他没点名的是组长的（普通群建群时定，任务群是负责的 bot，
- * 正式团队是团队组长）。Super-agent 在群里只在被点名、被引用时接。前台用 reply 说话；房间记录是唯一的事实来源。
+ * 正式团队是团队组长）。Super-Worker 在群里只在被点名、被引用时接。前台用 reply 说话；房间记录是唯一的事实来源。
  */
 export class RoomService {
   private readonly opening = new Map<string, Promise<PodSession>>()
@@ -590,7 +590,7 @@ export class RoomService {
     this.toFronts(room, message, note)
   }
 
-  /** 默认谁来回答：单聊是对面的 bot；群里没点名时是组长，群里只剩 Super-agent 时才是它。 */
+  /** 默认谁来回答：单聊是对面的 bot；群里没点名时是组长，群里只剩 Super-Worker 时才是它。 */
   responder(room: Room): Bot | undefined {
     if (room.kind === 'direct') return room.botId === null ? undefined : this.deps.bots.activeBot(room.botId)
     return this.leaderOf(room) ?? this.deps.bots.lead()

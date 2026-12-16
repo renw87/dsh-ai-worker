@@ -8,7 +8,7 @@ import { t } from './i18n.ts'
 import { containsSecret } from './secrets.ts'
 import { estimateTokens, textUnits } from './text.ts'
 
-/** 你的档案、bot 个人、团队、房间、任务记录、组织目录（哪个群管什么、哪类事交给谁，只给 Super-agent）。 */
+/** 你的档案、bot 个人、团队、房间、任务记录、组织目录（哪个群管什么、哪类事交给谁，只给 Super-Worker）。 */
 export type MemoryScopeKind = 'owner' | 'bot' | 'team' | 'room' | 'task' | 'org'
 
 export type MemoryType = 'fact' | 'preference' | 'convention' | 'decision' | 'experience' | 'person' | 'project' | 'todo'

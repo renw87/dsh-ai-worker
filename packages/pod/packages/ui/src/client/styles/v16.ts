@@ -1,7 +1,7 @@
 /**
  * 等你的卡片（照 Comma）：问题卡片是问题加一行行选项，选项下面一行小字，推荐的带“推荐”，最后一行自己写；答过以后选的标蓝、其余变灰。
  * 批准卡片是盾牌和要做什么、写清楚的说明，最后是批准、先不两个圆按钮；要你登录的也是这个样子。
- * 主对话里挂在 Super-agent 转告的那句话下面。
+ * 主对话里挂在 Super-Worker 转告的那句话下面。
  */
 export const V16_CSS = `
 .pod-msg-under { width: 100%; max-width: var(--pod-card-max); margin-top: 8px; }

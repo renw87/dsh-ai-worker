@@ -74,7 +74,7 @@ function TaskTiles(props: { readonly match: (snapshot: TaskSnapshot) => boolean;
   )
 }
 
-/** bot 详情的「任务」页：它负责的任务（Super-agent 是从它的对话里派出去的）；点一下在右边看详情，能回到这一页。 */
+/** bot 详情的「任务」页：它负责的任务（Super-Worker 是从它的对话里派出去的）；点一下在右边看详情，能回到这一页。 */
 export function BotTasks(props: { readonly bot: Bot; readonly bots: readonly Bot[] }) {
   const app = useApp()
   const { data: rooms } = useResource(app.cache, 'rooms', () => api.rooms())

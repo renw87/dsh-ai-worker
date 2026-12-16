@@ -1,5 +1,5 @@
 /**
- * Requirement intake: hand a requirement to the lead bot (dsh-bot's Super-agent), which forms a
+ * Requirement intake: hand a requirement to the lead bot (dsh-bot's Super-Worker), which forms a
  * team (AI 研发团队) and coordinates the work inside dsh-bot. The kanban remains the ledger for
  * single tasks; this is the "give it to the team" path used from the conversation tool.
  */

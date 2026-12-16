@@ -32,11 +32,11 @@ export interface ChatBodyProps {
   readonly authors: ReadonlyMap<string, Bot>
   /** 群成员，@ 的候选。 */
   readonly members: readonly Bot[]
-  /** Super-agent：普通群里话先给它。 */
+  /** Super-Worker：普通群里话先给它。 */
   readonly lead: Bot | undefined
 }
 
-/** 话先给谁，输入框的提示写它的名字：单聊里是那个 bot，任务群里是负责的 bot，别的群里是 Super-agent。 */
+/** 话先给谁，输入框的提示写它的名字：单聊里是那个 bot，任务群里是负责的 bot，别的群里是 Super-Worker。 */
 function useResponder(room: RoomSummary, bots: ReadonlyMap<string, Bot>, lead: Bot | undefined): Bot | undefined {
   const taskGroup = room.kind !== 'direct' && room.taskId !== null
   const { snapshot } = useSnapshot(taskGroup ? (room.taskId ?? '') : '')

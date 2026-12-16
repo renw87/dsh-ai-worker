@@ -54,7 +54,7 @@ dsh plugin --profile web add link:"$(pwd)"
 
 **方式二：直接创建单个任务** — 不勾选需求选项即可；AI Worker 按任务类型自动匹配岗位 Bot（设计→架构师、开发→开发工程师、审核→审核员、测试→测试工程师）。也可在任务详情里手动指定 Bot。
 
-**方式三：交给主 bot 组队（对话）** — 在主对话里对 Super-agent 说需求（或使用 `ai_worker_submit_requirement` 工具），主 bot 会用「AI 研发团队」建队、拆分子任务并在 dsh-bot 的群组里协调执行。
+**方式三：交给主 bot 组队（对话）** — 在主对话里对 Super-Worker 说需求（或使用 `ai_worker_submit_requirement` 工具），主 bot 会用「AI 研发团队」建队、拆分子任务并在 dsh-bot 的群组里协调执行。
 
 **在对话中下达**（agent 工具）：`ai_worker_create_task`、`ai_worker_list_tasks`、`ai_worker_task_status`、`ai_worker_cancel`、`ai_worker_list_bots`、`ai_worker_submit_requirement`。
 
@@ -87,7 +87,7 @@ dsh plugin --profile web add link:"$(pwd)"
 - **报告契约**：Bot 的完整报告必须包含「验证证据」「决策记录」「未验证项」三节；看板评论引用报告路径。
 - **代码隔离**：开发/测试任务在 Pod 工作区内的独立 git worktree（分支 `at/<任务id>`）执行，避免跨工作区写入触发审批卡死；成功后移除 worktree、保留分支。
 - **交付物**：Bot 汇报写入 `.dsh/ai-worker-reports/`，看板评论引用路径；执行记录、事件、交付物索引保存在 `.dsh/ai-worker-state.json`。
-- **执行者规则**：主管（Super-agent）负责规划与编排，不作为执行者；任务按类型派给岗位 Bot。
+- **执行者规则**：主管（Super-Worker）负责规划与编排，不作为执行者；任务按类型派给岗位 Bot。
 - **工程纪律**：内置 Lauren Tan 的 pstack 工程原则（24 条，按岗位写入 Bot 人设与任务说明）：完成判定必须可判 Pass/Fail、交付附真实证据、可逆操作不等人、修根因、独立 worktree。对话中可用 `ai_worker_steer` 按原则名对正在执行的任务一句话纠偏；Bot 真正卡住时汇报 `STATUS: stuck`，任务标为受阻等待人工而不是盲目重试。
 - **团队守则 `AGENTS.md`**：位于 Pod 工作区 `ai-worker/AGENTS.md`，自动注入每个 Bot 的任务说明，是团队经验的沉淀处（可手工编辑）。
 - **自进化回路**：任务执行失败、审核不通过或卡住时，自动请主 bot 复盘——守则类教训直接追加到 `AGENTS.md`，测试/脚本/人设类只给出建议由你决定；同一条教训出现第二次就应固化为测试、检查脚本或门禁。

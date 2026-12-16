@@ -37,7 +37,7 @@ export interface FrontDeskDeps {
   readonly room: (roomId: string) => Room | undefined
   /** 群的组长：没点名的话先给它。 */
   readonly leaderOf: (room: Room) => Bot | undefined
-  /** 现有的普通群：Super-agent 交活先找对口的群。 */
+  /** 现有的普通群：Super-Worker 交活先找对口的群。 */
   readonly groups: () => readonly Room[]
   /** 记忆：群里定的事（前台跨聊天室，不在它的人设里）和这批话相关的几条。 */
   readonly memory: Pick<MemoryService, 'hintsFor' | 'roomNote' | 'used'>
@@ -78,7 +78,7 @@ export class FrontDesk {
   private readonly titles = new Map<string, string>()
   /** 每段前台会话在各聊天室看到了哪条（seq）。 */
   private readonly seen = new Map<string, Map<string, number>>()
-  /** 每段 Super-agent 前台会话最近看到的群列表：群有变化（建群、改名、管什么、组长、成员）才再带一遍。 */
+  /** 每段 Super-Worker 前台会话最近看到的群列表：群有变化（建群、改名、管什么、组长、成员）才再带一遍。 */
   private readonly groupsSeen = new Map<string, string>()
   /** 每段前台会话在各个群看到的那一版“群里定的事”：变了才再带一遍。 */
   private readonly notesSeen = new Map<string, ReadonlyMap<string, string>>()
@@ -108,7 +108,7 @@ export class FrontDesk {
     transaction(this.deps.db, () => {
       for (const botId of this.deps.engine.topics.frontsWithQueue()) this.deps.effects.enqueue('front', botId)
     })
-    // dsh-bot 没开时可能改过名（比如主管改叫 Super-agent），前台会话的标题跟上。
+    // dsh-bot 没开时可能改过名（比如主管改叫 Super-Worker），前台会话的标题跟上。
     for (const bot of this.deps.bots.active()) this.retitle(bot)
   }
 
