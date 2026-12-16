@@ -49,7 +49,7 @@ function fakePod() {
   const audit = []
   const pod = {
     audit,
-    workspaceRoot: '/home/u/Pod',
+    workspaceRoot: '/tmp/pod-smoke-' + process.pid, // writable so team rules can be written in tests
     bots: { active: () => bots, get: (id) => bots.find((b) => b.id === id), resolve: (x) => bots.find((b) => b.id === x || b.name === x), lead: () => bots[0] },
     settings: { get: () => ({ paused: false }) },
     registry: { forTask: (taskId) => [...sessions.values()].filter((s) => s.taskId === taskId) },
