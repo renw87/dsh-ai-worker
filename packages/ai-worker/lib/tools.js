@@ -5,7 +5,8 @@
  *   - ai_worker_create_task: one kanban issue executed by a specific / role-matched bot.
  */
 import { TASK_TYPES } from './store.js'
-import { PRINCIPLES, principleByKey, PRINCIPLE_KEYS } from './principles.js'
+import { PRINCIPLES } from './principles.js'
+import { appendTeamRule } from './adapter.js'
 import { submitRequirement } from './pipeline.js'
 
 /** Default acceptance criteria per task type (used when a task does not define its own). */
@@ -105,31 +106,19 @@ export function createTools({ runtime, registry, stores, kanban, pod, workspaceR
       }),
 
 
-    toolDef('ai_worker_steer', '按工程原则纠偏一个正在执行的 Bot 任务（pstack 风格的“一句话纠偏”）。principle 取原则名（见列表），detail 可补充这次任务的具体要求；纠偏会发到该任务原有的会话里。',
-      { taskId: str('任务 id'), principle: str('原则名，可选值：' + PRINCIPLES.map((p) => p.key + '（' + p.zh + '）').join('、')), detail: str('可选：针对本任务的具体说明'), workspacePath: str('可选：工作区路径') },
-      ['taskId', 'principle'],
+    toolDef('ai_worker_steer', '纠偏一个正在执行的 Bot 任务：发送一句要求，可附一条工程原则（principle 可选值见 ai_worker_principles）。纠偏会发到该任务原有的会话里。',
+      { taskId: str('任务 id'), principle: str('可选：原则 key，如 prove-it-works、fix-root-causes'), text: str('本次任务的具体要求'), saveRule: str('可选 "true"：同时保存为团队规则'), workspacePath: str('可选：工作区路径') },
+      ['taskId', 'text'],
       async (a, exec) => {
         const store = await storeFor(exec, a.workspacePath)
         if (!store) return { ok: false, message: '无法解析工作区' }
-        const p = principleByKey(a.principle)
-        if (!p) return { ok: false, message: '未知原则。可用：' + PRINCIPLE_KEYS.join(', ') }
-        const run = store.runsOf(a.taskId).find((r) => ['QUEUED', 'RUNNING', 'WAITING_INPUT', 'WAITING_APPROVAL'].includes(r.status) && r.podTaskId)
-        const task = pod ? pod.tasks.get(run?.podTaskId) : null
-        if (!run || !task) return { ok: false, message: '该任务当前没有正在执行的 Bot 会话' }
-        const text = '[工程纠偏 · ' + p.zh + ' / ' + p.en + '] ' + p.fix + (a.detail ? '\n本次任务的具体要求：' + a.detail : '') + '\n请按此调整当前做法，并在汇报里说明这条原则改变了哪个决定。'
-        const sent = pod.tasks.sendToTask(task, text, { kind: 'user' })
-        if (!sent || sent.ok === false) return { ok: false, message: '发送纠偏失败' }
-        await store.mutate((s) => s.addEvent({ taskId: a.taskId, runId: run.id, eventType: 'run.steered', actorType: 'USER', payload: { principle: p.key, detail: a.detail || null } }), false)
-        return { ok: true, message: '已向「' + (a.taskId) + '」的会话发送纠偏：' + p.zh }
+        if (String(a.saveRule) === 'true' && a.text) appendTeamRule(pod, a.text)
+        return runtime.steer(store, a.taskId, { principle: a.principle || null, text: a.text || '' })
       }),
 
-    toolDef('ai_worker_pause', '暂停或继续一个任务的 Bot 执行（保留原会话）。action=pause 暂停，action=resume 继续。',
-      { taskId: str('任务 id'), action: str('pause 或 resume'), workspacePath: str('可选：工作区路径') }, ['taskId', 'action'],
-      async (a, exec) => {
-        const store = await storeFor(exec, a.workspacePath)
-        if (!store) return { ok: false, message: '无法解析工作区' }
-        return runtime.pauseRun(store, a.taskId, a.action === 'resume')
-      }),
+    toolDef('ai_worker_principles', '列出可用的工程原则（用于 ai_worker_steer 的 principle 参数）。',
+      {}, [],
+      async () => ({ ok: true, message: PRINCIPLES.map((p) => p.key + '（' + p.zh + '）：' + p.fix).join('\n'), principles: PRINCIPLES })),
 
     toolDef('ai_worker_cancel', '取消一个任务正在进行的 Bot 执行（同时停止 dsh-bot 任务）。',
       { taskId: str('任务 id'), reason: str('可选：原因'), workspacePath: str('可选：工作区路径') }, ['taskId'],

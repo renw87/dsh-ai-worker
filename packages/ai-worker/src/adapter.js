@@ -67,6 +67,22 @@ export function appendTeamRules(pod, text) {
 }
 
 /** Read the team rules (creating the default file on first use). */
+/** Append a lesson learned from a correction to the team rules file (read by every task brief). */
+export function appendTeamRule(pod, text) {
+  const line = '- ' + String(text).replace(/\s+/g, ' ').trim().slice(0, 500)
+  if (!line || line === '- ') return false
+  const p = teamRulesPath(pod)
+  try {
+    mkdirSync(dirname(p), { recursive: true })
+    const cur = existsSync(p) ? readFileSync(p, 'utf8') : DEFAULT_TEAM_RULES.join('\n') + '\n'
+    if (cur.includes(line)) return true
+    writeFileSync(p, cur.replace(/\s*$/, '') + '\n' + line + '\n')
+    return true
+  } catch (e) { return false }
+}
+export function listTeamRules(pod) {
+  return readTeamRules(pod).split('\n').map((l) => l.replace(/^\s*-\s*/, '').trim()).filter((l) => l && !l.startsWith('#'))
+}
 export function readTeamRules(pod) {
   const p = teamRulesPath(pod)
   try {
@@ -158,7 +174,7 @@ export class BotExecutionAdapter {
   }
 
   /** Compose the brief handed to the bot (pure; exported for tests). */
-  buildBrief({ ws, issue, bot, worktree, upstream = [], rules }) {
+  buildBrief({ ws, issue, bot, worktree, upstream = [], rules, rework = null }) {
     const type = issue.taskType || 'general'
     const role = ROLE_LABEL[type] || ROLE_LABEL.general
     const lines = [
@@ -192,6 +208,8 @@ export class BotExecutionAdapter {
       for (const u of upstream) lines.push('- ' + u)
     }
     lines.push('',
+      ...(rework ? ['打回重做（重要）：上次交付不符合要求，请在原上下文基础上修正，不要从头重做。', '上次的问题：' + rework.reason + (rework.reportUri ? '（上次报告：' + rework.reportUri + '）' : ''), ''] : []),
+      ...(rework ? ['打回重做（重要）：上次交付不符合要求，请在原上下文基础上修正，不要从头重做。', '上次的问题：' + rework.reason + (rework.reportUri ? '（上次报告：' + rework.reportUri + '）' : ''), ''] : []),
       ...disciplineText(type),
       '',
       '要求:',
@@ -217,7 +235,7 @@ export class BotExecutionAdapter {
     return Promise.resolve(out).then((r) => ({ podTaskId: r.podTaskId || (r.value && r.value.id) || (r.task && r.task.id), prompt }))
   }
 
-  async execute({ store, issue, bot }) {
+  async execute({ store, issue, bot, rework = null }) {
     const ws = store.ws
     const cfg = store.config()
     const type = issue.taskType || 'general'
@@ -242,7 +260,7 @@ export class BotExecutionAdapter {
       for (const a of store.artifactsOf(dep.id)) upstream.push(a.name + ' → ' + a.uri)
       for (const c of dep.comments || []) if (c.who === 'ai-worker' || c.who === 'bot') upstream.push('[' + dep.id + '] ' + c.text)
     }
-    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream, rules: readTeamRules(this.pod) })
+    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream, rules: readTeamRules(this.pod), rework })
     const deliverable = type === 'design' ? '技术设计文档（Markdown）' : type === 'review' ? '审核报告与结论' : type === 'test' ? '测试报告' : '代码提交（任务分支）与实现说明'
 
     const res = await this.pod.createTask({

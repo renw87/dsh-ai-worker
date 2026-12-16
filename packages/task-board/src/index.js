@@ -1240,12 +1240,23 @@ export function apply(ctx) {
         if (!store) return { ok: false, message: '请先选择工作区' }
         const id = args && args.id, text = args && typeof args.text === 'string' ? args.text.trim() : ''
         if (!id || !text) return { ok: false, message: '参数缺失' }
-        return mutate(store, (s) => {
+        const out = await mutate(store, (s) => {
           const cur = findIssue(s, id)
           if (!cur) return { ok: false, message: '议题不存在' }
           addComment(cur, 'user', text)
           return { commit: true, ok: true, version: cur.version, message: '已评论' }
         })
+        // [ai-worker extension] a human comment reaches the bot executing the issue (same session)
+        if (out && out.ok) {
+          try {
+            const worker = ctx.get && ctx.get('aiWorker')
+            if (worker && worker.runtime && typeof worker.runtime.onIssueComment === 'function') {
+              const f = await worker.runtime.onIssueComment(args.workspaceId, id, text)
+              if (f && f.delivered) out.message = '已评论，并已转达给正在执行的 Bot'
+            }
+          } catch (e) { /* forwarding is best effort */ }
+        }
+        return out
       },
 
       'kanban.archiveIssue': async (args) => {

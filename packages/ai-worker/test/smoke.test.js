@@ -361,3 +361,41 @@ test('a human comment on an issue is forwarded into the executing bot session', 
   assert.equal(sent.length, 1); assert.ok(sent[0].includes('请顺便补上空值测试'))
   assert.ok(h.store.state.events.some((e) => e.eventType === 'run.user_comment'))
 })
+
+
+
+
+test('steer (running): the correction is delivered into the bot session and logged; optional principle is attached', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const sent = []
+  h.pod.tasks.sendToTask = (task, text) => { sent.push(text); return { ok: true } }
+  const out = await h.call('team.steer', { workspaceId: WS.id, issueId: id, principle: 'fix-root-causes', text: '先复现再修' })
+  assert.ok(out.ok, out.message)
+  assert.equal(sent.length, 1); assert.ok(sent[0].includes('修根因不修表象') && sent[0].includes('先复现再修'))
+  assert.ok(h.store.state.events.some((e) => e.eventType === 'run.steered' && e.payload.principle === 'fix-root-causes'))
+  assert.equal((await h.call('team.steer', { workspaceId: WS.id, issueId: id, principle: 'nope', text: 'x' })).ok, false)
+})
+
+test('rework (done): the issue goes back to todo, the same pod task/session is reused and the reason is handed to the bot', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  h.pod.complete(run.podTaskId, 'STATUS: done\n实现完成'); await h.team.runtime.tick()
+  assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'done')
+  assert.equal((await h.call('team.rework', { workspaceId: WS.id, issueId: id, reason: '' })).ok, false, 'reason required')
+  const sent = []
+  h.pod.tasks.sendToTask = (task, text) => { sent.push(text); return { ok: true } }
+  const out = await h.call('team.rework', { workspaceId: WS.id, issueId: id, reason: '没有处理空值', saveRule: true })
+  assert.ok(out.ok, out.message)
+  const issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'todo'); assert.ok(issue.comments.some((c) => c.text.includes('打回重做') && c.text.includes('没有处理空值')))
+  assert.equal(h.pod._tasks.size, 1, 'no new pod task before dispatch')
+  await h.team.runtime.tick()
+  assert.equal(h.pod._tasks.size, 1, 'same pod task reused')
+  assert.equal(h.store.runsOf(id).length, 2, 'history kept')
+  assert.equal(sent.length, 1); assert.ok(sent[0].includes('打回重做') && sent[0].includes('没有处理空值'))
+  assert.equal((await h.call('team.listRules', {})).rules.some((r) => r.includes('没有处理空值')), true, 'lesson saved as a team rule')
+})

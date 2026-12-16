@@ -10,6 +10,7 @@
  *  Every write-back is guarded by run.status so a restart can never apply it twice.
  */
 import { isStuck, stuckReason } from './pod-status.js'
+import { principleByKey } from './principles.js'
 import { parsePlan, planComment, materializePlan, validatePlan, decisionEntry, acceptanceReport, REQUIREMENT_TYPE } from './plan.js'
 import { readFileSync, existsSync } from 'node:fs'
 import { RUN_STATUS, ACTIVE_RUN_STATUSES } from './store.js'
@@ -189,6 +190,35 @@ export class TaskRuntime {
     return { ok: true, round, max: cfg.maxReworks, reworkTitle, rereviewTitle }
   }
 
+  /** 纠偏（执行中）：把一句要求（可带一条工程原则）发到正在执行的 Bot 会话。 */
+  async steer(store, issueId, { principle = null, text = '' } = {}) {
+    if (!store || !store.state) return { ok: false, message: '工作区不可用' }
+    const run = store.runsOf(issueId).find((x) => ACTIVE_RUN_STATUSES.has(x.status) && x.podTaskId)
+    if (!run || !this.pod || !this.pod.tasks) return { ok: false, message: '该任务当前没有正在执行的 Bot' }
+    const task = this.pod.tasks.get(run.podTaskId)
+    if (!task || task.endedAt) return { ok: false, message: '该任务的 Bot 会话已结束' }
+    const p = principle ? principleByKey(principle) : null
+    if (principle && !p) return { ok: false, message: '未知原则：' + principle }
+    const body = '[工程纠偏 · ' + (p ? p.zh + ' / ' + p.en : '人工纠偏') + '] ' + (p ? p.fix : '') + (text ? '\n本次任务的具体要求：' + text : '') + '\n请按此调整当前做法，并在汇报里说明这条纠偏改变了哪个决定。'
+    const sent = this.pod.tasks.sendToTask(task, body, { kind: 'user' })
+    if (!sent || sent.ok === false) return { ok: false, message: '发送纠偏失败' }
+    await store.mutate((s) => s.addEvent({ taskId: issueId, runId: run.id, eventType: 'run.steered', actorType: 'USER', payload: { principle: p ? p.key : null, text: String(text || '').slice(0, 300) } }), false)
+    return { ok: true, message: '纠偏已送达正在执行的 Bot（原会话）' }
+  }
+
+  /** 打回重做（已完成/受阻）：记录说明，任务回到待执行；派发时复用原会话并带上说明。 */
+  async rework(store, issue, { reason = '', principle = null } = {}) {
+    reason = String(reason || '').trim()
+    if (!reason) return { ok: false, message: '请说明哪里不对、期望是什么' }
+    if (['in_progress', 'todo', 'backlog'].includes(issue.status)) return { ok: false, message: '任务尚未完成，请用「纠偏」' }
+    const last = store.runsOf(issue.id).at(-1)
+    const report = (store.artifactsOf(issue.id).at(-1) || {}).uri || null
+    await store.mutate((s) => { s.addRework({ taskId: issue.id, reason, principle, fromRunId: last ? last.id : null, reportUri: report }) }, false)
+    const out = await this.kanban.setStatus(store.ws.id, issue.id, 'todo', { by: 'user', resetRun: true, comment: '打回重做: ' + reason.slice(0, 200) + (report ? '（上次报告：' + report + '）' : '') })
+    if (out.ok) void this.tick()
+    return out
+  }
+
   /** A human commented on an issue: forward it into the executing bot's session (same session, like steer). */
   async onIssueComment(workspaceId, issueId, text) {
     const store = this.stores.all().find((s) => s.ws.id === workspaceId) || (workspaceId ? await this.stores.storeOf({ id: workspaceId }) : null)
@@ -217,7 +247,7 @@ export class TaskRuntime {
   /** Re-run an issue inside its previous dsh-bot task: dsh-bot's 'retry' reopens the ended task and
    *  queues a new run; the launcher reuses the task's session when it is still alive, so the bot
    *  keeps its context. Returns false when there is no reusable task (first run) → normal dispatch. */
-  async reuseExistingPodTask(store, issue, bot, run) {
+  async reuseExistingPodTask(store, issue, bot, run, rework = null) {
     if (!this.pod || !this.pod.tasks || typeof this.pod.tasks.roots !== 'function') return false
     try {
       const previous = this.pod.tasks.roots(100)
@@ -228,9 +258,14 @@ export class TaskRuntime {
       if (!last.endedAt && ['queued', 'running', 'waiting', 'paused'].includes(last.status)) return false // already live
       const out = this.pod.tasks.control(last.id, 'retry', 'ai-worker', '看板任务再次执行')
       if (!out || out.ok === false) return false
+      // tell the bot (in its own session) why it is being asked to redo the work
+      if (rework) {
+        try { this.pod.tasks.sendToTask(last, '[打回重做 · ' + issue.id + '] 上次交付不符合要求，请在原上下文基础上修正，不要从头重做。\n上次的问题：' + rework.reason + (rework.reportUri ? '\n上次报告：' + rework.reportUri : '') + (rework.principle ? '\n参考原则：' + (principleByKey(rework.principle)?.fix || rework.principle) : ''), { kind: 'user' }) } catch (e) { /* best effort */ }
+      }
       await store.mutate((s) => {
+        if (rework) s.consumeRework(rework.id)
         s.updateRun(run.id, { status: RUN_STATUS.RUNNING, podTaskId: last.id, startedAt: nowIso(), heartbeatAt: nowIso() })
-        s.addStep(run.id, '复用原 dsh-bot 任务（原会话继续）', 'running', last.id)
+        s.addStep(run.id, rework ? '打回重做：复用原 dsh-bot 任务（原会话继续）' : '复用原 dsh-bot 任务（原会话继续）', 'running', last.id)
         s.addEvent({ taskId: issue.id, runId: run.id, eventType: 'run.reused_pod_task', actorType: 'SYSTEM', payload: { podTaskId: last.id } })
       })
       this.log?.('ai-worker: ' + issue.id + ' 复用原任务 ' + last.id + ' 再次执行')
@@ -411,12 +446,15 @@ export class TaskRuntime {
         s.addEvent({ taskId: issue.id, runId: r.id, eventType: 'run.queued', actorType: 'SYSTEM', payload: { botId: bot.id } })
         return r
       })
+      // 打回重做：说明随本次派发下发（复用原会话时直接发到会话里）
+      const rework = isRequirement ? null : store.pendingRework(issue.id)
       // re-running an issue reopens its existing dsh-bot task (same session, with its context)
       // instead of creating a new task and a new session
-      if (!isRequirement && await this.reuseExistingPodTask(store, issue, bot, run)) return true
+      if (!isRequirement && await this.reuseExistingPodTask(store, issue, bot, run, rework)) return true
       try {
-        const out = isRequirement ? await this.adapter.executePlan({ store, issue, bot }) : await this.adapter.execute({ store, issue, bot })
+        const out = isRequirement ? await this.adapter.executePlan({ store, issue, bot }) : await this.adapter.execute({ store, issue, bot, rework })
         await store.mutate((s) => {
+          if (rework) s.consumeRework(rework.id)
           s.updateRun(run.id, { status: RUN_STATUS.RUNNING, podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch, prompt: out.prompt, startedAt: nowIso(), heartbeatAt: nowIso() })
           s.addStep(run.id, out.worktreePath ? '已创建 worktree ' + out.branch : '已交给 dsh-bot', 'running', out.podTaskId)
           s.addEvent({ taskId: issue.id, runId: run.id, eventType: 'run.started', actorType: 'BOT', actorId: bot.id, payload: { podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch } })
@@ -424,6 +462,7 @@ export class TaskRuntime {
         this.log('ai-worker: ' + issue.id + ' → ' + bot.name + ' (pod ' + out.podTaskId + ')')
         return true
       } catch (e) {
+        this.warn?.('ai-worker: 派发失败 ' + issue.id, e)
         await this.failRun(store, store.updateRun(run.id, { error: String(e && e.message || e) }), '派发失败: ' + String(e && e.message || e))
         return false
       }

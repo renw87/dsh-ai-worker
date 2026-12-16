@@ -66,6 +66,53 @@ window.__ModuleLoader__.load({
 		      }, [])
 		      return offline
 		    }
+		    // [ai-worker extension] talk to the AI Worker host (纠偏 / 打回重做 / 团队规则)
+		    async function callWorker(method, args) {
+		      const res = await fetch(new URL('dsh-ai-worker', document.baseURI).toString(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'team.' + method, args: args || {} }) })
+		      return res.json()
+		    }
+		    /** 纠偏入口：执行中→「纠偏」；已完成/受阻/待验收→「打回重做」。都在原会话里继续，可同时沉淀为团队规则。 */
+		    function SteerButtons({ issue, wsId, onDone }) {
+		      const [open, setOpen] = React.useState(null) // 'steer' | 'rework'
+		      const [text, setText] = React.useState('')
+		      const [principle, setPrinciple] = React.useState('')
+		      const [saveRule, setSaveRule] = React.useState(false)
+		      const [principles, setPrinciples] = React.useState([])
+		      const [busy, setBusy] = React.useState(false)
+		      const [error, setError] = React.useState('')
+		      const isBot = issue && issue.assigneeType === 'bot'
+		      const running = isBot && issue.status === 'in_progress' && issue.run && issue.run.status === 'running'
+		      const finished = isBot && ['done', 'blocked', 'in_review'].includes(issue.status)
+		      React.useEffect(() => { if (!open) return; setText(''); setPrinciple(''); setSaveRule(false); setError(''); callWorker('getPrinciples', {}).then((r) => setPrinciples((r && r.principles) || [])).catch(() => {}) }, [open])
+		      if (!isBot || (!running && !finished)) return null
+		      const submit = async () => {
+		        if (!text.trim()) { setError(open === 'steer' ? '请写一句具体要求' : '请说明哪里不对、期望是什么'); return }
+		        setBusy(true)
+		        const out = open === 'steer'
+		          ? await callWorker('steer', { workspaceId: wsId, issueId: issue.id, principle: principle || null, text, saveRule })
+		          : await callWorker('rework', { workspaceId: wsId, issueId: issue.id, reason: text, principle: principle || null, saveRule })
+		        setBusy(false)
+		        if (out && out.ok) { setOpen(null); if (onDone) onDone(out) } else setError((out && out.message) || '操作失败')
+		      }
+		      return el(React.Fragment, null,
+		        running ? el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-accent, #1687f8)' }, onClick: () => setOpen('steer') }, '纠偏') : null,
+		        finished ? el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-accent, #1687f8)' }, onClick: () => setOpen('rework') }, '打回重做') : null,
+		        !open ? null : el('div', { className: 'kb-modal-mask', onClick: (e) => { if (e.target === e.currentTarget && !busy) setOpen(null) } },
+		          el('div', { className: 'kb-modal', style: { width: 520, maxWidth: '92vw' }, onClick: (e) => e.stopPropagation() },
+		            el('div', { className: 'kb-modal-head' }, el('div', { style: { fontWeight: 600 } }, open === 'steer' ? '纠偏（发送到正在执行的 Bot）' : '打回重做（在原会话里重做）'),
+		              el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => !busy && setOpen(null) }, '✕')),
+		            el('div', { className: 'kb-modal-body' },
+		              el('div', { className: 'kb-field' }, el('label', null, open === 'steer' ? '要求（说清目标与验收，不必教它怎么做）' : '哪里不对、期望是什么'),
+		                el('textarea', { value: text, rows: 4, autoFocus: true, onChange: (e) => setText(e.target.value), placeholder: open === 'steer' ? '例如：先复现再修，修完贴出真实测试输出' : '例如：没有处理空值；期望所有接口对 null 入参返回 400' })),
+		              el('div', { className: 'kb-field' }, el('label', null, '附一条工程原则（可选）'),
+		                el('select', { value: principle, onChange: (e) => setPrinciple(e.target.value) }, el('option', { value: '' }, '不附原则'), ...principles.map((x) => el('option', { key: x.key, value: x.key }, x.zh + ' — ' + x.fix)))),
+		              el('label', { className: 'kb-check', style: { display: 'flex', gap: 8, alignItems: 'center', fontSize: 12.5 } }, el('input', { type: 'checkbox', checked: saveRule, onChange: (e) => setSaveRule(e.target.checked) }), '同时保存为团队规则（之后所有 Bot 的任务说明都会带上它）'),
+		              error ? el('div', { style: { color: 'var(--kb-danger)', fontSize: 12.5 } }, error) : null),
+		            el('div', { className: 'kb-modal-foot' }, el('div', { className: 'kb-spacer' }),
+		              el('button', { className: 'kb-btn kb-btn-ghost', disabled: busy, onClick: () => setOpen(null) }, '取消'),
+		              el('button', { className: 'kb-btn kb-btn-primary', disabled: busy, onClick: submit }, busy ? '发送中…' : open === 'steer' ? '发送纠偏' : '打回并重新执行')))));
+		    }
+		
 		    async function call(method, args) {
 		      try {
 		        // [ai-worker extension] resolve against <base href> so prefix deployments (/dsh/) work
@@ -633,6 +680,7 @@ window.__ModuleLoader__.load({
 		            el('div', { className: 'kb-spacer' }),
 		            detail.archivedAt ? null : el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => { void act(() => call('archiveIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version, archived: true })); closeDetail() } }, '归档'),
 		            // [ai-worker extension] delete sits next to archive; refresh the list right after
+		            el(SteerButtons, { issue: detail, wsId: selWs.id, onDone: () => { try { void refresh() } catch (e) {} } }),
 		            el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-danger)' }, onClick: () => { if (!window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })).then(() => { try { void refresh() } catch (e) {} }); closeDetail() } }, detail.archivedAt ? '永久删除' : '删除'),
 		            el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => closeDetail() }, '✕'),
 		          ),
@@ -1874,6 +1922,7 @@ window.__ModuleLoader__.load({
 		            detail.taskType === 'requirement' && (detail.status === 'in_review' || detail.status === 'blocked') ? el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => { void callWorker('team.replan', { workspaceId: selWs.id, issueId: detail.id }).then((r) => { setMsg((r && r.message) || '已重新规划'); setDetailId(null); void refresh() }) } }, '重新规划') : null,
 		
 		            // [ai-worker extension] delete sits next to archive; refresh the list right after
+		            el(SteerButtons, { issue: detail, wsId: selWs.id, onDone: () => { try { void refresh() } catch (e) {} } }),
 		            el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-danger)' }, onClick: () => { if (!window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })).then(() => { try { void refresh() } catch (e) {} }); setDetailId(null) } }, detail.archivedAt ? '永久删除' : '删除'),
 		              el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => setDetailId(null) }, '✕'),
 		            ),

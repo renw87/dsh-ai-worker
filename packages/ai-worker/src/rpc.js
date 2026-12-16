@@ -1,6 +1,8 @@
 /** HTTP RPC surface for the browser half: POST { method, args } → JSON. */
 import { TASK_TYPES, DEFAULT_CONFIG, DEFAULT_ROLES } from './store.js'
 import { criteriaFor } from './tools.js'
+import { PRINCIPLES } from './principles.js'
+import { appendTeamRule, listTeamRules } from './adapter.js'
 import { submitRequirement } from './pipeline.js'
 
 export function createRpc({ stores, kanban, pod, registry, runtime, workspaceRegistry, agents }) {
@@ -55,6 +57,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       return { ok: true, workspaces, defaultWorkspaceId }
     },
 
+    'team.getPrinciples': async () => ({ ok: true, principles: PRINCIPLES.map((p) => ({ key: p.key, zh: p.zh, en: p.en, fix: p.fix })) }),
     'team.getStatus': async () => ({
       ok: true,
       kanban: !!kanban, pod: registry.available(), runtimeReady: runtime.ready(), lastTickAt: runtime.lastTickAt,
@@ -130,6 +133,25 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       return out
     },
 
+    'team.steer': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '工作区不可用' }
+      if (args.saveRule && args.text) appendTeamRule(pod, args.text)
+      return runtime.steer(store, args.issueId, { principle: args.principle || null, text: args.text || '' })
+    },
+    'team.rework': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store || !kanban) return { ok: false, message: '看板不可用' }
+      const issue = await kanban.getIssue(store.ws.id, args.issueId)
+      if (!issue) return { ok: false, message: '任务不存在' }
+      if (args.saveRule && args.reason) appendTeamRule(pod, args.reason)
+      return runtime.rework(store, issue, { reason: args.reason, principle: args.principle || null })
+    },
+    'team.listRules': async () => ({ ok: true, rules: listTeamRules(pod) }),
+    'team.addRule': async (args) => {
+      if (!args || !args.text || !String(args.text).trim()) return { ok: false, message: '规则内容为空' }
+      return appendTeamRule(pod, args.text) ? { ok: true, message: '已加入团队规则', rules: listTeamRules(pod) } : { ok: false, message: '写入规则文件失败' }
+    },
     'team.setConfig': async (args) => {
       const store = await storeOf(args && args.workspaceId)
       if (!store) return { ok: false, message: '没有可用的工作区' }

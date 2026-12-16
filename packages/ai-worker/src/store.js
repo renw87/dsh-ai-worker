@@ -80,7 +80,7 @@ export const ACTIVE_RUN_STATUSES = new Set([RUN_STATUS.QUEUED, RUN_STATUS.RUNNIN
 export function emptyState() {
   return {
     version: STORE_VERSION, seq: 1,
-    runs: [], events: [], artifacts: [], plans: {},
+    runs: [], events: [], artifacts: [], plans: {}, reworks: [], rules: [],
     config: { ...DEFAULT_CONFIG, botMaxConcurrency: { ...DEFAULT_CONFIG.botMaxConcurrency } },
     botRoles: JSON.parse(JSON.stringify(DEFAULT_ROLES)),
   }
@@ -96,6 +96,8 @@ export function normalizeState(parsed) {
     runs: Array.isArray(parsed.runs) ? parsed.runs : [],
     events: Array.isArray(parsed.events) ? parsed.events : [],
     artifacts: Array.isArray(parsed.artifacts) ? parsed.artifacts : [],
+    reworks: Array.isArray(parsed.reworks) ? parsed.reworks : [],
+    rules: Array.isArray(parsed.rules) ? parsed.rules : [],
     plans: parsed.plans && typeof parsed.plans === 'object' ? parsed.plans : {},
     config: { ...base.config, ...cfg, botMaxConcurrency: { ...base.config.botMaxConcurrency, ...(cfg.botMaxConcurrency || {}) } },
     botRoles: { ...base.botRoles, ...(parsed.botRoles || {}) },
@@ -140,7 +142,7 @@ export class WorkspaceStore {
 
   /** Expose the run/event/artifact helpers on the state object itself, so mutate((s) => s.createRun(...)) reads naturally. */
   attach(state) {
-    for (const name of ['createRun', 'updateRun', 'runsOf', 'activeRuns', 'activeRunsByBot', 'addStep', 'addEvent', 'addArtifact', 'artifactsOf', 'maxConcurrencyFor']) {
+    for (const name of ['createRun', 'updateRun', 'runsOf', 'activeRuns', 'activeRunsByBot', 'addStep', 'addEvent', 'addArtifact', 'artifactsOf', 'maxConcurrencyFor', 'addRework', 'pendingRework', 'consumeRework']) {
       Object.defineProperty(state, name, { value: this[name].bind(this), enumerable: false, writable: true })
     }
     return state
@@ -218,6 +220,14 @@ export class WorkspaceStore {
   }
   artifactsOf(taskId) { return this.state.artifacts.filter((a) => a.taskId === taskId) }
 
+  /** 纠偏：打回重做的说明（按任务保存，派发时随任务下发；历史尝试保留在 runs 里） */
+  addRework(input) {
+    const r = { id: 'rw-' + Math.random().toString(36).slice(2, 10), taskId: input.taskId, reason: input.reason, principle: input.principle || null, fromRunId: input.fromRunId || null, reportUri: input.reportUri || null, at: new Date().toISOString(), consumed: false }
+    this.state.reworks.push(r)
+    return r
+  }
+  pendingRework(taskId) { return [...this.state.reworks].reverse().find((r) => r.taskId === taskId && !r.consumed) || null }
+  consumeRework(id) { const r = this.state.reworks.find((x) => x.id === id); if (r) r.consumed = true }
   config() { return this.state.config }
   maxConcurrencyFor(botId) {
     const c = this.state.config.botMaxConcurrency || {}
