@@ -57,7 +57,7 @@ const ITEM_SCHEMA: JsonSchema = {
     ),
     members: { type: 'array', items: { type: 'string' }, description: 'open：要几个 bot 一起做时，写负责的 bot 以外的成员（名字或 id），不在群里的会被拉进群；一个 bot 能做完的不写' },
     group: str(
-      'open：交进哪个群，只有 Super-Worker 能写，主对话里交给别的 bot 的活都要写。写现有的群名就交进那个群，组长接（bot 写了就是它接，不在群里会被拉进来）；写一个还没有的群名就新建这个群，bot 当组长。活在群里干，做完你在这里交结论',
+      'open：交进哪个群，只有 Super-agent 能写，主对话里交给别的 bot 的活都要写。写现有的群名就交进那个群，组长接（bot 写了就是它接，不在群里会被拉进来）；写一个还没有的群名就新建这个群，bot 当组长。活在群里干，做完你在这里交结论',
     ),
     about: str('open：新建群时写这个群管什么，一句话（比如“服务器的巡检、排障、部署”），以后同类的活按它交进这个群；交进还没写管什么的群时也写上'),
     task: str('forward、stop、pause、resume、run：任务 id'),
@@ -137,7 +137,7 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
     [...pod.engine.topics.routes(id)].reverse().find((route) => route.route === 'front' && route.botId === session.botId)?.note ?? ''
 
   /**
-   * 能不能把活开给它：Super-Worker 能开给任何 bot，组长在自己的群里能开给群里的成员，其余只能开给自己。
+   * 能不能把活开给它：Super-agent 能开给任何 bot，组长在自己的群里能开给群里的成员，其余只能开给自己。
    * 群里开的活就在这个群里干，所以开给的 bot 要在群里。
    */
   const assignable = (self: Bot, bot: Bot, room: Room): Bot | string => {
@@ -172,7 +172,7 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
     for (const name of names) {
       const bot = SELF_NAMES.has(name.toLowerCase()) || name === self.name ? self : pod.bots.resolve(name)
       if (bot === undefined || bot.archivedAt !== null) return `找不到 bot「${name}」，先用 find_bots 查，或用 create_bot 新建`
-      // 群里不另开任务群，成员只用来核对；Super-Worker 在群里不接活，写了也不算进来。
+      // 群里不另开任务群，成员只用来核对；Super-agent 在群里不接活，写了也不算进来。
       if (room.kind !== 'direct' && bot.role === 'lead' && bot.id !== self.id) continue
       const allowed = assignable(self, bot, room)
       if (typeof allowed === 'string') return allowed
@@ -189,13 +189,13 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
     return groups.find((group) => group.id === name || group.title === name) ?? groups.find((group) => group.title.includes(name) || name.includes(group.title))
   }
 
-  /** 现有的群：群名，写了管什么的带上，给 Super-Worker 挑。 */
+  /** 现有的群：群名，写了管什么的带上，给 Super-agent 挑。 */
   const groupList = (): string => {
     const groups = pod.rooms.groups.list()
     return groups.length === 0 ? '还没有' : groups.map((group) => `「${group.title}」${group.topic === '' ? '' : `（${group.topic}）`}`).join('、')
   }
 
-  /** 写了名字的成员（负责的 bot 以外）：Super-Worker 不算（它总在群里、不接活），找不到的说清楚。 */
+  /** 写了名字的成员（负责的 bot 以外）：Super-agent 不算（它总在群里、不接活），找不到的说清楚。 */
   const namedMembers = (names: readonly string[], owner: Bot): readonly Bot[] | string => {
     const found: Bot[] = []
     for (const name of names) {
@@ -208,12 +208,12 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
   }
 
   /**
-   * 交进群（只有 Super-Worker 能交）：写的是现有的群就交进去，负责的 bot（没写就是组长）和一起做的成员不在群里的先拉进来；
+   * 交进群（只有 Super-agent 能交）：写的是现有的群就交进去，负责的 bot（没写就是组长）和一起做的成员不在群里的先拉进来；
    * 写的是还没有的群名，就按这个名字建群，负责的 bot 当组长、about 是这个群管什么。
    */
   const intoGroup = (item: Item, here: Room): Team | string => {
     const self = me()
-    if (self?.role !== 'lead') return '只有 Super-Worker 能把事交进群；你在群里开的活本来就在群里干'
+    if (self?.role !== 'lead') return '只有 Super-agent 能把事交进群；你在群里开的活本来就在群里干'
     const found = findGroup(item.group)
     if (found?.id === here.id) return '这条消息就在这个群里，不用写 group，开给群里的成员就在这里干'
     const unnamed = item.bot === '' || SELF_NAMES.has(item.bot.toLowerCase()) || item.bot === self.name
@@ -246,7 +246,7 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
     if (self === undefined) return '找不到你自己'
     const spec: TriggerSpec | string | undefined = item.trigger === undefined ? undefined : readTriggerArgs(pod, item.trigger)
     if (typeof spec === 'string') return `trigger 写得不对：${spec}`
-    // 主对话（你和 Super-Worker 的单聊）里交给别的 bot 的活都进群：有对口的群交进去，没有就按主题建一个；Super-Worker 自己干的就在这里干。
+    // 主对话（你和 Super-agent 的单聊）里交给别的 bot 的活都进群：有对口的群交进去，没有就按主题建一个；Super-agent 自己干的就在这里干。
     if (item.group === '' && self.role === 'lead' && room.kind === 'direct') {
       const asked = target(item.bot, room)
       if (typeof asked === 'string') return asked
@@ -262,13 +262,13 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
     const checked = team === undefined ? groupMembers(item.members, bot, room) : []
     if (typeof checked === 'string') return checked
     // 交进群的活在群里干；例程放在群里：卡片在群里，每次的结果挂在卡下面，这里只回一句开好了。
-    // 不交进群的（Super-Worker 自己干的、群里开的、bot 单聊里开的）就在这里干，结果回在这里。
+    // 不交进群的（Super-agent 自己干的、群里开的、bot 单聊里开的）就在这里干，结果回在这里。
     const standing = spec !== undefined && recurring(spec)
     const home = team !== undefined && standing ? team.room : room
     const conversation = team !== undefined && !standing ? team.room : undefined
     const inGroup = room.kind !== 'direct'
     const quotes: OriginQuote[] = messages.map((message) => ({ messageId: message.id, author: speaker(message.author), text: message.body }))
-    // 交代照 Super-Worker 写的；交给前台时附的说明（上传的文件、页面修改要求、交还的原因）它没写进去的补在后面。
+    // 交代照 Super-agent 写的；交给前台时附的说明（上传的文件、页面修改要求、交还的原因）它没写进去的补在后面。
     const written = item.brief !== '' ? item.brief : item.note
     const pushed = messages.map((message) => pushedNote(message.id)).filter((line) => line !== '' && !written.includes(line))
     const brief = [written, ...pushed].filter((line) => line !== '').join('\n\n')
@@ -392,7 +392,7 @@ export function frontTools(pod: PodRuntime, session: PodSession): readonly ToolD
       }
       return errors.length > 0 ? errors.join('；') : `转给了「${task.title}」`
     }
-    // 转进去的是 Super-Worker 写的一条完整后续；没写的照旧一条条带上原话。
+    // 转进去的是 Super-agent 写的一条完整后续；没写的照旧一条条带上原话。
     const sends =
       item.brief !== ''
         ? [{ messages, text: item.brief, quote: { id: null, author: name, replyTo: null, text: item.brief } as const }]

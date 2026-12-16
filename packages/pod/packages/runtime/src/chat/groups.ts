@@ -35,14 +35,14 @@ export class GroupService {
     return this.deps.db
   }
 
-  /** 普通群（你或 Super-Worker 拉的、不挂任务的群聊），最近说过话的在前。 */
+  /** 普通群（你或 Super-agent 拉的、不挂任务的群聊），最近说过话的在前。 */
   list(): readonly Room[] {
     return listRooms(this.db, { archived: false }).filter((room) => room.kind !== 'direct' && room.taskId === null && room.teamId === null)
   }
 
   /**
    * 拉群：建一个不挂任务的群聊，定一个组长（没点名的话先给它；没写就是排在最前的成员），群里留一行“没点名的话 X 先接”。
-   * topic 是这个群管什么，Super-Worker 交活时按它找对口的群。
+   * topic 是这个群管什么，Super-agent 交活时按它找对口的群。
    * 同名的群还在就直接用它：把没进群的成员补进去，写了管什么就换成新写的，写了组长就换成它。主管总在群里，但不当组长，只在被点名时说话。
    */
   create(input: { readonly name: string; readonly memberIds: readonly string[]; readonly leaderId?: string; readonly topic?: string; readonly max?: number }, actor: string): PodResult<Room> {
@@ -102,7 +102,7 @@ export class GroupService {
     return ok(updated)
   }
 
-  /** Super-Worker 把活交进群时，负责的 bot、一起做的成员还不在群里的补进去，群里留一行谁进群了；返回补进来的。 */
+  /** Super-agent 把活交进群时，负责的 bot、一起做的成员还不在群里的补进去，群里留一行谁进群了；返回补进来的。 */
   join(roomId: string, botIds: readonly string[], actor: string): readonly Bot[] {
     const inside = new Set(this.deps.rooms.members(roomId).map((member) => member.botId))
     const joined = [...new Set(botIds)].filter((id) => !inside.has(id)).flatMap((id) => this.deps.bots.activeBot(id) ?? [])
@@ -117,7 +117,7 @@ export class GroupService {
     return joined
   }
 
-  /** 换组长：要是群里 Super-Worker 以外的成员；群里留一行“没点名的话 X 先接”。任务群、正式团队不另设组长。 */
+  /** 换组长：要是群里 Super-agent 以外的成员；群里留一行“没点名的话 X 先接”。任务群、正式团队不另设组长。 */
   setLeader(roomId: string, botId: string, actor: string): PodResult<Room> {
     const room = this.deps.rooms.get(roomId)
     if (room === undefined || room.archivedAt !== null || room.kind === 'direct') return fail('not-found', t('找不到这个群聊'))
@@ -193,8 +193,8 @@ export class GroupService {
   }
 
   /**
-   * 以前的正式团队转成普通群（新版只认群，Super-Worker 交活时才找得到它们）：有团队记录群的就地转，以前的记录都还在；没有的按团队建一个群。
-   * 群名是团队名（和现有的群重名就加“（团队）”），管什么照团队说明，团队成员都进群；组长是团队组长，组长是 Super-Worker 或已经不在了就按补组长的办法挑。
+   * 以前的正式团队转成普通群（新版只认群，Super-agent 交活时才找得到它们）：有团队记录群的就地转，以前的记录都还在；没有的按团队建一个群。
+   * 群名是团队名（和现有的群重名就加“（团队）”），管什么照团队说明，团队成员都进群；组长是团队组长，组长是 Super-agent 或已经不在了就按补组长的办法挑。
    * 群里留一行说明。启动时跑，转过的、记录群你归档了的不再动；团队本身留着，团队记忆和技能照旧跟着成员。返回转了几个。
    */
   adoptTeams(teams: readonly Team[], warn: (message: string, error: unknown) => void): number {

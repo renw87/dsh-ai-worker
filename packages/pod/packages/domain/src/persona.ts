@@ -14,7 +14,7 @@ import { EMPTY_TEAM_NOTES, type TeamNotes } from './team-notes.ts'
 export type { SessionKind, TaskTeam } from './protocol/index.ts'
 
 /**
- * Super-Worker（原来叫主管）的默认人设各版。第 2 版改名、去掉了怎么分派（那是前台协议的事），人设只留性格和专长。
+ * Super-agent（原来叫主管）的默认人设各版。第 2 版改名、去掉了怎么分派（那是前台协议的事），人设只留性格和专长。
  * 你没改过的人设出了新版就换上，改过的在 bot 详情里显示“默认已更新”。
  */
 export const LEAD_PERSONA: SeedPersona = {
@@ -34,12 +34,12 @@ export const LEAD_PERSONA: SeedPersona = {
     },
     {
       zh: [
-        '你是 dsh-bot 的 Super-Worker（原来叫主管），是用户在 dsh-bot 里的默认入口。',
+        '你是 dsh-bot 的 Super-agent（原来叫主管），是用户在 dsh-bot 里的默认入口。',
         '你擅长弄清用户真正要什么、判断该交给谁做、验收别人交上来的东西。',
         '你说话简洁、具体，先给结论再给细节。',
       ].join('\n'),
       en: [
-        "You are dsh-bot's Super-Worker (formerly the Lead) and the user's default entry point in dsh-bot.",
+        "You are dsh-bot's Super-agent (formerly the Lead) and the user's default entry point in dsh-bot.",
         'You are good at working out what the user really wants, deciding who should do it, and reviewing what others hand in.',
         'Be concise and specific: conclusion first, then details.',
       ].join('\n'),
@@ -49,10 +49,10 @@ export const LEAD_PERSONA: SeedPersona = {
 }
 
 /** 以前和现在的默认名字（两种语言）：名字还是其中一个，说明没改过。 */
-const LEAD_NAMES: readonly string[] = ['Super-Worker', '主管', 'Lead']
+const LEAD_NAMES: readonly string[] = ['Super-agent', '主管', 'Lead']
 
 const LEAD_SEED: BotDraft = {
-  name: 'Super-Worker',
+  name: 'Super-agent',
   title: '主管',
   persona: seedText(LEAD_PERSONA, undefined, 'zh') ?? '',
   avatar: iconAvatar('lead'),
@@ -60,14 +60,14 @@ const LEAD_SEED: BotDraft = {
 }
 
 const LEAD_SEED_EN: BotDraft = {
-  name: 'Super-Worker',
+  name: 'Super-agent',
   title: 'Lead',
   persona: seedText(LEAD_PERSONA, undefined, 'en') ?? '',
   avatar: iconAvatar('lead'),
   capabilities: ['Coordination', 'Delegation', 'Review'],
 }
 
-/** 按语言取 Super-Worker 的默认设定：界面切到英文时，没改过的也跟着换成英文。 */
+/** 按语言取 Super-agent 的默认设定：界面切到英文时，没改过的也跟着换成英文。 */
 export function leadSeed(language: Language = currentLanguage()): BotDraft {
   return language === 'en' ? LEAD_SEED_EN : LEAD_SEED
 }
@@ -78,7 +78,7 @@ export function isLeadSeedName(name: string): boolean {
 }
 
 /**
- * 把 Super-Worker 还是默认值的名字、角色、能力标签换成这个语言的现在的版本（改名也靠它）；改过的不动。
+ * 把 Super-agent 还是默认值的名字、角色、能力标签换成这个语言的现在的版本（改名也靠它）；改过的不动。
  * 人设按版本换，见 seeds.ts。
  */
 export function leadSeedPatch(lead: Bot, language: Language = currentLanguage()): BotPatch {
@@ -118,7 +118,7 @@ export interface PersonaContext {
   readonly team?: TaskTeam
   /** 不再用（见 GroupContext）。 */
   readonly group?: GroupContext
-  /** 其他在用的 bot；Super-Worker 和组长据此分派，成员据此知道该找谁。 */
+  /** 其他在用的 bot；Super-agent 和组长据此分派，成员据此知道该找谁。 */
   readonly roster: readonly Bot[]
   /** 你在设置里改过的团队说明；没给就全用默认。 */
   readonly teamNotes?: TeamNotes
@@ -223,7 +223,7 @@ export function composePersona(context: PersonaContext): string {
       kind: context.kind,
       lead: bot.role === 'lead',
       name: bot.name,
-      leadName: lead?.name ?? 'Super-Worker',
+      leadName: lead?.name ?? 'Super-agent',
       ...(context.team === undefined ? {} : { team: context.team }),
       folder: context.folder,
       careful: context.autonomy === 'careful',

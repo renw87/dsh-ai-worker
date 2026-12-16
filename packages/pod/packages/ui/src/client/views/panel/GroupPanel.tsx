@@ -89,7 +89,7 @@ function Conventions(props: { readonly roomId: string }) {
   )
 }
 
-/** 管什么：一句话写这个群管哪些事，Super-Worker 交活时按它找对口的群。 */
+/** 管什么：一句话写这个群管哪些事，Super-agent 交活时按它找对口的群。 */
 function Topic(props: { readonly room: RoomSummary; readonly onSave: (topic: string, done: () => void) => void }) {
   const [draft, setDraft] = useState<string | undefined>(undefined)
   if (draft !== undefined) {
@@ -122,7 +122,7 @@ function Topic(props: { readonly room: RoomSummary; readonly onSave: (topic: str
   }
   return (
     <div className="pod-box-pad pod-stack-tight">
-      {props.room.topic === '' ? <span className="pod-muted-inline">{t('还没写：Super-Worker 交活时只能看群名和成员')}</span> : <p className="pod-persona-text">{props.room.topic}</p>}
+      {props.room.topic === '' ? <span className="pod-muted-inline">{t('还没写：Super-agent 交活时只能看群名和成员')}</span> : <p className="pod-persona-text">{props.room.topic}</p>}
       <div>
         <Button small kind="quiet" icon="edit" onClick={() => setDraft(props.room.topic)}>
           {t('编辑')}
@@ -242,7 +242,7 @@ function Members(props: { readonly room: RoomSummary; readonly members: readonly
           <button key={bot.id} type="button" className="pod-member-tile" onClick={() => app.showBot(bot.id, 'details', props.room.id)} title={bot.card.duties || bot.title}>
             <Avatar bot={bot} size={44} />
             <span className="pod-member-name">{bot.name}</span>
-            {bot.id === props.leaderId ? <span className="pod-member-role">{t('组长')}</span> : bot.role === 'lead' && bot.name !== 'Super-Worker' ? <span className="pod-member-role">Super-Worker</span> : null}
+            {bot.id === props.leaderId ? <span className="pod-member-role">{t('组长')}</span> : bot.role === 'lead' && bot.name !== 'Super-agent' ? <span className="pod-member-role">Super-agent</span> : null}
           </button>
         ))}
         <button type="button" className="pod-member-tile pod-member-add" onClick={() => setAdding(true)}>
@@ -328,7 +328,7 @@ export function GroupPanel(props: { readonly roomId: string; readonly tab: Group
                 <section className="pod-box">
                   <div className="pod-box-head">
                     <strong>{t('管什么')}</strong>
-                    <span className="pod-muted-inline">{t('Super-Worker 交活时按它找对口的群')}</span>
+                    <span className="pod-muted-inline">{t('Super-agent 交活时按它找对口的群')}</span>
                   </div>
                   <Topic room={room} onSave={(topic, done) => update({ topic }, done)} />
                 </section>

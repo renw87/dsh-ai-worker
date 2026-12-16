@@ -46,7 +46,7 @@ export class SeedPersonas {
     writeState(this.deps.db, STATE_KEY, { ...this.bases(), [botId]: value })
   }
 
-  /** 没改过：是哪一版默认的原文；Super-Worker 的人设来源还是 seed 也算（更早的默认没留原文）。 */
+  /** 没改过：是哪一版默认的原文；Super-agent 的人设来源还是 seed 也算（更早的默认没留原文）。 */
   private untouched(bot: Bot, seed: SeedPersona): boolean {
     return seedVersionOf(seed, bot.persona) !== undefined || (bot.role === 'lead' && bot.personaSource === 'seed')
   }

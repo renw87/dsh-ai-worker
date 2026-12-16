@@ -16,7 +16,7 @@ function numbered(items: readonly string[]): string {
 const PART_MIN = 60
 
 /**
- * 用户的原话每次都放在交代最前面，Super-Worker 写的交代只写它的理解和背景，对不上时照原话。
+ * 用户的原话每次都放在交代最前面，Super-agent 写的交代只写它的理解和背景，对不上时照原话。
  * 太长截断，截断处留着消息 id 能读回全文。limit 是这一段一共多少字。
  */
 function originLines(task: Task, limit: number = CARD_LIMITS.message): string {
@@ -56,7 +56,7 @@ function bulletList(title: string, items: readonly string[], limit: number): str
 }
 
 /**
- * 交给任务会话的第一条消息，就是任务对话里的那条交代：用户的原话在最前面，后面是 Super-Worker 写的交代，子任务再带上
+ * 交给任务会话的第一条消息，就是任务对话里的那条交代：用户的原话在最前面，后面是 Super-agent 写的交代，子任务再带上
  * 要做到的几条、前提、约定和上游结果。任务 id、文件夹、汇报办法都在系统提示里，这里不写。整张不超过开工说明的上限：
  * 太长时依次收短上游结果、约定、前提、交代，最后才收短原话；截断处都留着 id，能用 read_id 读回全文。
  */
@@ -92,7 +92,7 @@ export interface RunBriefContext {
 /** 别处跟着这个任务的话题里直通进来的消息（比如群里回复交代那句的）：确认了再做，不归这个任务的交还。 */
 const ROUTED_HOWTO = '这些消息直接送到了你这里：归这个任务的用 ack 确认再接着做；不归它的（超出范围、属于别的任务）用 handback 交还，写一句原因，整个话题都不归你就顺便取消跟进。'
 
-/** 任务对话里接着说的话（用户说的、Super-Worker 转来的后续）：当成接着交代的照做，不用先确认。 */
+/** 任务对话里接着说的话（用户说的、Super-agent 转来的后续）：当成接着交代的照做，不用先确认。 */
 const TALK_HOWTO = '这是任务对话里接着说的话：当成接着交代的照做，不用先确认；问你的用 reply 答在那条下面。不是这个任务的事（另一件事、属于别的任务）用 handback 交还，写一句原因，它会当成新的事重新判断。'
 
 function routedLine(message: RoutedMessage, talking: boolean): string {
@@ -137,7 +137,7 @@ function runNotices(run: TaskRun): readonly string[] {
 const PAUSED_REPLY = '[dsh-bot] 这个任务暂停着（用户让你先等等）：只回用户这几句话，问的就答，交代的记下、接着做时照办；不接着做，也不对外操作。答完用 report 报 waiting。用户说接着做或点继续以后再接着做。'
 
 /**
- * 同一个任务的又一次执行：同一个会话、同一个文件夹，开工说明写明原因。接着说的话（你在任务对话里说的、Super-Worker
+ * 同一个任务的又一次执行：同一个会话、同一个文件夹，开工说明写明原因。接着说的话（你在任务对话里说的、Super-agent
  * 转来的后续）只送那几句话本身；文件夹和汇报办法在系统提示里。暂停着时你说的话开头写明只回话。
  */
 export function runBrief(task: Task, run: TaskRun, context: RunBriefContext): string {

@@ -87,7 +87,7 @@ export interface MemoryServiceDeps {
   readonly groupOf: (taskId: string) => string | undefined
   readonly roomTitle: (roomId: string) => string | undefined
   readonly timezone: () => string
-  /** 组织目录里系统算出来的那一段：每个群、每个 bot 最近做了什么。只给 Super-Worker。 */
+  /** 组织目录里系统算出来的那一段：每个群、每个 bot 最近做了什么。只给 Super-agent。 */
   readonly orgFacts: () => string
 }
 
@@ -493,7 +493,7 @@ export class MemoryService {
     return { text: parts.filter((part) => part !== '').join('\n'), ids: [...pinned, ...picked].map((entry) => entry.id) }
   }
 
-  /** 这段会话开头带哪几个范围：关于你、bot 自己、旧的正式团队、所在的群；Super-Worker 另带组织目录。 */
+  /** 这段会话开头带哪几个范围：关于你、bot 自己、旧的正式团队、所在的群；Super-agent 另带组织目录。 */
   private scopesOf(session: PodSession): readonly { readonly scopeKind: MemoryScopeKind; readonly scopeId: string; readonly label: string }[] {
     const group = this.groupOf(session)
     return [
@@ -531,7 +531,7 @@ export class MemoryService {
 
   /**
    * 前台跨聊天室，群的那一块不在它的人设里：这个群的消息送进前台时附在群名下面（这段前台第一次碰到这个群、或者之后变了才附）。
-   * 看不到这个群的（不是成员也不是 Super-Worker）不附。
+   * 看不到这个群的（不是成员也不是 Super-agent）不附。
    */
   roomNote(session: PodSession, roomId: string): MemoryHints | undefined {
     if (!this.deps.isLead(session.botId) && !this.deps.roomsOf(session.botId).includes(roomId)) return undefined

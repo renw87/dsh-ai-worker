@@ -184,7 +184,7 @@ export function MessageItem(props: MessageProps) {
         <Markdown text={message.body} mentions={calledMentions(message, props.mentions, false)} links={links} />
         {attachment === undefined ? null : <Attachment attachment={attachment} />}
       </BotBubble>
-      {/* Super-Worker 转告任务在问的事：那件事的卡片（问题、批准、登录）挂在这句下面，在这里点就是答复。 */}
+      {/* Super-agent 转告任务在问的事：那件事的卡片（问题、批准、登录）挂在这句下面，在这里点就是答复。 */}
       {message.kind !== 'wait' && typeof message.data.waitId === 'string' ? (
         <div className="pod-msg-under">
           <WaitCard message={message} />

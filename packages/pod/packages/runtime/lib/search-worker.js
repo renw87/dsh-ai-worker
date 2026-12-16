@@ -1,4 +1,4 @@
-import "./src-DTXH1RTr.js";
+import "./src-DrEP79sI.js";
 import { a as toLooseMatchQuery, i as toIndexText, o as toMatchQuery, r as rankScore, t as fromIndexText } from "./search-text-BgJMBkI_.js";
 import { dirname } from "node:path";
 import { mkdirSync } from "node:fs";

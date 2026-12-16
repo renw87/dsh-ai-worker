@@ -5,7 +5,7 @@ import { useResource } from '../state/resource.ts'
 
 /**
  * 这件事是谁在干：交给一个 bot 的是它；开了任务群的是负责的 bot 在前，后面是群里的其他成员。
- * Super-Worker 只是派活的，不算在里面（它自己负责的除外）。
+ * Super-agent 只是派活的，不算在里面（它自己负责的除外）。
  */
 export function useTaskPeople(snapshot: TaskSnapshot | undefined): readonly Bot[] {
   const app = useApp()

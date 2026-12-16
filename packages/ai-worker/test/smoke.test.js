@@ -40,7 +40,7 @@ function memoryCtx() {
 
 function fakePod() {
   const bots = [
-    { id: 'lead', name: 'Super-Worker', title: '主管', role: 'lead', capabilities: ['统筹'], toolProfile: 'exec', archivedAt: null, card: {} },
+    { id: 'lead', name: 'Super-agent', title: '主管', role: 'lead', capabilities: ['统筹'], toolProfile: 'exec', archivedAt: null, card: {} },
     { id: 'dev', name: '开发工程师小乙', title: '开发工程师', role: 'member', capabilities: ['开发', '编码'], toolProfile: 'exec', archivedAt: null, card: {} },
     { id: 'rev', name: '审核员小丙', title: '代码审核', role: 'member', capabilities: ['代码审核'], toolProfile: 'exec', archivedAt: null, card: {} },
     { id: 'tst', name: '测试员小丁', title: '测试工程师', role: 'member', capabilities: ['测试'], toolProfile: 'exec', archivedAt: null, card: {} },
@@ -138,7 +138,7 @@ test('the lead bot is never the executor when a role bot matches the task type',
   const id = await makeIssue(h, { assigneeBotId: 'lead', type: 'test' })
   await h.team.runtime.tick()
   const run = h.store.runsOf(id)[0]
-  assert.equal(run.botId, 'tst', 'test task goes to the tester, not to Super-Worker')
+  assert.equal(run.botId, 'tst', 'test task goes to the tester, not to Super-agent')
 })
 
 test('failures retry with back-off up to maxAttempts, then block', async () => {

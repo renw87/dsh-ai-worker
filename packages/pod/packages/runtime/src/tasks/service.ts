@@ -126,7 +126,7 @@ export interface DelegateInput {
   readonly start?: boolean
   /**
    * 交进哪个群（团队）：活在那个群里干，组长或写明的成员接。不给就在派活的那段对话里干，结果也回在那里
-   * （Super-Worker 自己干的、你在 bot 单聊里让它干的、群里开的、放在群里的例程）。
+   * （Super-agent 自己干的、你在 bot 单聊里让它干的、群里开的、放在群里的例程）。
    */
   readonly conversation?: Room
 }
@@ -302,7 +302,7 @@ export class TaskService {
   }
 
   /**
-   * 放不放任务卡：Super-Worker 的主对话里放，交进群在别处干的、常开任务也放（卡片就是去那里的入口、每次结果挂在下面）；
+   * 放不放任务卡：Super-agent 的主对话里放，交进群在别处干的、常开任务也放（卡片就是去那里的入口、每次结果挂在下面）；
    * 群、任务对话、成员单聊里活就在这段对话里干，干到哪记在详情的动态里，不另挂卡片。
    */
   private carded(roomId: string, input: DelegateInput, conversation: Room | undefined): boolean {
@@ -616,7 +616,7 @@ export class TaskService {
       this.deps.rooms.post(from.roomId ?? '', { author: 'pod', kind: 'receipt', body: t('已转达给「{title}」', { title: task.title }), data: { taskId: task.id } })
       return ok(this.get(task.id) ?? task)
     }
-    const text = `[用户补充，经${this.deps.bots.get(from.botId)?.name ?? 'Super-Worker'}转达]\n[用户原话] ${ownerQuote}${message === '' ? '' : `\n说明：${message}`}`
+    const text = `[用户补充，经${this.deps.bots.get(from.botId)?.name ?? 'Super-agent'}转达]\n[用户原话] ${ownerQuote}${message === '' ? '' : `\n说明：${message}`}`
     const sent = this.sendToTask(task, text, relaySource(from.id), ownerQuote)
     if (!sent.ok) return sent
     this.event(task, 'relayed', from.botId, { quote: ownerQuote, message })

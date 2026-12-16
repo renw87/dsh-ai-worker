@@ -8,7 +8,7 @@
 
 import { personaLines } from './principles.js'
 
-const ROLE_TYPE = { '架构师': 'design', '开发工程师': 'development', '代码审核员': 'review', '测试工程师': 'test', '研发负责人': 'general', 'Super-Worker': 'general' }
+const ROLE_TYPE = { '架构师': 'design', '开发工程师': 'development', '代码审核员': 'review', '测试工程师': 'test', '研发负责人': 'general', 'Super-agent': 'general' }
 const persona = (role, goal, method, output, avoid) =>
   ['角色：' + role, '目标：' + goal, '工作方法：' + method, '输出格式：' + output, '工程纪律：', ...(personaLines(ROLE_TYPE[role] || 'general', 5)), '禁区：' + avoid].join('\n')
 

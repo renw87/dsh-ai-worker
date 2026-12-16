@@ -8,7 +8,7 @@ const HIDDEN: ReadonlySet<string> = new Set(['milestone', 'receipt', 'browser', 
 
 /**
  * 对话里只有对话：上面这几种都不放；任务群里回合出错也不放（任务自己重试，恢复不了才变成等你）。
- * 任务卡只在 Super-Worker 的主对话里放（cards）：群、任务对话、成员单聊里以前挂的不再显示，干了什么在详情的动态里；
+ * 任务卡只在 Super-agent 的主对话里放（cards）：群、任务对话、成员单聊里以前挂的不再显示，干了什么在详情的动态里；
  * 活另开了对话在别处干的（卡上带着那段对话）和常开任务的卡照旧。消息本身照旧留着。
  */
 export function shownInChat(message: RoomMessage, taskRoom: boolean, cards: boolean): boolean {
@@ -31,7 +31,7 @@ function divider(message: RoomMessage): boolean {
 
 /**
  * 把消息排成一段段回复，每段先放文字，bot 自己发的卡片和状态放在下面（bot 往往先存页面、派任务，最后才说话）。
- * 先发的卡片只跟着它后面的第一句话（Super-Worker 开任务时的那句，后面再转告的话另起一段）。
+ * 先发的卡片只跟着它后面的第一句话（Super-agent 开任务时的那句，后面再转告的话另起一段）。
  * 你说话、分隔线、换了别的 bot 说话，或者文字之后又来了卡片再来文字，都另起一段。
  * Pod 自己的状态行（出错、提示）不属于哪一段回复，按时间留在原处。
  * 只改显示的先后，不改消息本身。

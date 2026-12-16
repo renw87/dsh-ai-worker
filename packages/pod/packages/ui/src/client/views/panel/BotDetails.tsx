@@ -65,7 +65,7 @@ function modelKey(model: ModelChoice | null): string {
 /** Bot 详情的“详情”页：现在的全部设定，都能直接改；记忆、技能、成长记录和历史版本从这里点进去。 */
 /**
  * taskId：开着的是和它的任务单聊时，最上面放这段对话的任务。成员的单聊里不挂任务卡，干过的活记在最上面的动态里：
- * chatId 是开着的那段单聊，不在单聊里打开的看它的第一段单聊。Super-Worker 的主对话有任务卡，不放动态。
+ * chatId 是开着的那段单聊，不在单聊里打开的看它的第一段单聊。Super-agent 的主对话有任务卡，不放动态。
  */
 export function BotDetails(props: { readonly bot: Bot; readonly taskId?: string; readonly chatId?: string | undefined }) {
   const app = useApp()

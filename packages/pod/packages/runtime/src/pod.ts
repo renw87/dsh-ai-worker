@@ -125,7 +125,7 @@ export class PodRuntime {
   readonly settings: SettingsService
   readonly language: LanguageService
   readonly bots: BotService
-  /** Super-Worker、X 情报员的默认人设怎么跟上新版。 */
+  /** Super-agent、X 情报员的默认人设怎么跟上新版。 */
   readonly seeds: SeedPersonas
   readonly sessions: SessionFactory
   readonly registry: SessionRegistry
@@ -1282,7 +1282,7 @@ export class PodRuntime {
     return t('夜里整理过了，已经生效：{changes}。不合适能在整理记录里整晚撤销', { changes })
   }
 
-  /** “整理一下记忆”叫出来的那一次：做完在 Super-Worker 的单聊里说一声。 */
+  /** “整理一下记忆”叫出来的那一次：做完在 Super-agent 的单聊里说一声。 */
   announceDream(dreamId: string): void {
     this.dreamsToAnnounce.add(dreamId)
   }

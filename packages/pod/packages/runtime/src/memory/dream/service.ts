@@ -93,7 +93,7 @@ const REJECTED_KEEP = 80
 /** 整理哪几种范围：关于你、bot、群、组织目录。任务和旧团队不再是家，里面的条目先搬走。 */
 const SCOPE_KINDS: readonly MemoryScopeKind[] = ['owner', 'bot', 'room', 'org']
 
-/** Super-Worker 名下的条目分拣到了什么时候。 */
+/** Super-agent 名下的条目分拣到了什么时候。 */
 const SORTED_KEY = 'memory.dream.sorted'
 
 export interface DreamDeps {
@@ -113,7 +113,7 @@ export interface DreamDeps {
   readonly groupOf: (taskId: string) => string | undefined
   readonly ownerOf: (taskId: string) => string | undefined
   readonly teamRoom: (teamId: string) => string | undefined
-  /** Super-Worker 是哪个 bot；现有的群（名字、管什么）。它名下的条目整理时分拣到该在的家。 */
+  /** Super-agent 是哪个 bot；现有的群（名字、管什么）。它名下的条目整理时分拣到该在的家。 */
   readonly leadBot: () => string | undefined
   readonly groups: () => readonly { readonly id: string; readonly title: string; readonly about: string }[]
   /** 一次整理收尾了（等你看、生效了、没有要改的、没做成）：你叫的那一次在对话里说一声。 */
@@ -258,7 +258,7 @@ export class DreamService {
     return `${kind}:${id}`
   }
 
-  /** 整理时能动的条目：在用的，不含账号密码类的和私密的（私密的只有 Super-Worker 能读，不能并进大家都看的笔记）。 */
+  /** 整理时能动的条目：在用的，不含账号密码类的和私密的（私密的只有 Super-agent 能读，不能并进大家都看的笔记）。 */
   private usable(kind: MemoryScopeKind, id: string, statuses: readonly MemoryEntry['status'][] = ['active']): readonly MemoryEntry[] {
     return listMemories(this.db, { scopeKind: kind, scopeId: id, statuses, limit: 5000 }).filter((entry) => !entry.private && !isCredentialMemory(entry.content))
   }
@@ -458,7 +458,7 @@ export class DreamService {
       const moved = rehomeOps({ db: this.db, groupOf: this.deps.groupOf, ownerOf: this.deps.ownerOf, teamRoom: this.deps.teamRoom, label: (kind, scopeId) => this.label(kind, scopeId) })
       ops.push(...moved.ops.map((body, index) => ({ ...body, dreamId: id, seq: index + 1 })))
       scopes.push(...moved.scopes)
-      // Super-Worker 名下新记的条目先分拣：关于你的、某个群的、组织目录的各归各家，剩下的才当它自己的经验整理。
+      // Super-agent 名下新记的条目先分拣：关于你的、某个群的、组织目录的各归各家，剩下的才当它自己的经验整理。
       const lead = this.deps.leadBot()
       const sorted = readState<number>(this.db, SORTED_KEY, 0)
       const mine = lead === undefined ? [] : [...this.usable('bot', lead)].filter((entry) => !entry.userEdited && !entry.pinned && entry.updatedAt > sorted).sort((left, right) => left.updatedAt - right.updatedAt).slice(0, SORT_MAX)

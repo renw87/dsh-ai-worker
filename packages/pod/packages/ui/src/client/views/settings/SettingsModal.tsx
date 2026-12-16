@@ -79,7 +79,7 @@ function AutomationsPage(props: { readonly settings: PodSettings; readonly updat
       />
       {briefShown ? (
         <div className="pod-settings-body">
-          <Row label={t('每日简报')} hint={t('Super-Worker 每天把进展、需要你的事和花费发到和它的单聊')}>
+          <Row label={t('每日简报')} hint={t('Super-agent 每天把进展、需要你的事和花费发到和它的单聊')}>
             <input
               className="pod-input pod-input-time"
               type="time"

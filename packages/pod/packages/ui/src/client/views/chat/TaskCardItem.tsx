@@ -35,7 +35,7 @@ function footOf(snapshot: TaskSnapshot, bots: ReadonlyMap<string, Bot>, now: num
 }
 
 /**
- * Super-Worker 开任务时那句话下面的任务卡片：第一行是状态图标和任务名，下面是干活的 bot，最下面一行是这一步在做什么、
+ * Super-agent 开任务时那句话下面的任务卡片：第一行是状态图标和任务名，下面是干活的 bot，最下面一行是这一步在做什么、
  * 在等你什么或者什么时候更新的。点一下在右边小窗打开任务的对话。
  */
 export function TaskCardItem(props: { readonly taskId: string; readonly roomId: string }) {
