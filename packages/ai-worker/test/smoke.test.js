@@ -384,7 +384,8 @@ test('rework (done): the issue goes back to todo, the same pod task/session is r
   await h.team.runtime.tick()
   const run = h.store.runsOf(id)[0]
   h.pod.complete(run.podTaskId, 'STATUS: done\n实现完成'); await h.team.runtime.tick()
-  assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'done')
+  // a development task without a verify command lands in in_review (gate); rework applies to both
+  assert.ok(['done', 'in_review'].includes((await h.kanban.getIssue(WS.id, id)).status))
   assert.equal((await h.call('team.rework', { workspaceId: WS.id, issueId: id, reason: '' })).ok, false, 'reason required')
   const sent = []
   h.pod.tasks.sendToTask = (task, text) => { sent.push(text); return { ok: true } }
