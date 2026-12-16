@@ -123,6 +123,14 @@ export function createTools({ runtime, registry, stores, kanban, pod, workspaceR
         return { ok: true, message: '已向「' + (a.taskId) + '」的会话发送纠偏：' + p.zh }
       }),
 
+    toolDef('ai_worker_pause', '暂停或继续一个任务的 Bot 执行（保留原会话）。action=pause 暂停，action=resume 继续。',
+      { taskId: str('任务 id'), action: str('pause 或 resume'), workspacePath: str('可选：工作区路径') }, ['taskId', 'action'],
+      async (a, exec) => {
+        const store = await storeFor(exec, a.workspacePath)
+        if (!store) return { ok: false, message: '无法解析工作区' }
+        return runtime.pauseRun(store, a.taskId, a.action === 'resume')
+      }),
+
     toolDef('ai_worker_cancel', '取消一个任务正在进行的 Bot 执行（同时停止 dsh-bot 任务）。',
       { taskId: str('任务 id'), reason: str('可选：原因'), workspacePath: str('可选：工作区路径') }, ['taskId'],
       async (a, exec) => {

@@ -57,7 +57,14 @@ export function apply(ctx, rawConfig) {
   const stores = createStoreManager({ fs, shell, warn })
   const registry = new BotRegistry({ pod, stores })
   const adapter = new BotExecutionAdapter({ shell, fs, pod, kanban, log, warn })
-  const runtime = new TaskRuntime({ stores, kanban, pod, registry, adapter, log, warn, workspaceRegistry: ctx.workspaceRegistry })
+  // development gate: run a shell command inside the task worktree (objective evidence)
+  const verify = async (cwd, command, timeoutSec) => {
+    const sh = ctx.get('shell'); if (!sh) throw new Error('shell 不可用')
+    const request = { command, cwd, timeoutMs: Math.max(30, timeoutSec) * 1000, stdoutMaxBytes: 20000, stderrMaxBytes: 20000 }
+    const r = typeof sh.run === 'function' ? await sh.run(request) : await sh.execute(sh.resolve(request))
+    return { exitCode: r.exitCode, output: String(r.stdout?.text || '') + String(r.stderr?.text || '') }
+  }
+  const runtime = new TaskRuntime({ stores, kanban, pod, registry, adapter, verify, log, warn, workspaceRegistry: ctx.workspaceRegistry })
 
   // ---- RPC for the browser half ----
   const rpc = createRpc({ stores, kanban, pod, registry, runtime, workspaceRegistry: ctx.workspaceRegistry, agents: { get list() { return ctx.get('agents')?.list?.() || [] }, get currentInitiator() { return ctx.get('agents')?.currentInitiator?.() } } })

@@ -10,7 +10,7 @@
  *  Every write-back is guarded by run.status so a restart can never apply it twice.
  */
 import { isStuck, stuckReason } from './pod-status.js'
-import { parsePlan, planComment, materializePlan, REQUIREMENT_TYPE } from './plan.js'
+import { parsePlan, planComment, materializePlan, validatePlan, decisionEntry, acceptanceReport, REQUIREMENT_TYPE } from './plan.js'
 import { readFileSync, existsSync } from 'node:fs'
 import { RUN_STATUS, ACTIVE_RUN_STATUSES } from './store.js'
 /** FINISH_TO_START: a todo issue is ready when every blockedBy issue is done/canceled. */
@@ -98,6 +98,7 @@ export class TaskRuntime {
     if (!plan || !plan.subtasks.length) return { ok: false, message: '没有可执行的计划，请先重新规划' }
     const created = await materializePlan(this.kanban, store, issue, plan)
     await store.mutate((s) => { s.plans[issueId] = { ...plan, confirmedAt: nowIso(), children: created }; s.addEvent({ taskId: issueId, eventType: 'plan.confirmed', actorType: 'USER', payload: { count: created.length } }) }, false)
+    try { this.adapter.appendTeamRules?.(this.pod, '\n## 项目决策记录\n' + decisionEntry(issue, plan) + '\n') } catch (e) { /* best effort */ }
     await this.kanban.setStatus(store.ws.id, issueId, 'in_progress', { by: 'system', comment: '计划已确认，已生成 ' + created.length + ' 个子任务；子任务全部完成后本需求自动完成。' })
     return { ok: true, count: created.length, children: created }
   }
@@ -148,6 +149,50 @@ export class TaskRuntime {
       await store.mutate((s) => s.updateRun(run.id, { retroRequested: true }), false)
       await store.mutate((s) => s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.retro_requested', actorType: 'SYSTEM', payload: { kind } }), false)
     } catch (e) { /* best effort */ }
+  }
+
+  /** Review failed → create a rework task for the original developer and a re-review that waits for it.
+   *  Bounded by cfg.maxReworks per reviewed task; beyond that a human decides. */
+  async createRework(store, reviewIssue, run, findings) {
+    const cfg = store.config()
+    const parentId = reviewIssue.parentId || null
+    const siblings = await this.kanban.listIssues(store.ws.id, (i) => (parentId ? i.parentId === parentId : true) && !i.archivedAt)
+    const reworks = siblings.filter((i) => (i.labels || []).includes('返工'))
+    const round = reworks.length + 1
+    if (round > cfg.maxReworks) return { ok: false, message: '已达返工次数上限（' + cfg.maxReworks + '），请人工处理' }
+    // the developer who produced the reviewed work: the latest finished development task in this scope
+    const dev = siblings.filter((i) => i.taskType === 'development' && i.status === 'done').at(-1)
+    const reviewed = (reviewIssue.blockedBy || [])[0] ? siblings.find((i) => i.id === reviewIssue.blockedBy[0]) : null
+    const target = dev || reviewed
+    const base = target ? target.title : reviewIssue.title.replace(/^复审：|^审核[:：]?/, '')
+    const reworkTitle = '返工：' + base
+    const rereviewTitle = '复审：' + base
+    const rw = await this.kanban.createIssue(store.ws.id, {
+      title: reworkTitle, taskType: 'development', parentId, labels: ['AI 任务', '返工'], status: 'todo',
+      description: '根据代码审核意见返工。\n\n审核意见：' + (findings || '见审核报告') + '\n\n原任务：' + (target ? '[' + target.id + '] ' + target.title : '（见父任务）') + (target && target.acceptanceCriteria?.length ? '\n原验收标准：\n' + target.acceptanceCriteria.map((c) => '- ' + c).join('\n') : ''),
+      acceptanceCriteria: ['审核意见逐条处理并说明', '原有验收标准仍满足', '相关测试通过'],
+      assigneeType: 'bot', assigneeId: target ? target.assigneeId : null, assignee: target ? target.assignee : null,
+    })
+    if (!rw || !rw.ok) return { ok: false, message: '创建返工任务失败' }
+    const rr = await this.kanban.createIssue(store.ws.id, {
+      title: rereviewTitle, taskType: 'review', parentId, labels: ['AI 任务', '返工'], status: 'backlog', blockedBy: [rw.issueId],
+      description: '复审返工后的实现：重点核对上次审核意见是否逐条解决，并确认没有引入新问题。', acceptanceCriteria: ['逐条回应上次审核意见', 'VERDICT: pass 或列出剩余问题'],
+    })
+    if (rr && rr.ok) await this.kanban.updateIssue(store.ws.id, rw.issueId, { blocks: [rr.issueId] })
+    await store.mutate((s) => s.addEvent({ taskId: reviewIssue.id, runId: run.id, eventType: 'plan.rework_created', actorType: 'SYSTEM', payload: { reworkId: rw.issueId, rereviewId: rr && rr.issueId, round } }), false)
+    this.kanban.scheduleBatch?.(await this.kanban.storeOf(store.ws.id))
+    return { ok: true, round, max: cfg.maxReworks, reworkTitle, rereviewTitle }
+  }
+
+  /** Pause / resume the running bot task of an issue (same task, same session). */
+  async pauseRun(store, issueId, resume = false) {
+    const run = store.runsOf(issueId).find((r) => ACTIVE_RUN_STATUSES.has(r.status) && r.podTaskId)
+    if (!run) return { ok: false, message: '该任务当前没有正在执行的 Bot' }
+    try { this.pod.tasks.control(run.podTaskId, resume ? 'resume' : 'pause', 'ai-worker', resume ? '继续执行' : '用户暂停') } catch (e) { return { ok: false, message: String(e && e.message || e) } }
+    const issue = await this.kanban.getIssue(store.ws.id, issueId)
+    await this.kanban.setStatus(store.ws.id, issueId, resume ? 'in_progress' : 'blocked', { by: 'user', comment: resume ? '已继续执行（原会话）' : '已暂停；点「继续执行」恢复' })
+    await store.mutate((s) => s.addEvent({ taskId: issueId, runId: run.id, eventType: resume ? 'run.resumed' : 'run.paused', actorType: 'USER' }), false)
+    return { ok: true }
   }
 
   /** Re-run an issue inside its previous dsh-bot task: dsh-bot's 'retry' reopens the ended task and
@@ -459,9 +504,17 @@ export class TaskRuntime {
     const cfg = store.config()
     const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
     const result = outcome.result || { summary: outcome.error || '', files: [], assumptions: [], unverified: [], verdict: null }
-    const status = outcome.status
+    let status = outcome.status
+    let error = outcome.error || null
+    // development gate: objective evidence, not the bot's word. Runs inside the task worktree.
+    let gate = null
+    const type = issue ? (issue.taskType || 'general') : 'general'
+    if (status === RUN_STATUS.SUCCEEDED && (type === 'development' || type === 'test') && cfg.verifyCommand && run.worktreePath && typeof this.verify === 'function') {
+      try { gate = { command: cfg.verifyCommand, ...(await this.verify(run.worktreePath, cfg.verifyCommand, cfg.verifyTimeoutSec || 600)) } } catch (e) { gate = { command: cfg.verifyCommand, exitCode: -1, output: String(e && e.message || e) } }
+      if (gate.exitCode !== 0) { status = RUN_STATUS.FAILED; error = '开发门禁未通过（' + cfg.verifyCommand + ' exit ' + gate.exitCode + '）' }
+    }
     await store.mutate((s) => {
-      s.updateRun(run.id, { status, finishedAt: nowIso(), result, error: outcome.error || null, podStatus: outcome.podStatus || null })
+      s.updateRun(run.id, { status, finishedAt: nowIso(), result, error, podStatus: outcome.podStatus || null, ...(gate ? { gate } : {}) })
       s.addStep(run.id, status === RUN_STATUS.SUCCEEDED ? '交付' : '结束：' + status, status === RUN_STATUS.SUCCEEDED ? 'done' : 'failed', firstLine(result.summary, 200))
       s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.' + status.toLowerCase(), actorType: 'BOT', actorId: run.botId, payload: { error: outcome.error || null, files: result.files } })
     })
@@ -479,6 +532,8 @@ export class TaskRuntime {
     const head = firstLine(result.summary, 140)
     const ref = (await store.artifactsOf(issue.id)).at(-1)?.uri
     const withRef = (t) => t + (ref ? '（详见 ' + ref + '）' : '')
+    let ref2 = null
+    const withRef2 = (t) => t + (ref2 ? '（验收报告 ' + ref2 + '）' : '')
 
     if (status === RUN_STATUS.SUCCEEDED && (issue.taskType || 'general') === REQUIREMENT_TYPE) {
       // planning finished: store the plan and hand it to the human (clarify / confirm)
@@ -487,7 +542,17 @@ export class TaskRuntime {
         await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('规划失败：主 bot 没有给出可解析的计划') + '；点「重新规划」重试。' })
         return
       }
-      await store.mutate((s) => { s.plans[issue.id] = { ...plan, runId: run.id, createdAt: nowIso() } })
+      if (!plan.clarify.length) {
+        const problems = validatePlan(plan)
+        if (problems.length) {
+          const again = !store.state.plans?.[issue.id]?.gateRetried
+          await store.mutate((s) => { s.plans[issue.id] = { ...plan, runId: run.id, createdAt: nowIso(), gateRetried: true, problems } }, false)
+          await this.kanban.comment(run.workspaceId, issue.id, 'ai-worker', '【计划未通过门禁】' + problems.join('；') + (again ? '。已退回主 bot 重新规划。' : '。已退回一次仍不合格，请人工处理或重新规划。'))
+          if (again) { await this.kanban.setStatus(run.workspaceId, issue.id, 'todo', { by: 'system', resetRun: true }); return }
+          await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: '计划两次未通过门禁，请人工处理或重新规划。' }); return
+        }
+      }
+      await store.mutate((s) => { s.plans[issue.id] = { ...plan, runId: run.id, createdAt: nowIso(), gateRetried: store.state.plans?.[issue.id]?.gateRetried || false } })
       await this.kanban.comment(run.workspaceId, issue.id, 'ai-worker', planComment(plan))
       await this.kanban.setStatus(run.workspaceId, issue.id, plan.clarify.length ? 'blocked' : 'in_review', { by: 'system', comment: plan.clarify.length ? '待澄清：请在评论中回答主 bot 的问题，然后移回「待认领」' : '待确认计划：请在任务详情中确认（生成子任务）或重新规划' })
       return
@@ -497,12 +562,26 @@ export class TaskRuntime {
       // a failed code review needs a human decision (rework is coordinated by the lead bot / user)
       if (issue.taskType === 'review' && result.verdict === 'fail') {
         await this.requestRetro(store, run, '审核不通过', head)
-        await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('审核未通过: ' + (head || '见审核报告')) + '；请决定返工方式（在 dsh-bot 中让主管安排返工，或在这里重试）' })
+        const findings = String(result.summary || '').split('\n').map((l) => l.trim()).filter((l) => l && !/^(STATUS|VERDICT):/i.test(l)).join('\n')
+        const rework = await this.createRework(store, issue, run, findings || head)
+        if (rework.ok) {
+          await this.kanban.setStatus(run.workspaceId, issue.id, 'done', { by: 'system', comment: withRef('审核未通过: ' + (head || '见审核报告')) + '。已自动创建返工任务「' + rework.reworkTitle + '」与复审任务「' + rework.rereviewTitle + '」（第 ' + rework.round + ' 次返工，上限 ' + rework.max + '）。' })
+        } else {
+          await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('审核未通过: ' + (head || '见审核报告')) + '；' + rework.message })
+        }
         if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
         return
       }
+      // acceptance report: criteria, evidence, gate result, deliverables
+      try {
+        const review = (await this.kanban.listIssues(run.workspaceId, (i) => i.taskType === 'review' && (i.blockedBy || []).includes(issue.id) && i.status === 'done' && !i.archivedAt)).at(-1)
+        const reviewText = review ? (review.title + '：' + ((review.comments || []).at(-1)?.text || '')) : null
+        const text = acceptanceReport({ issue, run, result, review: reviewText, gate, artifacts: store.artifactsOf(issue.id).filter((a) => a.type !== 'ACCEPTANCE') })
+        const uri = await this.adapter.writeReport(ws, issue.id + '-acceptance-run' + run.attempt + '.md', text)
+        if (uri) { await store.mutate((s) => s.addArtifact({ taskId: issue.id, runId: run.id, type: 'ACCEPTANCE', name: issue.title + ' · 验收报告 #' + run.attempt, uri, botId: run.botId }), false); ref2 = uri }
+      } catch (e) { /* best effort */ }
       const human = cfg.approvalMode === 'human' && (issue.taskType === 'development' || issue.taskType === 'design')
-      await this.kanban.setStatus(run.workspaceId, issue.id, human ? 'in_review' : 'done', { by: 'system', comment: withRef('完成: ' + (head || '已交付')) + (run.branch ? '，分支 ' + run.branch : '') })
+      await this.kanban.setStatus(run.workspaceId, issue.id, human ? 'in_review' : 'done', { by: 'system', comment: withRef2(withRef('完成: ' + (head || '已交付'))) + (run.branch ? '，分支 ' + run.branch : '') })
       // worktree no longer needed on success (the branch stays); keep it on failure for debugging
       if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
     } else if (status === RUN_STATUS.FAILED && isStuck(result.summary)) {
@@ -516,7 +595,7 @@ export class TaskRuntime {
       const base = Number(cfg.retryBackoffSec) || 0
       const delaySec = base <= 0 ? 0 : base * (run.attempt <= 1 ? 1 : run.attempt === 2 ? 4 : 8)
       if (retry) await store.mutate((s) => s.updateRun(run.id, { retryNotBefore: new Date(Date.now() + delaySec * 1000).toISOString() }), false)
-      await this.kanban.setStatus(run.workspaceId, issue.id, retry ? 'todo' : 'blocked', { by: 'system', resetRun: true, comment: withRef('失败（第 ' + run.attempt + ' 次）: ' + (head || outcome.error || '未知原因')) + (retry ? (delaySec > 0 ? '，' + (delaySec >= 60 ? Math.round(delaySec / 60) + ' 分钟' : delaySec + ' 秒') + '后自动重试' : '，将自动重试') : '，已达最大重试次数，请人工处理') })
+      await this.kanban.setStatus(run.workspaceId, issue.id, retry ? 'todo' : 'blocked', { by: 'system', resetRun: true, comment: withRef('失败（第 ' + run.attempt + ' 次）: ' + (error || head || '未知原因')) + (retry ? (delaySec > 0 ? '，' + (delaySec >= 60 ? Math.round(delaySec / 60) + ' 分钟' : delaySec + ' 秒') + '后自动重试' : '，将自动重试') : '，已达最大重试次数，请人工处理') })
       // the pod task may still be alive (e.g. lease expiry): stop it so no orphan session remains
       try { this.adapter.cancel(run, '执行失败，取消旧任务') } catch (e) {}
     } else if (status === RUN_STATUS.CANCELLED) {

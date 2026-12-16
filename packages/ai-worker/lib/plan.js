@@ -98,3 +98,27 @@ export async function materializePlan(kanban, store, issue, plan) {
   for (const t of plan.subtasks) { const id = byKey[t.key]; if (id && !t.dependsOn.some((k) => byKey[k])) await kanban.setStatus(wsId, id, 'todo', { by: 'system', comment: '计划已确认，开始执行' }) }
   return Object.entries(byKey).map(([key, issueId]) => ({ key, issueId }))
 }
+
+/** Plan gate: a plan is executable only when every subtask can be verified. Returns problem strings. */
+export function validatePlan(plan) {
+  const problems = []
+  if (!plan.subtasks.length) problems.push('没有任何子任务')
+  if (plan.subtasks.length > 12) problems.push('子任务超过 12 个，请按阶段拆分')
+  for (const t of plan.subtasks) if (!t.acceptance.length) problems.push('子任务「' + t.title + '」缺少可判定的验收标准')
+  return problems
+}
+
+/** A decision-log entry appended to the team rules when a plan is confirmed. */
+export function decisionEntry(issue, plan) {
+  return ['- [' + new Date().toISOString().slice(0, 10) + '] 需求「' + issue.title + '」：' + (plan.goal || ''), ...plan.suggestions.map((s) => '  - 建议：' + s)].join('\n')
+}
+
+/** Acceptance report (Markdown) for a finished task. */
+export function acceptanceReport({ issue, run, result, review, gate, artifacts }) {
+  const section = (name) => { const m = String(result?.summary || '').match(new RegExp('##\\s*' + name + '[^\\n]*\\n([\\s\\S]*?)(?=\\n##\\s|$)')); return m ? m[1].trim() : null }
+  const lines = ['# 验收报告 · ' + issue.title, '', '- 任务: ' + issue.id + '  · 岗位: ' + (run.botName || run.botId) + '  · 第 ' + run.attempt + ' 次执行', '- 时间: ' + new Date().toISOString(), '', '## 验收标准', ...(issue.acceptanceCriteria || []).map((c) => '- [x] ' + c + '（由 Bot 汇报覆盖）'), '', '## Bot 汇报', String(result?.summary || '').split('\n').slice(0, 8).join('\n'), '']
+  const ev = section('验证证据'); lines.push('## 验证证据', ev || '（报告未提供）', '')
+  lines.push('## 开发门禁（AI Worker 自动执行）', gate ? (gate.exitCode === 0 ? '通过（' + (gate.command || '') + '）' : '未通过（exit ' + gate.exitCode + '）\n\n' + '```' + '\n' + String(gate.output || '').slice(-1500) + '\n' + '```') : '未配置（在工作区设置 verifyCommand 启用，例如 pnpm test）', '')
+  lines.push('## 审核结论', review || '（本任务不涉及）', '', '## 交付物', ...(artifacts || []).map((a) => '- ' + a.name + ' → ' + a.uri), '', '## 结论', gate && gate.exitCode !== 0 ? '不通过' : '通过（待人工复核）')
+  return lines.join('\n') + '\n'
+}

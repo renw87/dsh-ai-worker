@@ -47,6 +47,19 @@ export const DEFAULT_TEAM_RULES = [
   '',
   '## 本项目（由团队在实际工作中补充）',
 ]
+/** Append a lesson / decision to the team rules (keeps a single "## 项目决策记录" section). */
+export function appendTeamRules(pod, text) {
+  const p = teamRulesPath(pod)
+  try {
+    readTeamRules(pod)
+    const cur = readFileSync(p, 'utf8')
+    const m = cur.match(/## 项目决策记录\n/)
+    const next = m ? cur.replace(/## 项目决策记录\n/, '## 项目决策记录\n' + text.replace(/^## 项目决策记录\n/, '')) : cur.replace(/\n## 本项目/, text.replace(/^## 项目决策记录\n/, '').replace(/\n$/, '') + '\n\n## 项目决策记录\n' + text.replace(/^## 项目决策记录\n/, '') + '\n\n## 本项目')
+    writeFileSync(p, next)
+    return true
+  } catch (e) { return false }
+}
+
 /** Read the team rules (creating the default file on first use). */
 export function readTeamRules(pod) {
   const p = teamRulesPath(pod)

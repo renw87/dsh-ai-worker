@@ -38,6 +38,11 @@ export const DEFAULT_CONFIG = Object.freeze({
    * no progress) is considered lost and failed; dsh-bot's own recovery owns sessions */
   leaseSec: 300,
   maxAttempts: 3,
+  /** development gate: shell command run by AI Worker inside the task worktree after a dev/test task reports done; empty = off */
+  verifyCommand: '',
+  verifyTimeoutSec: 600,
+  /** review fail → automatic rework tasks per reviewed task before a human is needed */
+  maxReworks: 2,
   /** base back-off (seconds) before retrying a failed run; scaled by attempt (1×, 2×, 4×) */
   retryBackoffSec: 60,
   /** 'auto': bot-reviewed tasks go straight to done. 'human': they land in in_review. */

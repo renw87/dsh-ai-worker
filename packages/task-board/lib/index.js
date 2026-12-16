@@ -18,6 +18,7 @@ export function apply(ctx) {
       { name: 'AI 任务', color: '#1687f8' },
       { name: '前端', color: '#22b889' },
       { name: '后端', color: '#e8833a' },
+      { name: '返工', color: '#f34e52' },
     ]
     const MAX_RETRIES = 3
     const DEFAULT_LABEL_COLOR = '#8a94a6'

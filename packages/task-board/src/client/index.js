@@ -1075,7 +1075,47 @@ function apply(ctx) {
       )
     }
 
-    // [ai-worker extension] talk to the AI Worker host (plan confirmation) from the board
+    // [ai-worker extension] AI Worker execution settings (approval, concurrency, retries, development gate, rework)
+function WorkerSettingsModal({ workspaceId, onClose, onMessage }) {
+const [cfg, setCfg] = React.useState(null)
+const [saving, setSaving] = React.useState(false)
+const [err, setErr] = React.useState('')
+React.useEffect(() => { void callWorker('team.getState', { workspaceId }).then((r) => { if (r && r.ok && r.state) setCfg({ ...r.state.config }); else setErr((r && r.message) || '读取设置失败') }) }, [workspaceId])
+const set = (k, v) => setCfg((c) => ({ ...c, [k]: v }))
+const save = async () => {
+setSaving(true)
+const r = await callWorker('team.setConfig', { workspaceId, patch: cfg })
+setSaving(false)
+if (r && r.ok) { onMessage('执行设置已保存'); onClose() } else setErr((r && r.message) || '保存失败')
+}
+if (!cfg && !err) return el('div', { className: 'kb-modal' }, el('div', { className: 'kb-modal-box' }, el('div', { className: 'kb-muted' }, '读取中…')))
+const field = (label, control, hint) => el('div', { className: 'kb-field', style: { marginTop: 10 } }, el('label', null, label), control, hint ? el('div', { className: 'kb-muted', style: { fontSize: 12, marginTop: 4 } }, hint) : null)
+const num = (k, min, max) => el('input', { type: 'number', min, max, value: cfg ? cfg[k] : '', onChange: (e) => set(k, Number(e.target.value)) })
+return el('div', { className: 'kb-modal', onClick: () => onClose() },
+el('div', { className: 'kb-modal-box kb-modal-wide', onClick: (e) => e.stopPropagation() },
+el('div', { className: 'kb-modal-head' }, el('h3', null, 'AI Worker 执行设置'), el('div', { className: 'kb-spacer' }), el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => onClose() }, '✕')),
+err ? el('div', { className: 'kb-banner' }, err) : null,
+field('验收方式', el('select', { value: cfg ? cfg.approvalMode : 'auto', disabled: !cfg, onChange: (e) => set('approvalMode', e.target.value) }, el('option', { value: 'auto' }, '自动：Bot 交付并通过门禁即完成'), el('option', { value: 'human' }, '人工：开发/设计任务交付后进入待验收')), '验收报告会随每次交付生成，人工验收时请查看。'),
+el('div', { style: { display: 'flex', gap: 10 } },
+field('全局并发', num('globalConcurrency', 1, 16), '同时执行的任务数上限'),
+field('每个 Bot 并发', el('input', { type: 'number', min: 1, max: 4, value: cfg && cfg.botMaxConcurrency ? (cfg.botMaxConcurrency['*'] ?? 2) : '', onChange: (e) => set('botMaxConcurrency', { ...(cfg.botMaxConcurrency || {}), '*': Number(e.target.value) }) }), '单个 Bot 同时执行的任务数'),
+),
+el('div', { style: { display: 'flex', gap: 10 } },
+field('最大尝试次数', num('maxAttempts', 1, 6), '失败后的总尝试次数，超过后受阻等待人工'),
+field('重试退避（秒）', num('retryBackoffSec', 0, 3600), '第 n 次重试前等待：基数 × 1/4/8'),
+),
+field('开发门禁命令（可选）', el('input', { type: 'text', value: cfg ? cfg.verifyCommand : '', placeholder: '例如 pnpm test 或 npm run lint', onChange: (e) => set('verifyCommand', e.target.value) }), '开发/测试任务汇报完成后，AI Worker 会在该任务的 worktree 中自动运行此命令；不通过不算完成（按失败重试）。留空则关闭。'),
+field('门禁超时（秒）', num('verifyTimeoutSec', 30, 3600)),
+field('自动返工上限', num('maxReworks', 0, 5), '代码审核不通过时自动创建返工 + 复审任务，超过次数后交给人工'),
+el('div', { style: { display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 16 } },
+el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => onClose() }, '取消'),
+el('button', { className: 'kb-btn kb-btn-primary', disabled: saving || !cfg, onClick: () => { void save() } }, saving ? '保存中…' : '保存'),
+),
+),
+)
+}
+
+// [ai-worker extension] talk to the AI Worker host (plan confirmation) from the board
 async function callWorker(method, args) {
   try {
     const res = await fetch(new URL('dsh-ai-worker', document.baseURI).toString(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, args: args || null }) })
@@ -1393,6 +1433,7 @@ function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, se
       const [filter, setFilter] = React.useState({ status: '', priority: '', label: '' })
       const [showFilter, setShowFilter] = React.useState(false)
       const [showAdd, setShowAdd] = React.useState(false)
+const [showCfg, setShowCfg] = React.useState(false)
       const [addStatus, setAddStatus] = React.useState('backlog')
       const [addTitle, setAddTitle] = React.useState('')
       const [addDesc, setAddDesc] = React.useState('')
@@ -2167,6 +2208,7 @@ function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, se
                 el('div', { className: 'kb-auto-hint' }, '开启后每隔设定间隔自动检索工作区存在的待执行任务并派发 executor；并发数=同时运行的执行 agent 数（仅 git 工作区生效，非 git 自动串行）；推理强度与模型同时作用于执行与验收子 agent。'),
               ) : null,
             ),
+            el('button', { className: 'kb-btn kb-btn-ghost', disabled: !selWs, onClick: () => setShowCfg(true), title: 'AI Worker 执行设置：验收方式、并发、重试、开发门禁、返工上限' }, '⚙ 执行设置'),
             el('button', { className: 'kb-btn kb-btn-primary', disabled: !selWs, onClick: () => { setAddStatus('backlog'); setShowAdd(true) }, title: '新建 (C)' }, '＋ 新建需求'),
             el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => setOpen(false) }, '✕'),
           ),
@@ -2252,6 +2294,7 @@ function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, se
           el(ContextMenuView, { ctxMenu, issueById, state, selWs, moveIssue, act, closeMenu: () => setCtxMenu(null), setSub: (sub) => setCtxMenu(m => m ? { ...m, sub } : m), openDetail: setDetailId, sessionsSvc, workspacesSvc, closeBoard: () => setOpen(false) }),
           el(AddIssueModalView, { key: showAdd ? 'add-open' : 'add-closed', showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, createIssue, closeAdd: () => setShowAdd(false), addLabel }),
           el(WorkspacePickerModalView, { wsPicker, wsGo, wsSelectFrom, closeWs: () => setWsPicker(null) }),
+showCfg && selWs ? el(WorkerSettingsModal, { key: 'worker-cfg', workspaceId: selWs.id, onClose: () => setShowCfg(false), onMessage: (m) => setMsg(m) }) : null,
           detail ? el(DetailView, { detail, state, issues, issueById, statusLabel, selWs, act, closeDetail: () => setDetailId(null), openDetail: setDetailId, addLabel, deleteLabel }) : null,
           confirmDel ? el('div', { className: 'kb-modal', onClick: () => setConfirmDel(null) },
             el('div', { className: 'kb-modal-box', onClick: (e) => e.stopPropagation() },
