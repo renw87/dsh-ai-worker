@@ -81,7 +81,10 @@ export function apply(ctx, rawConfig) {
   function bindServices() {
     if (!boundKanban && live(ctx, 'kanban')) {
       try {
-        kanban.setExternalExecutor((req) => runtime.consider(req.workspaceId, req.issueId))
+        // callable executor + onComment: human comments on an executing task reach its bot session
+        const executor = (req) => runtime.consider(req.workspaceId, req.issueId)
+        executor.onComment = (workspaceId, issueId, text) => runtime.onIssueComment(workspaceId, issueId, text)
+        kanban.setExternalExecutor(executor)
         boundKanban = true
         log('已接入任务看板执行器钩子')
       } catch (e) { warn('bind kanban failed', e) }

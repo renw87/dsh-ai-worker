@@ -178,7 +178,7 @@ export class BotExecutionAdapter {
     if (worktree) {
       lines.push('', '工作目录（重要）: ' + worktree.path,
         worktree.detached ? '这是从分支 ' + worktree.branch + ' 检出的只读审核副本，不要提交修改。' : '这是为本次任务创建的独立 git worktree，任务分支为 ' + worktree.branch + '，请只在该分支上提交。',
-        '你的会话默认目录不是代码仓库：所有命令请使用 git -C ' + worktree.path + ' 或先 cd ' + worktree.path + '；文件路径请写绝对路径。不要修改主工作区 ' + ws.path + '。',
+        '你的会话默认目录不是代码仓库：所有命令请使用 git -C ' + worktree.path + ' 或先 cd ' + worktree.path + '；文件路径请写绝对路径。不要修改主工作区 ' + ws.path + '，尤其不要在主工作区执行 git commit / git push：所有提交只能发生在任务分支 ' + worktree.branch + ' 上（先 cd 到 worktree 再执行 git）。',
       worktree.detached ? '' : '这是新检出的 worktree，没有安装依赖：需要构建或运行测试时先在該目录执行依赖安装（Node 项目通常为 pnpm install --frozen-lockfile 或 npm ci），安装失败时把它写进「未验证项」。')
     } else if (type === 'development' || type === 'test') {
       // no git worktree (not a git workspace, or isolation off): code is still changed, inside the workspace itself

@@ -347,3 +347,17 @@ test('pause / resume keeps the same bot task and session', async () => {
   assert.ok(r.ok); assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'in_progress')
   assert.equal(h.store.runsOf(id).length, 1, 'same run, same pod task')
 })
+
+test('a human comment on an issue is forwarded into the executing bot session', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const sent = []
+  h.pod.tasks.sendToTask = (task, text) => { sent.push(text); return { ok: true } }
+  const board = h.routes.find((r) => r.path === '/dsh-task-board').handler
+  const callBoard = async (method, args) => { let out; const res = { setHeader() {}, writeHead() {}, end: (b) => { out = JSON.parse(b) } }; const req = Readable.from([Buffer.from(JSON.stringify({ method, args }))]); req.method = 'POST'; await board(req, res); return out }
+  const out = await callBoard('kanban.addComment', { workspaceId: WS.id, id, text: '请顺便补上空值测试' })
+  assert.equal(out.ok, true); assert.ok(out.message.includes('转达'), out.message)
+  assert.equal(sent.length, 1); assert.ok(sent[0].includes('请顺便补上空值测试'))
+  assert.ok(h.store.state.events.some((e) => e.eventType === 'run.user_comment'))
+})

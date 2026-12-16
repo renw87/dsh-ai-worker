@@ -189,6 +189,20 @@ export class TaskRuntime {
     return { ok: true, round, max: cfg.maxReworks, reworkTitle, rereviewTitle }
   }
 
+  /** A human commented on an issue: forward it into the executing bot's session (same session, like steer). */
+  async onIssueComment(workspaceId, issueId, text) {
+    const store = this.stores.all().find((s) => s.ws.id === workspaceId) || (workspaceId ? await this.stores.storeOf({ id: workspaceId }) : null)
+    if (!store || !store.state) return { delivered: false }
+    const run = store.runsOf(issueId).find((x) => ACTIVE_RUN_STATUSES.has(x.status) && x.podTaskId)
+    if (!run || !this.pod || !this.pod.tasks) return { delivered: false }
+    const task = this.pod.tasks.get(run.podTaskId)
+    if (!task || task.endedAt) return { delivered: false }
+    const sent = this.pod.tasks.sendToTask(task, '[看板评论 · ' + issueId + '] ' + text, { kind: 'user' })
+    if (!sent || sent.ok === false) return { delivered: false }
+    await store.mutate((s) => s.addEvent({ taskId: issueId, runId: run.id, eventType: 'run.user_comment', actorType: 'USER', payload: { text: String(text).slice(0, 200) } }), false)
+    return { delivered: true }
+  }
+
   /** Pause / resume the running bot task of an issue (same task, same session). */
   async pauseRun(store, issueId, resume = false) {
     const run = store.runsOf(issueId).find((r) => ACTIVE_RUN_STATUSES.has(r.status) && r.podTaskId)
