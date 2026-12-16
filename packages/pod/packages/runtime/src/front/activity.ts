@@ -12,7 +12,7 @@ export interface ActivityDeps {
   readonly roomTitle: (roomId: string | null) => string
 }
 
-/** 开着的任务：Super-agent 看全部，成员看自己的（加上这一批涉及的聊天室里的）。 */
+/** 开着的任务：Super-Worker 看全部，成员看自己的（加上这一批涉及的聊天室里的）。 */
 export class FrontActivity {
   private readonly deps: ActivityDeps
 

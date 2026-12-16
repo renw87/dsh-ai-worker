@@ -39,7 +39,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
   }
 
   const handlers = {
-    // 主 bot 原生编排：投喂需求给 Super-agent，由它建队执行
+    // 主 bot 原生编排：投喂需求给 Super-Worker，由它建队执行
     'team.submitRequirement': async (args) => {
       if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用' }
       const title = String((args && args.title) || '').trim()

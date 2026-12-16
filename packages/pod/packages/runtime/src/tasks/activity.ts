@@ -67,7 +67,7 @@ function treeOf(deps: ActivityDeps, roomId: string | null, snapshot: TaskSnapsho
 
 /**
  * 这件事怎么开始的：任务自己的动态里是“创建了任务”；群里、单聊里是交代它的那句话
- * （你说的原话；Super-agent、组长转来的是交代的第一行，没有就是任务名）。
+ * （你说的原话；Super-Worker、组长转来的是交代的第一行，没有就是任务名）。
  */
 function startOf(deps: ActivityDeps, tree: Tree, own: boolean): Head {
   const { root } = tree

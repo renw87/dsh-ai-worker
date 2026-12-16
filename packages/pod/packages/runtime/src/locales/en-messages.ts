@@ -134,7 +134,7 @@ export const RUNTIME_EN_MESSAGES: Readonly<Record<string, string>> = {
   '缺少 bot 的 id': 'Missing bot id',
   '颜色要写成 #RRGGBB': 'Colors must be written as #RRGGBB',
   '修改了{changes}': 'Changed {changes}',
-  'Super-agent 不能归档': "Super-agent can't be archived",
+  'Super-Worker 不能归档': "Super-Worker can't be archived",
   '回收站里没有这个 bot': "This bot isn't in the trash",
   '要写明 bot 和版本号': 'Specify the bot and the version number',
   '没有第 {version} 版': 'There is no version {version}',

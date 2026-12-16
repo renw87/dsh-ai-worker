@@ -18,7 +18,7 @@ export interface Room {
   readonly taskId: string | null
   /** 群的组长：群里没点名的话先给它。建群时定、群详情里能换；任务群（负责的 bot）、正式团队（团队组长）和单聊是 null。 */
   readonly leadBotId: string | null
-  /** 单聊：同一个 bot 可以按话题开多个单聊。普通群：这个群管什么，Super-agent 交活时按它找对口的群。 */
+  /** 单聊：同一个 bot 可以按话题开多个单聊。普通群：这个群管什么，Super-Worker 交活时按它找对口的群。 */
   readonly topic: string
   readonly pinned: boolean
   /** 无痕单聊：不提取记忆。 */
@@ -136,7 +136,7 @@ export function autoGroupName(names: readonly string[]): string {
 }
 
 /** 群里不认得主管现在的名字时，这些叫法也指主管。 */
-export const LEAD_ALIASES: readonly string[] = ['Super-agent', '主管', '管理员']
+export const LEAD_ALIASES: readonly string[] = ['Super-Worker', '主管', '管理员']
 
 /** 用户说一句话以后，bot 之间在群里最多互相点名几次；到了就先把结论回给用户。 */
 export const BOT_CALL_LIMIT = 6

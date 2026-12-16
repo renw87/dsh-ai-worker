@@ -85,8 +85,8 @@ export const RUNTIME_EN_MEMORY: Readonly<Record<string, string>> = {
   '旧团队的约定，并进{place}': 'An agreement from an old team; merged into {place}',
   '任务里记的，分到群和 bot 名下': 'Saved during tasks; moved to groups and bots',
   '旧团队的，并进群': 'From old teams; merged into groups',
-  'Super-agent 不记细节，归到{place}；不是你亲口说的，等你确认': "Super-agent doesn't keep details; moved to {place}. Not said by you, so it waits for you to confirm",
-  'Super-agent 不记细节，归到{place}': "Super-agent doesn't keep details; moved to {place}",
+  'Super-Worker 不记细节，归到{place}；不是你亲口说的，等你确认': "Super-Worker doesn't keep details; moved to {place}. Not said by you, so it waits for you to confirm",
+  'Super-Worker 不记细节，归到{place}': "Super-Worker doesn't keep details; moved to {place}",
   // 问题和选项。
   '「{old}」是你亲手写的，后来又有一条说法不一样：「{fresh}」。以哪条为准？': 'You wrote “{old}”, and a later statement says something different: “{fresh}”. Which one stands?',
   '「{old}」是你说的，后来又有一条说法不一样：「{fresh}」。以哪条为准？': 'You said “{old}”, and a later statement says something different: “{fresh}”. Which one stands?',

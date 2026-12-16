@@ -1,5 +1,5 @@
 /**
- * 任务对话：主对话里 Super-agent 那句话下面的任务卡片、转告下面的任务记号，点卡片和记号打开的右边小窗。
+ * 任务对话：主对话里 Super-Worker 那句话下面的任务卡片、转告下面的任务记号，点卡片和记号打开的右边小窗。
  */
 export const V13_CSS = `
 .pod-app { --pod-working: var(--dsw-alias-link, #4d6bfe); }

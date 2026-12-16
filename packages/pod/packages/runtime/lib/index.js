@@ -1,6 +1,6 @@
-import { $ as datedNoteLines, $t as classifyEnter, A as seedText, An as textUnits, At as triggerSource, B as worthSummary, Bn as BOT_COLOR_SCHEME, Bt as localDate, C as validatePlan, Cn as readStringArray, Ct as looksInjected, D as leadSeedPatch, Dn as fnv1a, Dt as nextTriggerAt, E as leadSeed, En as estimateTokens, Et as describeTrigger, F as summarizeRun, Fn as languageOf, Ft as parseCron, G as describeDoc, Gn as BOT_ICON_SET, Gt as CARD_AUTOCOMPLETE, H as botPreset, Hn as pickBotColor, Ht as parseLocalTime, I as withCall, In as resolveLanguage, It as weeklyCron, J as EMPTY_PAGE_DOC, Jn as hasAvatar, Jt as SECRET_FIELD_PATTERNS, K as mapBlocks, Kn as assignBotIcons, Kt as CARD_FIELD_PATTERNS, L as withPlan, Ln as setLanguage, Lt as formatLocal, M as readPlan, Mn as addEnglish, Mt as describeCron, N as startProgress, Nn as currentLanguage, Nt as everyCron, O as withLanguage, On as isRecord, Ot as readTriggerSpec, P as stopThinking, Pn as intlLocale, Pt as nextCronRun, Q as NOTE_BODY_MAX, Qn as takenIcons, Qt as classifyClick, R as withResult, Rn as t, Rt as inDailyRange, S as readySubtasks, Sn as readString, St as isCorrection, T as composePersona, Tn as charLength, U as allBlocks, Un as readableBotColor, Ut as wallClock, V as BOT_PRESETS, Vn as isBotColor, Vt as nextOffPeak, W as compactDoc, Wn as BOT_ICONS, Wt as zonedTime, X as POSTER_DIMENSIONS, Xn as isAvatarImage, Xt as TAB_IDLE_MS, Y as PAGE_ACCENTS, Yn as iconAvatar, Yt as SITE_GAP_MS, Z as EMPTY_DREAM_STATS, Zn as pickBotIcon, Zt as checkFill, _ as isPrivateHost, _n as readBool, _t as sameMemory, a as normalizeSettings, an as maskSecrets, at as quoteIn, b as intersectProfiles, bn as readInt, bt as computeScorecard, c as OWNER, cn as botConfig, d as groupNameMax, dn as parseModelChoice, dt as MEMORY_TYPES, en as exfiltrationHits, et as dreamChanges, f as isTemporaryRoom, fn as validateDraft, ft as MEMORY_TYPE_LABELS, g as checkUrl, gn as asRecord$1, gt as retentionScore, h as addressToUrl, hn as ok$1, ht as isInstructionLike, i as applySettingsPatch, in as tabOwnerLabel, it as noteLines, j as seedVersionOf, jn as truncate, jt as dailyCron, k as seedLatest, kn as oneLine, kt as recurring, l as autoGroupName, ln as botLabel, lt as CORE_LABELS, m as uploadNote$1, mn as fail$1, mt as isCredentialMemory, n as EMPTY_SIDEBAR, nn as sameUrl, nt as noteBody, o as LEAD_ALIASES, on as EMPTY_CARD, ot as undated, p as shortGroupName, pn as validatePatch, pt as admitMemory, q as parsePageDoc, qn as guessBotIcon, qt as SECRET_AUTOCOMPLETE, r as parseSidebarPrefs, rn as siteKey, rt as noteIndexLine, s as MESSAGE_MAX, sn as TOOL_PROFILES, st as ALWAYS_LIMITS, t as teamTemplates, tn as privateFragments, tt as dreamHold, u as botCallsSinceOwner, un as describeConfigChange, ut as CORE_LIMITS, v as siteModeFor, vn as readEnum, vt as EVOLUTION_LABELS, w as LEAD_PERSONA, wn as readText, wt as skillName, x as parsePlan$1, xn as readObject, xt as hasScript, y as affectedByAssumption, yn as readId, yt as clearlyWorse, z as withThought, zn as tc, zt as isDeepSeekPeak } from "./src-DrEP79sI.js";
+import { $ as datedNoteLines, $t as classifyEnter, A as seedText, An as textUnits, At as triggerSource, B as worthSummary, Bn as BOT_COLOR_SCHEME, Bt as localDate, C as validatePlan, Cn as readStringArray, Ct as looksInjected, D as leadSeedPatch, Dn as fnv1a, Dt as nextTriggerAt, E as leadSeed, En as estimateTokens, Et as describeTrigger, F as summarizeRun, Fn as languageOf, Ft as parseCron, G as describeDoc, Gn as BOT_ICON_SET, Gt as CARD_AUTOCOMPLETE, H as botPreset, Hn as pickBotColor, Ht as parseLocalTime, I as withCall, In as resolveLanguage, It as weeklyCron, J as EMPTY_PAGE_DOC, Jn as hasAvatar, Jt as SECRET_FIELD_PATTERNS, K as mapBlocks, Kn as assignBotIcons, Kt as CARD_FIELD_PATTERNS, L as withPlan, Ln as setLanguage, Lt as formatLocal, M as readPlan, Mn as addEnglish, Mt as describeCron, N as startProgress, Nn as currentLanguage, Nt as everyCron, O as withLanguage, On as isRecord, Ot as readTriggerSpec, P as stopThinking, Pn as intlLocale, Pt as nextCronRun, Q as NOTE_BODY_MAX, Qn as takenIcons, Qt as classifyClick, R as withResult, Rn as t, Rt as inDailyRange, S as readySubtasks, Sn as readString, St as isCorrection, T as composePersona, Tn as charLength, U as allBlocks, Un as readableBotColor, Ut as wallClock, V as BOT_PRESETS, Vn as isBotColor, Vt as nextOffPeak, W as compactDoc, Wn as BOT_ICONS, Wt as zonedTime, X as POSTER_DIMENSIONS, Xn as isAvatarImage, Xt as TAB_IDLE_MS, Y as PAGE_ACCENTS, Yn as iconAvatar, Yt as SITE_GAP_MS, Z as EMPTY_DREAM_STATS, Zn as pickBotIcon, Zt as checkFill, _ as isPrivateHost, _n as readBool, _t as sameMemory, a as normalizeSettings, an as maskSecrets, at as quoteIn, b as intersectProfiles, bn as readInt, bt as computeScorecard, c as OWNER, cn as botConfig, d as groupNameMax, dn as parseModelChoice, dt as MEMORY_TYPES, en as exfiltrationHits, et as dreamChanges, f as isTemporaryRoom, fn as validateDraft, ft as MEMORY_TYPE_LABELS, g as checkUrl, gn as asRecord$1, gt as retentionScore, h as addressToUrl, hn as ok$1, ht as isInstructionLike, i as applySettingsPatch, in as tabOwnerLabel, it as noteLines, j as seedVersionOf, jn as truncate, jt as dailyCron, k as seedLatest, kn as oneLine, kt as recurring, l as autoGroupName, ln as botLabel, lt as CORE_LABELS, m as uploadNote$1, mn as fail$1, mt as isCredentialMemory, n as EMPTY_SIDEBAR, nn as sameUrl, nt as noteBody, o as LEAD_ALIASES, on as EMPTY_CARD, ot as undated, p as shortGroupName, pn as validatePatch, pt as admitMemory, q as parsePageDoc, qn as guessBotIcon, qt as SECRET_AUTOCOMPLETE, r as parseSidebarPrefs, rn as siteKey, rt as noteIndexLine, s as MESSAGE_MAX, sn as TOOL_PROFILES, st as ALWAYS_LIMITS, t as teamTemplates, tn as privateFragments, tt as dreamHold, u as botCallsSinceOwner, un as describeConfigChange, ut as CORE_LIMITS, v as siteModeFor, vn as readEnum, vt as EVOLUTION_LABELS, w as LEAD_PERSONA, wn as readText, wt as skillName, x as parsePlan$1, xn as readObject, xt as hasScript, y as affectedByAssumption, yn as readId, yt as clearlyWorse, z as withThought, zn as tc, zt as isDeepSeekPeak } from "./src-DTXH1RTr.js";
 import { n as keywords } from "./search-text-BgJMBkI_.js";
-import { r as documentFormat, t as RUNTIME_EN } from "./en-D122Ydmy.js";
+import { r as documentFormat, t as RUNTIME_EN } from "./en-JoKvi4RO.js";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { DatabaseSync, backup } from "node:sqlite";
@@ -6560,7 +6560,7 @@ function treeOf(deps, roomId, snapshot) {
 }
 /**
 * 这件事怎么开始的：任务自己的动态里是“创建了任务”；群里、单聊里是交代它的那句话
-* （你说的原话；Super-agent、组长转来的是交代的第一行，没有就是任务名）。
+* （你说的原话；Super-Worker、组长转来的是交代的第一行，没有就是任务名）。
 */
 function startOf$1(deps, tree, own) {
 	const { root } = tree;
@@ -9650,9 +9650,9 @@ function settleFindings(deps, record, raw, context, startAt) {
 	};
 }
 // src/memory/dream/sort.ts
-/** 分拣的提示词：Super-agent 名下的条目各归各的家。 */
+/** 分拣的提示词：Super-Worker 名下的条目各归各的家。 */
 const SORT_SYSTEM = [
-	"你在做“记忆整理”里的分拣：下面是总管 bot（Super-agent）名下记的条目。它不该记细节，每条要归到真正的家。",
+	"你在做“记忆整理”里的分拣：下面是总管 bot（Super-Worker）名下记的条目。它不该记细节，每条要归到真正的家。",
 	"对每条选一个去处：",
 	"owner：关于用户本人的偏好、规矩、事实。",
 	"某个群的编号（g 开头）：这条是那个群管的那件事的约定、决定、现状。",
@@ -9661,7 +9661,7 @@ const SORT_SYSTEM = [
 	"只输出 JSON 数组，每条一个元素：[{\"id\":\"e1\",\"to\":\"owner\"}]"
 ].join("\n");
 function sortPrompt(groups, entries) {
-	return [`[现有的群]\n${groups.length === 0 ? "（没有）" : groups.map((group) => `(${group.alias}) 「${group.title}」${group.about === "" ? "" : `：${group.about}`}`).join("\n")}`, `[Super-agent 名下的条目]\n${entries.map((entry, index) => `(e${index + 1}) ${truncate(entry.content, 200)}`).join("\n")}`].join("\n\n");
+	return [`[现有的群]\n${groups.length === 0 ? "（没有）" : groups.map((group) => `(${group.alias}) 「${group.title}」${group.about === "" ? "" : `：${group.about}`}`).join("\n")}`, `[Super-Worker 名下的条目]\n${entries.map((entry, index) => `(e${index + 1}) ${truncate(entry.content, 200)}`).join("\n")}`].join("\n\n");
 }
 /**
 * 按模型分的去处定下搬家的改动：归到关于你的，不是你亲口说的转成待确认；群的编号要认得；选 self 和看不懂的不动。
@@ -9699,7 +9699,7 @@ function sortOps(value, groups, entries, label) {
 				scopeId: target.id,
 				...pending ? { status: "pending" } : {}
 			},
-			reason: pending ? t("Super-agent 不记细节，归到{place}；不是你亲口说的，等你确认", { place: label(target.kind, target.id) }) : t("Super-agent 不记细节，归到{place}", { place: label(target.kind, target.id) }),
+			reason: pending ? t("Super-Worker 不记细节，归到{place}；不是你亲口说的，等你确认", { place: label(target.kind, target.id) }) : t("Super-Worker 不记细节，归到{place}", { place: label(target.kind, target.id) }),
 			evidence: [],
 			held: false
 		});
@@ -10165,7 +10165,7 @@ const SCOPE_KINDS = [
 	"room",
 	"org"
 ];
-/** Super-agent 名下的条目分拣到了什么时候。 */
+/** Super-Worker 名下的条目分拣到了什么时候。 */
 const SORTED_KEY = "memory.dream.sorted";
 /** 这个范围整理到了什么时候：之后新记的、改过的条目才再拿去整理。 */
 function seenKey(scope) {
@@ -10305,7 +10305,7 @@ var DreamService = class {
 		if (kind === "org") return t("组织目录");
 		return `${kind}:${id}`;
 	}
-	/** 整理时能动的条目：在用的，不含账号密码类的和私密的（私密的只有 Super-agent 能读，不能并进大家都看的笔记）。 */
+	/** 整理时能动的条目：在用的，不含账号密码类的和私密的（私密的只有 Super-Worker 能读，不能并进大家都看的笔记）。 */
 	usable(kind, id, statuses = ["active"]) {
 		return listMemories(this.db, {
 			scopeKind: kind,
@@ -10799,7 +10799,7 @@ var DreamService = class {
 const LISTED = 20;
 /**
 * 组织目录里系统算的那一段：每个群管什么、谁是组长，每个群和每个 bot 近 30 天做完几件、被你停掉几件、被组长打回几次，最近做完的是什么。
-* 只记任务结果里的事实，不给 bot 打分。Super-agent 交活时看；“哪类事交给谁”的经验由夜里的整理另写在后面。
+* 只记任务结果里的事实，不给 bot 打分。Super-Worker 交活时看；“哪类事交给谁”的经验由夜里的整理另写在后面。
 */
 function orgFacts(deps) {
 	const since = deps.now() - 2592e6;
@@ -11358,7 +11358,7 @@ var MemoryService = class {
 			ids: [...pinned, ...picked].map((entry) => entry.id)
 		};
 	}
-	/** 这段会话开头带哪几个范围：关于你、bot 自己、旧的正式团队、所在的群；Super-agent 另带组织目录。 */
+	/** 这段会话开头带哪几个范围：关于你、bot 自己、旧的正式团队、所在的群；Super-Worker 另带组织目录。 */
 	scopesOf(session) {
 		const group = this.groupOf(session);
 		return [
@@ -11415,7 +11415,7 @@ var MemoryService = class {
 	}
 	/**
 	* 前台跨聊天室，群的那一块不在它的人设里：这个群的消息送进前台时附在群名下面（这段前台第一次碰到这个群、或者之后变了才附）。
-	* 看不到这个群的（不是成员也不是 Super-agent）不附。
+	* 看不到这个群的（不是成员也不是 Super-Worker）不附。
 	*/
 	roomNote(session, roomId) {
 		if (!this.deps.isLead(session.botId) && !this.deps.roomsOf(session.botId).includes(roomId)) return void 0;
@@ -11862,7 +11862,7 @@ function numbered(items) {
 /** 开工说明里一段收短后最少留多少字。 */
 const PART_MIN = 60;
 /**
-* 用户的原话每次都放在交代最前面，Super-agent 写的交代只写它的理解和背景，对不上时照原话。
+* 用户的原话每次都放在交代最前面，Super-Worker 写的交代只写它的理解和背景，对不上时照原话。
 * 太长截断，截断处留着消息 id 能读回全文。limit 是这一段一共多少字。
 */
 function originLines(task, limit = CARD_LIMITS.message) {
@@ -11889,7 +11889,7 @@ function bulletList(title, items, limit) {
 	return `${title}\n${items.map((item) => `- ${clipCard(item, each, null)}`).join("\n")}`;
 }
 /**
-* 交给任务会话的第一条消息，就是任务对话里的那条交代：用户的原话在最前面，后面是 Super-agent 写的交代，子任务再带上
+* 交给任务会话的第一条消息，就是任务对话里的那条交代：用户的原话在最前面，后面是 Super-Worker 写的交代，子任务再带上
 * 要做到的几条、前提、约定和上游结果。任务 id、文件夹、汇报办法都在系统提示里，这里不写。整张不超过开工说明的上限：
 * 太长时依次收短上游结果、约定、前提、交代，最后才收短原话；截断处都留着 id，能用 read_id 读回全文。
 */
@@ -11933,7 +11933,7 @@ function composeBrief(task, context) {
 }
 /** 别处跟着这个任务的话题里直通进来的消息（比如群里回复交代那句的）：确认了再做，不归这个任务的交还。 */
 const ROUTED_HOWTO = "这些消息直接送到了你这里：归这个任务的用 ack 确认再接着做；不归它的（超出范围、属于别的任务）用 handback 交还，写一句原因，整个话题都不归你就顺便取消跟进。";
-/** 任务对话里接着说的话（用户说的、Super-agent 转来的后续）：当成接着交代的照做，不用先确认。 */
+/** 任务对话里接着说的话（用户说的、Super-Worker 转来的后续）：当成接着交代的照做，不用先确认。 */
 const TALK_HOWTO = "这是任务对话里接着说的话：当成接着交代的照做，不用先确认；问你的用 reply 答在那条下面。不是这个任务的事（另一件事、属于别的任务）用 handback 交还，写一句原因，它会当成新的事重新判断。";
 function routedLine(message, talking) {
 	const reply = message.replyTo === null ? "" : `（回复 ${message.replyTo}）`;
@@ -11982,7 +11982,7 @@ function runNotices(run) {
 /** 暂停着的时候你对它说话：只回话，不接着做。 */
 const PAUSED_REPLY = "[dsh-bot] 这个任务暂停着（用户让你先等等）：只回用户这几句话，问的就答，交代的记下、接着做时照办；不接着做，也不对外操作。答完用 report 报 waiting。用户说接着做或点继续以后再接着做。";
 /**
-* 同一个任务的又一次执行：同一个会话、同一个文件夹，开工说明写明原因。接着说的话（你在任务对话里说的、Super-agent
+* 同一个任务的又一次执行：同一个会话、同一个文件夹，开工说明写明原因。接着说的话（你在任务对话里说的、Super-Worker
 * 转来的后续）只送那几句话本身；文件夹和汇报办法在系统提示里。暂停着时你说的话开头写明只回话。
 */
 function runBrief(task, run, context) {
@@ -12279,7 +12279,7 @@ function compose(data) {
 		...data.memory === "" ? [] : [`记忆整理（简报里用一行带过）：${data.memory}`]
 	].join("\n");
 }
-/** 每日简报：Super-agent 的一个常开任务，挂每天的时间触发器，结果回在主管单聊里它的任务卡下面；可以在设置里关掉。 */
+/** 每日简报：Super-Worker 的一个常开任务，挂每天的时间触发器，结果回在主管单聊里它的任务卡下面；可以在设置里关掉。 */
 var DailyBrief = class {
 	deps;
 	constructor(deps) {
@@ -14870,7 +14870,7 @@ function reportTool(pod, session) {
 		properties: {
 			status: oneOf("progress / waiting / ready / blocked / failed / dismissed", [...REPORT_STATUSES]),
 			summary: str("发到对话里的话。ready：给用户的完整回答，先一句说答案，再列要点，来源、假设、没核实的写在里面；failed：没做成的原因；progress：一句做成了什么（比如“找到 3 家的公开报价”），不写正在做什么；几样东西每样一条，样数多就并成一条，一件事一般不超过 8 条"),
-			report: str("blocked、failed 必填：卡在哪、试过什么、还缺什么，给 Super-agent 和组长看，不发到对话里"),
+			report: str("blocked、failed 必填：卡在哪、试过什么、还缺什么，给 Super-Worker 和组长看，不发到对话里"),
 			question: str("blocked 时要用户处理的事：只问一个具体的问题，一句话说清"),
 			options: strList("问题的选项（2–6 个，能给就给），用户点一下就是答复；有推荐的放第一个，recommended 写 true"),
 			option_notes: strList("每个选项下面的一句说明（选了会怎样、代价），和 options 一一对应"),
@@ -15409,7 +15409,7 @@ function lineOf(task) {
 	}
 }
 /**
-* 状态那一行由系统照实写，Super-agent 不用自己报：交给别的 bot、在自己的对话里干的任务，
+* 状态那一行由系统照实写，Super-Worker 不用自己报：交给别的 bot、在自己的对话里干的任务，
 * 做完、等你、没做成、停了、暂停、接着做，在派活的聊天室写一行灰字；和上一行一样就不写。
 * 你在任务对话里接着说的那段，做完、等你、没做成只留在那段对话里（和叫醒前台一样）；停、暂停和之后的接着做都写。
 * 常开任务每次到点不写。
@@ -16985,7 +16985,7 @@ var SeedPersonas = class {
 			[botId]: value
 		});
 	}
-	/** 没改过：是哪一版默认的原文；Super-agent 的人设来源还是 seed 也算（更早的默认没留原文）。 */
+	/** 没改过：是哪一版默认的原文；Super-Worker 的人设来源还是 seed 也算（更早的默认没留原文）。 */
 	untouched(bot, seed) {
 		return seedVersionOf(seed, bot.persona) !== void 0 || bot.role === "lead" && bot.personaSource === "seed";
 	}
@@ -17234,7 +17234,7 @@ var BotService = class {
 		this.syncLeadSeed();
 	}
 	/**
-	* Super-agent 还是默认值的名字、角色、能力标签换成现在这个语言的版本（改名、换语言都靠它，记一版配置，能回滚）；改过的不动。
+	* Super-Worker 还是默认值的名字、角色、能力标签换成现在这个语言的版本（改名、换语言都靠它，记一版配置，能回滚）；改过的不动。
 	* 人设按版本换，见 seeds.ts。
 	*/
 	syncLeadSeed() {
@@ -17293,7 +17293,7 @@ var BotService = class {
 	}
 	lead() {
 		const lead = this.bots.get(LEAD_BOT_ID);
-		if (lead === void 0) throw new Error("Super-agent 不存在，数据库可能被手动改过");
+		if (lead === void 0) throw new Error("Super-Worker 不存在，数据库可能被手动改过");
 		return lead;
 	}
 	/** 按名字或 id 找在用的 bot，给主管的工具用。 */
@@ -17398,7 +17398,7 @@ var BotService = class {
 	archiveById(id, actor) {
 		const current = this.activeBot(id);
 		if (current === void 0) return fail$1("not-found", t("找不到这个 bot"));
-		if (current.role === "lead") return fail$1("lead-protected", t("Super-agent 不能归档"));
+		if (current.role === "lead") return fail$1("lead-protected", t("Super-Worker 不能归档"));
 		if (!setBotArchived(this.db, id, this.deps.now(), this.deps.now())) return fail$1("not-found", t("找不到这个 bot"));
 		this.deps.audit.record("bot.archive", actor, id, { name: current.name });
 		return this.reload(id);
@@ -17706,13 +17706,13 @@ var GroupService = class {
 	get db() {
 		return this.deps.db;
 	}
-	/** 普通群（你或 Super-agent 拉的、不挂任务的群聊），最近说过话的在前。 */
+	/** 普通群（你或 Super-Worker 拉的、不挂任务的群聊），最近说过话的在前。 */
 	list() {
 		return listRooms(this.db, { archived: false }).filter((room) => room.kind !== "direct" && room.taskId === null && room.teamId === null);
 	}
 	/**
 	* 拉群：建一个不挂任务的群聊，定一个组长（没点名的话先给它；没写就是排在最前的成员），群里留一行“没点名的话 X 先接”。
-	* topic 是这个群管什么，Super-agent 交活时按它找对口的群。
+	* topic 是这个群管什么，Super-Worker 交活时按它找对口的群。
 	* 同名的群还在就直接用它：把没进群的成员补进去，写了管什么就换成新写的，写了组长就换成它。主管总在群里，但不当组长，只在被点名时说话。
 	*/
 	create(input, actor) {
@@ -17792,7 +17792,7 @@ var GroupService = class {
 		});
 		return ok$1(updated);
 	}
-	/** Super-agent 把活交进群时，负责的 bot、一起做的成员还不在群里的补进去，群里留一行谁进群了；返回补进来的。 */
+	/** Super-Worker 把活交进群时，负责的 bot、一起做的成员还不在群里的补进去，群里留一行谁进群了；返回补进来的。 */
 	join(roomId, botIds, actor) {
 		const inside = new Set(this.deps.rooms.members(roomId).map((member) => member.botId));
 		const joined = [...new Set(botIds)].filter((id) => !inside.has(id)).flatMap((id) => this.deps.bots.activeBot(id) ?? []);
@@ -17814,7 +17814,7 @@ var GroupService = class {
 		});
 		return joined;
 	}
-	/** 换组长：要是群里 Super-agent 以外的成员；群里留一行“没点名的话 X 先接”。任务群、正式团队不另设组长。 */
+	/** 换组长：要是群里 Super-Worker 以外的成员；群里留一行“没点名的话 X 先接”。任务群、正式团队不另设组长。 */
 	setLeader(roomId, botId, actor) {
 		const room = this.deps.rooms.get(roomId);
 		if (room === void 0 || room.archivedAt !== null || room.kind === "direct") return fail$1("not-found", t("找不到这个群聊"));
@@ -17893,8 +17893,8 @@ var GroupService = class {
 		if (missing.length > 0) this.deps.bus.emit({ type: "rooms" });
 	}
 	/**
-	* 以前的正式团队转成普通群（新版只认群，Super-agent 交活时才找得到它们）：有团队记录群的就地转，以前的记录都还在；没有的按团队建一个群。
-	* 群名是团队名（和现有的群重名就加“（团队）”），管什么照团队说明，团队成员都进群；组长是团队组长，组长是 Super-agent 或已经不在了就按补组长的办法挑。
+	* 以前的正式团队转成普通群（新版只认群，Super-Worker 交活时才找得到它们）：有团队记录群的就地转，以前的记录都还在；没有的按团队建一个群。
+	* 群名是团队名（和现有的群重名就加“（团队）”），管什么照团队说明，团队成员都进群；组长是团队组长，组长是 Super-Worker 或已经不在了就按补组长的办法挑。
 	* 群里留一行说明。启动时跑，转过的、记录群你归档了的不再动；团队本身留着，团队记忆和技能照旧跟着成员。返回转了几个。
 	*/
 	adoptTeams(teams, warn) {
@@ -18012,7 +18012,7 @@ function chatSubject(text, max = 24) {
 /**
 * 房间和消息：你的话先看话题，有任务跟进就直通任务；没有就交给前台（每个 bot 一个，跨聊天室）：
 * 单聊是那个 bot 的，群里被 @ 或被引用的成员是它自己的，其他没点名的是组长的（普通群建群时定，任务群是负责的 bot，
-* 正式团队是团队组长）。Super-agent 在群里只在被点名、被引用时接。前台用 reply 说话；房间记录是唯一的事实来源。
+* 正式团队是团队组长）。Super-Worker 在群里只在被点名、被引用时接。前台用 reply 说话；房间记录是唯一的事实来源。
 */
 var RoomService = class {
 	opening = /* @__PURE__ */ new Map();
@@ -18486,7 +18486,7 @@ var RoomService = class {
 	deliverUpload(room, message, note) {
 		this.toFronts(room, message, note);
 	}
-	/** 默认谁来回答：单聊是对面的 bot；群里没点名时是组长，群里只剩 Super-agent 时才是它。 */
+	/** 默认谁来回答：单聊是对面的 bot；群里没点名时是组长，群里只剩 Super-Worker 时才是它。 */
 	responder(room) {
 		if (room.kind === "direct") return room.botId === null ? void 0 : this.deps.bots.activeBot(room.botId);
 		return this.leaderOf(room) ?? this.deps.bots.lead();
@@ -18638,7 +18638,7 @@ function previewOf(message, bots) {
 // src/front/activity.ts
 /** 批开头最多列几个在忙的任务。 */
 const TASKS_LISTED = 15;
-/** 开着的任务：Super-agent 看全部，成员看自己的（加上这一批涉及的聊天室里的）。 */
+/** 开着的任务：Super-Worker 看全部，成员看自己的（加上这一批涉及的聊天室里的）。 */
 var FrontActivity = class {
 	deps;
 	constructor(deps) {
@@ -18709,7 +18709,7 @@ function batchText(input) {
 		...input.hints === void 0 ? [] : [input.hints]
 	].join("\n\n");
 }
-/** Super-agent 交活先找对口的群：每个群一行，群名、管什么、组长、成员。 */
+/** Super-Worker 交活先找对口的群：每个群一行，群名、管什么、组长、成员。 */
 function groupsText(groups) {
 	if (groups.length === 0) return "现有的群：还没有。交给别的 bot 的活，group 写一个新的群名就会建群。";
 	return `现有的群（交给别的 bot 的活先找对口的群；群有变化时这里会再列一遍）：\n${groups.map(({ room, leader, members }) => {
@@ -18967,7 +18967,7 @@ var FrontDesk = class {
 	titles = /* @__PURE__ */ new Map();
 	/** 每段前台会话在各聊天室看到了哪条（seq）。 */
 	seen = /* @__PURE__ */ new Map();
-	/** 每段 Super-agent 前台会话最近看到的群列表：群有变化（建群、改名、管什么、组长、成员）才再带一遍。 */
+	/** 每段 Super-Worker 前台会话最近看到的群列表：群有变化（建群、改名、管什么、组长、成员）才再带一遍。 */
 	groupsSeen = /* @__PURE__ */ new Map();
 	/** 每段前台会话在各个群看到的那一版“群里定的事”：变了才再带一遍。 */
 	notesSeen = /* @__PURE__ */ new Map();
@@ -20161,7 +20161,7 @@ var TaskService = class {
 		return Promise.resolve(ok$1(task));
 	}
 	/**
-	* 放不放任务卡：Super-agent 的主对话里放，交进群在别处干的、常开任务也放（卡片就是去那里的入口、每次结果挂在下面）；
+	* 放不放任务卡：Super-Worker 的主对话里放，交进群在别处干的、常开任务也放（卡片就是去那里的入口、每次结果挂在下面）；
 	* 群、任务对话、成员单聊里活就在这段对话里干，干到哪记在详情的动态里，不另挂卡片。
 	*/
 	carded(roomId, input, conversation) {
@@ -20483,7 +20483,7 @@ var TaskService = class {
 			});
 			return ok$1(this.get(task.id) ?? task);
 		}
-		const text = `[用户补充，经${this.deps.bots.get(from.botId)?.name ?? "Super-agent"}转达]\n[用户原话] ${ownerQuote}${message === "" ? "" : `\n说明：${message}`}`;
+		const text = `[用户补充，经${this.deps.bots.get(from.botId)?.name ?? "Super-Worker"}转达]\n[用户原话] ${ownerQuote}${message === "" ? "" : `\n说明：${message}`}`;
 		const sent = this.sendToTask(task, text, relaySource(from.id), ownerQuote);
 		if (!sent.ok) return sent;
 		this.event(task, "relayed", from.botId, {
@@ -20844,7 +20844,7 @@ const ITEM_SCHEMA = {
 			items: { type: "string" },
 			description: "open：要几个 bot 一起做时，写负责的 bot 以外的成员（名字或 id），不在群里的会被拉进群；一个 bot 能做完的不写"
 		},
-		group: str("open：交进哪个群，只有 Super-agent 能写，主对话里交给别的 bot 的活都要写。写现有的群名就交进那个群，组长接（bot 写了就是它接，不在群里会被拉进来）；写一个还没有的群名就新建这个群，bot 当组长。活在群里干，做完你在这里交结论"),
+		group: str("open：交进哪个群，只有 Super-Worker 能写，主对话里交给别的 bot 的活都要写。写现有的群名就交进那个群，组长接（bot 写了就是它接，不在群里会被拉进来）；写一个还没有的群名就新建这个群，bot 当组长。活在群里干，做完你在这里交结论"),
 		about: str("open：新建群时写这个群管什么，一句话（比如“服务器的巡检、排障、部署”），以后同类的活按它交进这个群；交进还没写管什么的群时也写上"),
 		task: str("forward、stop、pause、resume、run：任务 id"),
 		reason: str("ignore：一句原因"),
@@ -20908,7 +20908,7 @@ function frontTools(pod, session) {
 	/** 交给前台时附的说明（上传的文件、页面修改要求、交还的原因），开任务时一起交给干活的 bot。 */
 	const pushedNote = (id) => [...pod.engine.topics.routes(id)].reverse().find((route) => route.route === "front" && route.botId === session.botId)?.note ?? "";
 	/**
-	* 能不能把活开给它：Super-agent 能开给任何 bot，组长在自己的群里能开给群里的成员，其余只能开给自己。
+	* 能不能把活开给它：Super-Worker 能开给任何 bot，组长在自己的群里能开给群里的成员，其余只能开给自己。
 	* 群里开的活就在这个群里干，所以开给的 bot 要在群里。
 	*/
 	const assignable = (self, bot, room) => {
@@ -20955,12 +20955,12 @@ function frontTools(pod, session) {
 		const groups = pod.rooms.groups.list();
 		return groups.find((group) => group.id === name || group.title === name) ?? groups.find((group) => group.title.includes(name) || name.includes(group.title));
 	};
-	/** 现有的群：群名，写了管什么的带上，给 Super-agent 挑。 */
+	/** 现有的群：群名，写了管什么的带上，给 Super-Worker 挑。 */
 	const groupList = () => {
 		const groups = pod.rooms.groups.list();
 		return groups.length === 0 ? "还没有" : groups.map((group) => `「${group.title}」${group.topic === "" ? "" : `（${group.topic}）`}`).join("、");
 	};
-	/** 写了名字的成员（负责的 bot 以外）：Super-agent 不算（它总在群里、不接活），找不到的说清楚。 */
+	/** 写了名字的成员（负责的 bot 以外）：Super-Worker 不算（它总在群里、不接活），找不到的说清楚。 */
 	const namedMembers = (names, owner) => {
 		const found = [];
 		for (const name of names) {
@@ -20972,12 +20972,12 @@ function frontTools(pod, session) {
 		return found;
 	};
 	/**
-	* 交进群（只有 Super-agent 能交）：写的是现有的群就交进去，负责的 bot（没写就是组长）和一起做的成员不在群里的先拉进来；
+	* 交进群（只有 Super-Worker 能交）：写的是现有的群就交进去，负责的 bot（没写就是组长）和一起做的成员不在群里的先拉进来；
 	* 写的是还没有的群名，就按这个名字建群，负责的 bot 当组长、about 是这个群管什么。
 	*/
 	const intoGroup = (item, here) => {
 		const self = me();
-		if (self?.role !== "lead") return "只有 Super-agent 能把事交进群；你在群里开的活本来就在群里干";
+		if (self?.role !== "lead") return "只有 Super-Worker 能把事交进群；你在群里开的活本来就在群里干";
 		const found = findGroup(item.group);
 		if (found?.id === here.id) return "这条消息就在这个群里，不用写 group，开给群里的成员就在这里干";
 		const unnamed = item.bot === "" || SELF_NAMES.has(item.bot.toLowerCase()) || item.bot === self.name;
@@ -23112,13 +23112,13 @@ function coordTools(pod, session) {
 		}),
 		podTool({
 			name: "request_staff",
-			description: "人手不够时向 Super-agent 要人：说明需要什么能力、做哪个子任务。Super-agent 会新建或调配 bot，之后你用 reassign_task 派给它。",
+			description: "人手不够时向 Super-Worker 要人：说明需要什么能力、做哪个子任务。Super-Worker 会新建或调配 bot，之后你用 reassign_task 派给它。",
 			properties: { need: str("需要什么样的人、做什么") },
 			required: ["need"],
 			parse: (args) => text$1(args, "need") === "" ? "要写清需要什么样的人" : { need: text$1(args, "need") },
 			run: ({ need }) => {
 				const task = root();
-				if (task === void 0 || task.requesterSession === null) return failure("找不到可以要人的 Super-agent 会话");
+				if (task === void 0 || task.requesterSession === null) return failure("找不到可以要人的 Super-Worker 会话");
 				pod.dispatcher.enqueue({
 					sessionId: task.requesterSession,
 					mode: "followup",
@@ -23126,7 +23126,7 @@ function coordTools(pod, session) {
 					text: `[组长要人] 任务「${task.title}」的组长说：${need}\n可以用 create_bot 新建，或从现有 bot 里挑一个，告诉组长名字。`,
 					source: relaySource(current().id)
 				});
-				return success("已经告诉 Super-agent。");
+				return success("已经告诉 Super-Worker。");
 			}
 		})
 	];
@@ -23223,7 +23223,7 @@ function overlap(left, right) {
 	const set = new Set(left.map((item) => item.toLowerCase()));
 	return right.filter((item) => set.has(item.toLowerCase())).length;
 }
-/** Super-agent 前台的组织工具：查人、建 bot、归档、拉群。 */
+/** Super-Worker 前台的组织工具：查人、建 bot、归档、拉群。 */
 function orgTools(pod, session) {
 	return [
 		podTool({
@@ -23306,14 +23306,14 @@ function orgTools(pod, session) {
 				const created = pod.bots.createFromDraft(draft.value, {
 					source: "lead",
 					actor: session.botId,
-					reason: text$1(args, "reason") || t("Super-agent 新建")
+					reason: text$1(args, "reason") || t("Super-Worker 新建")
 				});
 				return success(`已新建「${created.name}」${created.temporary ? "（临时）" : ""}`, { bot: card(pod, created) });
 			}
 		}),
 		podTool({
 			name: "archive",
-			description: "归档临时 bot（进回收站，30 天内可恢复）。Super-agent 不能被归档。",
+			description: "归档临时 bot（进回收站，30 天内可恢复）。Super-Worker 不能被归档。",
 			properties: { bot: str("bot 的名字或 id") },
 			required: ["bot"],
 			parse: (args) => ({ bot: text$1(args, "bot") }),
@@ -24298,7 +24298,7 @@ function routineTools(pod, session) {
 			run: (args) => {
 				const routine = pod.routines.get(args.id);
 				if (routine === void 0) return failure(`找不到例程 ${args.id}：用 list_routines 看 id`);
-				if (!mine(routine.botId)) return failure(`「${routine.title}」不在你名下，改不了；要改请找 Super-agent 或者用户。`);
+				if (!mine(routine.botId)) return failure(`「${routine.title}」不在你名下，改不了；要改请找 Super-Worker 或者用户。`);
 				const target = args.bot === "" ? void 0 : pod.bots.resolve(args.bot);
 				if (args.bot !== "" && (target === void 0 || target.archivedAt !== null)) return failure(`找不到 bot「${args.bot}」`);
 				const room = args.room === "" ? void 0 : resolveRoom(args.room, target?.id ?? routine.botId);
@@ -24387,7 +24387,7 @@ function routineTools(pod, session) {
 			parse: (args) => ({ id: text$1(args, "routine") }),
 			run: ({ id }) => {
 				const routine = pod.routines.get(id);
-				if (routine !== void 0 && !mine(routine.botId)) return failure(`「${routine.title}」不在你名下，删不了；要删请找 Super-agent 或者用户。`);
+				if (routine !== void 0 && !mine(routine.botId)) return failure(`「${routine.title}」不在你名下，删不了；要删请找 Super-Worker 或者用户。`);
 				const result = pod.routines.remove({ id }, current().botId);
 				return result.ok ? success("已删除。") : failure(result.error.message);
 			}
@@ -24866,7 +24866,7 @@ const FRONT_SKIPS = /* @__PURE__ */ new Set([
 	"create_routine",
 	"delete_routine"
 ]);
-/** 前台：分派（开任务可以带触发器）、回复、读、看和控制任务、记忆、读页面、例程（看、改、删、盯网页）、在群里点名；Super-agent 另有组织工具。不碰外部。 */
+/** 前台：分派（开任务可以带触发器）、回复、读、看和控制任务、记忆、读页面、例程（看、改、删、盯网页）、在群里点名；Super-Worker 另有组织工具。不碰外部。 */
 function frontEquipment(pod, session) {
 	const lead = pod.bots.get(session.botId)?.role === "lead";
 	return [
@@ -25210,7 +25210,7 @@ function coordContext(plan, board) {
 }
 function changeEvent(rootTitle, quote, message, board) {
 	return [
-		`[用户要改需求，经 Super-agent 转达] 任务「${rootTitle}」`,
+		`[用户要改需求，经 Super-Worker 转达] 任务「${rootTitle}」`,
 		`[用户原话] ${quote}`,
 		message === "" ? void 0 : `说明：${message}`,
 		"请评估后用 revise_plan 出新版计划：纠正前提时只重做依赖它的子任务，已完成且不受影响的保留。",
@@ -29453,7 +29453,7 @@ var Tuner = class {
 			kind: "calibration",
 			botId: LEAD_BOT_ID,
 			subject: LEAD_BOT_ID,
-			summary: advice === "" ? t("Super-agent 定前提的分寸恢复默认") : t("调整了 Super-agent 定前提的分寸（找你 {asks} 次/任务，被改 {edits} 次/任务）", {
+			summary: advice === "" ? t("Super-Worker 定前提的分寸恢复默认") : t("调整了 Super-Worker 定前提的分寸（找你 {asks} 次/任务，被改 {edits} 次/任务）", {
 				asks: asks.toFixed(1),
 				edits: edits.toFixed(1)
 			}),
@@ -29650,7 +29650,7 @@ const FILE_TOOLS = {
 const DATABASE = /(?:^|[^\w.-])(?:pod|search)\.db(?:-wal|-shm|-journal)?(?![\w.-])/i;
 /** dsh 目录里 bot 可以用的地方：技能（技能说明里会让 bot 读或者运行技能目录里的文件）。 */
 const ALLOWED_INSIDE = /^\/skills(?:\/|$|[^\w.-])/;
-const DENIED = "只有 dsh-bot 和 dsh 的数据（pod.db、search.db 和 dsh 目录里的文件）不能直接读写，别的地方照常：直接改库会绕过校验，界面也不会刷新，还可能把数据弄坏；dsh 目录里还放着密钥。装、卸、开关 dsh 的插件用 plugin_manager（先 list_bundles 拿准确的名字；没有这个工具就交给 Super-agent）；改例程用 update_routine（改时间、改内容、换人、改发到哪、暂停和恢复），看例程用 list_routines；别的 dsh 和 dsh-bot 设置请用户在界面里改，或者问用户。工具返回的结果就是改好后的状态，不用另外验证。";
+const DENIED = "只有 dsh-bot 和 dsh 的数据（pod.db、search.db 和 dsh 目录里的文件）不能直接读写，别的地方照常：直接改库会绕过校验，界面也不会刷新，还可能把数据弄坏；dsh 目录里还放着密钥。装、卸、开关 dsh 的插件用 plugin_manager（先 list_bundles 拿准确的名字；没有这个工具就交给 Super-Worker）；改例程用 update_routine（改时间、改内容、换人、改发到哪、暂停和恢复），看例程用 list_routines；别的 dsh 和 dsh-bot 设置请用户在界面里改，或者问用户。工具返回的结果就是改好后的状态，不用另外验证。";
 function escape(text) {
 	return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -30819,7 +30819,7 @@ var PodRuntime = class {
 	settings;
 	language;
 	bots;
-	/** Super-agent、X 情报员的默认人设怎么跟上新版。 */
+	/** Super-Worker、X 情报员的默认人设怎么跟上新版。 */
 	seeds;
 	sessions;
 	registry;
@@ -32118,7 +32118,7 @@ var PodRuntime = class {
 		if (dream.status === "preview") return t("夜里整理了一版，等用户看过才生效：{changes}。在 设置 → 工作方式 → 整理记录 里看", { changes });
 		return t("夜里整理过了，已经生效：{changes}。不合适能在整理记录里整晚撤销", { changes });
 	}
-	/** “整理一下记忆”叫出来的那一次：做完在 Super-agent 的单聊里说一声。 */
+	/** “整理一下记忆”叫出来的那一次：做完在 Super-Worker 的单聊里说一声。 */
 	announceDream(dreamId) {
 		this.dreamsToAnnounce.add(dreamId);
 	}

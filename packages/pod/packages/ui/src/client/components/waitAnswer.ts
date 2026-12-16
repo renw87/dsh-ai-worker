@@ -30,7 +30,7 @@ export function settledText(settled: Settled): string {
 
 /**
  * 卡片上问题下面的说明。bot 汇报时写给你的那段（data.summary）直接写出来；别的事项的说明本来也是写给你的，
- * 只是以前的汇报把给 Super-agent 和组长看的 report 也拼在里面，所以收进“详情”。和问题一样的不再写。
+ * 只是以前的汇报把给 Super-Worker 和组长看的 report 也拼在里面，所以收进“详情”。和问题一样的不再写。
  */
 export function waitNote(wait: Wait): { readonly text: string; readonly folded: boolean } {
   const summary = wait.data.summary

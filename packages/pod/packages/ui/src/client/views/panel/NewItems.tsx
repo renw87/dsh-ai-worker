@@ -134,8 +134,8 @@ export function NewBotFlow(props: { readonly bots: readonly Bot[]; readonly onCl
               {t('更多设置')}
             </button>
             {lead === undefined ? null : (
-              <button type="button" className="pod-link" disabled={!ready} onClick={askLead} title={t('Super-agent 会把人设、能力标签和角色卡写完整')}>
-                {t('让 Super-agent 来建')}
+              <button type="button" className="pod-link" disabled={!ready} onClick={askLead} title={t('Super-Worker 会把人设、能力标签和角色卡写完整')}>
+                {t('让 Super-Worker 来建')}
               </button>
             )}
           </span>
@@ -182,7 +182,7 @@ export function NewGroup(props: { readonly bots: readonly Bot[]; readonly onClos
   return (
     <Modal title={t('新建群聊')} onClose={props.onClose}>
       <div className="pod-stack">
-        <p className="pod-muted">{t('点选要拉进群的 bot，先点的是组长：群里没点名的话它先接，建好后在群详情里能换。Super-agent 会自动在群里，只在被点名时说话。')}</p>
+        <p className="pod-muted">{t('点选要拉进群的 bot，先点的是组长：群里没点名的话它先接，建好后在群详情里能换。Super-Worker 会自动在群里，只在被点名时说话。')}</p>
         {candidates.length === 0 ? (
           <p className="pod-muted">
             {t('还没有别的 bot。')}
@@ -218,7 +218,7 @@ export function NewGroup(props: { readonly bots: readonly Bot[]; readonly onClos
         <Field label={t('群名')} hint={t('可以不填；最好不超过 {GROUP_NAME_MAX} 个字', { GROUP_NAME_MAX: groupNameMax() })}>
           <input className="pod-input" value={name} maxLength={40} placeholder={picked.length === 0 ? t('不填就按成员起名') : autoGroupName(names)} onChange={(event) => setName(event.target.value)} onKeyDown={onEnter(create)} />
         </Field>
-        <Field label={t('管什么')} hint={t('一句话，可以不填：Super-agent 交活时按它找对口的群')}>
+        <Field label={t('管什么')} hint={t('一句话，可以不填：Super-Worker 交活时按它找对口的群')}>
           <input className="pod-input" value={topic} maxLength={GROUP_TOPIC_MAX} placeholder={t('例如：服务器的巡检、排障、部署')} onChange={(event) => setTopic(event.target.value)} onKeyDown={onEnter(create)} />
         </Field>
         {problem === undefined ? null : <p className="pod-form-error">{problem}</p>}

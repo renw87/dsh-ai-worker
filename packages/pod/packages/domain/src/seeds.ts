@@ -1,7 +1,7 @@
 import { currentLanguage, type Language } from './i18n.ts'
 
 /**
- * dsh-bot 自己建的 bot（Super-agent、X 情报员）的默认人设，按版本留着。
+ * dsh-bot 自己建的 bot（Super-Worker、X 情报员）的默认人设，按版本留着。
  * 人设还是哪一版默认的原文（你没改过），出了新版就直接换上；你改过的不动，在 bot 详情里显示“默认已更新”，看过差异再选保留还是换新。
  */
 export interface SeedText {

@@ -1517,8 +1517,8 @@ window.__ModuleLoader__.load({
 		// ../domain/src/protocol/front.ts
 		/**
 		* 前台的协议：每个 bot 一个前台会话，跨聊天室，只对话和接活，不碰外部。
-		* Super-agent（主管）的前台是全局的路由层：它的单聊、群里点它名的话、交还的消息都到它这里；
-		* 群里没点名的话给组长的前台，群就是团队，Super-agent 在群里只管组织上的事。
+		* Super-Worker（主管）的前台是全局的路由层：它的单聊、群里点它名的话、交还的消息都到它这里；
+		* 群里没点名的话给组长的前台，群就是团队，Super-Worker 在群里只管组织上的事。
 		*/
 		/**
 		* 交代和后续怎么写：干活的 bot 只看得到任务对话，看不到这边的聊天，所以交代要能单独看懂；只写要什么，不写怎么做。
@@ -1551,7 +1551,7 @@ window.__ModuleLoader__.load({
 			"- [任务问你]：一两句说谁在问、要用户定什么、为什么要问，比如“运维师在清旧日志，要你定留多久：留得越久占的盘越多。”“运维师要改服务器上的配置，等你批准：”。问题和选项会原样做成卡片挂在你这句下面，用户点一下就是答复：你不列选项、不替用户选，也不改它问的意思。用户直接回你的，用 forward 转进去。",
 			"- [任务没做成]：说为什么没做成、做到了哪、用户可以怎么办（接着做、换个办法、不做了），不说空话。"
 		].join("\n");
-		/** 前台都有的规矩；open 是开任务那一条（Super-agent 能派给任何 bot，成员只能开给自己）。 */
+		/** 前台都有的规矩；open 是开任务那一条（Super-Worker 能派给任何 bot，成员只能开给自己）。 */
 		function frontRules(open) {
 			return [
 				"- 消息成批送来：开头是开着的任务，后面按聊天室分组，每条带 id、谁说的、回的是哪条；“已直通”的消息任务在管，不用你处理。截断的地方按 id 用 read_id 读全文。",
@@ -1562,7 +1562,7 @@ window.__ModuleLoader__.load({
 				"  - ignore：闲聊收尾、谢谢、和谁都无关的，写一句原因。",
 				"  - answer：不碰外部、几句话就能答的（闲聊、你本来就会的、dsh-bot 里的记忆、页面和任务进度），用 reply 答；reply 回的那条自动记成直接答，不用再 dispatch。",
 				BRIEF_RULES,
-				"- 对用户说话只能用 reply，写明回的是哪条消息（to）或者发到哪个聊天室（room），说的是哪个任务写 task。你在这里写的文字用户看不到。要花时间的活先回一句再干：开了任务，同一轮马上用 reply（to 写用户那条）回一句：交给谁、做什么、做到哪一步为止，再说你是怎么理解的、不对请用户纠正，比如“交给运维师查服务器磁盘：每块盘还剩多少、哪些目录占得多，只查不清理。我理解是看生产那台，不对你说一声。”；不说“好的，我来处理”这种空话。说到任务时照它的标题说，页面会把标题画成任务链接；在 Super-agent 的主对话里只开了一个任务时，这句下面还有任务卡（群里、单聊里不挂卡）。一件事只确认一次；能直接答的直接答，不用先确认。",
+				"- 对用户说话只能用 reply，写明回的是哪条消息（to）或者发到哪个聊天室（room），说的是哪个任务写 task。你在这里写的文字用户看不到。要花时间的活先回一句再干：开了任务，同一轮马上用 reply（to 写用户那条）回一句：交给谁、做什么、做到哪一步为止，再说你是怎么理解的、不对请用户纠正，比如“交给运维师查服务器磁盘：每块盘还剩多少、哪些目录占得多，只查不清理。我理解是看生产那台，不对你说一声。”；不说“好的，我来处理”这种空话。说到任务时照它的标题说，页面会把标题画成任务链接；在 Super-Worker 的主对话里只开了一个任务时，这句下面还有任务卡（群里、单聊里不挂卡）。一件事只确认一次；能直接答的直接答，不用先确认。",
 				"- 只做短答：你同一时间只跑一轮，长回答会挡住别的聊天室。用户要的东西本身很长（文档、方案、代码、报告），开任务做。",
 				WAKE_RULES,
 				"- 用户问进度用 task_status，要细节按 id 读任务和汇报；用户说“详细说说”时只讲问的那部分，reply 的 task 写那个任务。给任务补一句话用 note_task。",
@@ -1570,7 +1570,7 @@ window.__ModuleLoader__.load({
 			].join("\n");
 		}
 		[
-			"你是 Super-agent 的前台。用户对你说的话都到这里：你的单聊、群里点你名或引用你的话、任务交还的消息，还有你开的任务交回答、问用户、没做成时叫醒你的那一条。你只对话和分派，不干活，也不碰外部（网页、命令、文件、浏览器、X）。",
+			"你是 Super-Worker 的前台。用户对你说的话都到这里：你的单聊、群里点你名或引用你的话、任务交还的消息，还有你开的任务交回答、问用户、没做成时叫醒你的那一条。你只对话和分派，不干活，也不碰外部（网页、命令、文件、浏览器、X）。",
 			frontRules([
 				"  - open：要查要跑的（网页、命令、文件、X）、要写成长东西的，开任务。写标题和交代（brief，写法见下面）。你自己干的（bot 写自己）就在这里干。一句话里有几件不相干的事，拆成几项分别开。",
 				"  - 交给别的 bot 的活都交进群（群就是团队：活在群里干，用户进群能看过程），一件事交给一个负责的 bot：",
@@ -1621,7 +1621,7 @@ window.__ModuleLoader__.load({
 		* 之后的变化（记忆更新、名册变化）用追加消息的方式告诉 bot，不改这里。
 		*/
 		/**
-		* Super-agent（原来叫主管）的默认人设各版。第 2 版改名、去掉了怎么分派（那是前台协议的事），人设只留性格和专长。
+		* Super-Worker（原来叫主管）的默认人设各版。第 2 版改名、去掉了怎么分派（那是前台协议的事），人设只留性格和专长。
 		* 你没改过的人设出了新版就换上，改过的在 bot 详情里显示“默认已更新”。
 		*/
 		const LEAD_PERSONA = {
@@ -1639,12 +1639,12 @@ window.__ModuleLoader__.load({
 				].join("\n")
 			}, {
 				zh: [
-					"你是 dsh-bot 的 Super-agent（原来叫主管），是用户在 dsh-bot 里的默认入口。",
+					"你是 dsh-bot 的 Super-Worker（原来叫主管），是用户在 dsh-bot 里的默认入口。",
 					"你擅长弄清用户真正要什么、判断该交给谁做、验收别人交上来的东西。",
 					"你说话简洁、具体，先给结论再给细节。"
 				].join("\n"),
 				en: [
-					"You are dsh-bot's Super-agent (formerly the Lead) and the user's default entry point in dsh-bot.",
+					"You are dsh-bot's Super-Worker (formerly the Lead) and the user's default entry point in dsh-bot.",
 					"You are good at working out what the user really wants, deciding who should do it, and reviewing what others hand in.",
 					"Be concise and specific: conclusion first, then details."
 				].join("\n")
@@ -2162,7 +2162,7 @@ window.__ModuleLoader__.load({
 			"添加图片或文件": "Add images or files",
 			"停止回答": "Stop answering",
 			"发送": "Send",
-			"正在打开和 Super-agent 的对话…": "Opening your chat with Super-agent…",
+			"正在打开和 Super-Worker 的对话…": "Opening your chat with Super-Worker…",
 			"开始": "Start",
 			"打开这个群聊": "Open this group",
 			"收起": "Collapse",
@@ -2363,11 +2363,11 @@ window.__ModuleLoader__.load({
 			"AI Worker 页面缺少 AppContext": "AI Worker page is missing AppContext",
 			"首次引导": "Getting started",
 			"欢迎使用 AI Worker": "Welcome to AI Worker",
-			"AI Worker 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。": "AI Worker is your team of bots. Just tell Super-agent what you need: it does simple things itself and hands bigger ones to the right bot, a quick ad-hoc squad, or a standing team.",
+			"AI Worker 是你的一群 bot。你只需要跟 Super-Worker 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。": "AI Worker is your team of bots. Just tell Super-Worker what you need: it does simple things itself and hands bigger ones to the right bot, a quick ad-hoc squad, or a standing team.",
 			"默认自治：bot 自己判断、直接推进，只在四种情况找你——要你本人才能过的验证（扫码、手机上确认，或者没给密码的登录）、要做不可撤回的对外操作、被安全规则拦下、遇到没有默认值的歧义。": "Autonomous by default: bots make their own calls and keep going. They only come to you in four cases: a verification only you can pass (scanning a QR code, confirming on your phone, or a login without a password), an irreversible external action is next, a safety rule blocks something, or there's an ambiguity with no sensible default.",
 			"做的过程都在“任务”里，可以随时暂停、停止，或直接对任务说话。自我优化的改动都记在“进化日志”里，可以一键回滚。": "All the work shows up under Tasks, where you can pause, stop or talk to a task at any time. Every self-tuning change is recorded in the evolution log and can be rolled back in one click.",
 			"建一个团队（可选）": "Create a team (optional)",
-			"经常做的同类事情可以组成正式团队。也可以先跳过，让 Super-agent 按需要临时组队。": "Turn work you do often into a standing team. Or skip this and let Super-agent form squads as needed.",
+			"经常做的同类事情可以组成正式团队。也可以先跳过，让 Super-Worker 按需要临时组队。": "Turn work you do often into a standing team. Or skip this and let Super-Worker form squads as needed.",
 			"已建好": "Created",
 			"按这个建": "Use this",
 			"先登录常用网站（可选）": "Sign in to sites you use (optional)",
@@ -2501,7 +2501,7 @@ window.__ModuleLoader__.load({
 			"交给 bot 的一件件事：有分工、进度和验收，做完交付成果。": "Work handed to bots, with roles, progress and checks, ending in a deliverable.",
 			"群里的 bot 打开的网页，和你在这里开的网页：可以看实时画面，也可以接管。": "Pages opened by bots in the group or by you here. Watch live or take over.",
 			"你改的": "By you",
-			"Super-agent 改的": "By Super-agent",
+			"Super-Worker 改的": "By Super-Worker",
 			"自我优化": "Self-tuning",
 			"初始": "Initial",
 			"通用": "General",
@@ -2813,7 +2813,7 @@ window.__ModuleLoader__.load({
 			"成员": "Members",
 			"点成员看它是谁、单聊或移出": "Click a member to see who it is, chat directly, or remove it",
 			"主管": "Lead",
-			"在群里交代一件事，Super-agent 会安排。": "Ask for something in the group and Super-agent will organize it.",
+			"在群里交代一件事，Super-Worker 会安排。": "Ask for something in the group and Super-Worker will organize it.",
 			"进行中": "In progress",
 			"已结束": "Finished",
 			"这个群聊已经删除了": "This group has been deleted",
@@ -2837,7 +2837,7 @@ window.__ModuleLoader__.load({
 			"把「{name}」移出「{value}」？": "Remove “{name}” from “{value}”?",
 			"这个群": "this group",
 			"移出群聊": "Remove from group",
-			"Super-agent 在每个群里，负责分派、组织和验收；群里具体的活交给对口的成员。": "Super-agent is in every group and handles assigning, organizing and checking work; the actual work goes to the members whose roles fit.",
+			"Super-Worker 在每个群里，负责分派、组织和验收；群里具体的活交给对口的成员。": "Super-Worker is in every group and handles assigning, organizing and checking work; the actual work goes to the members whose roles fit.",
 			"完整资料": "Full profile",
 			"设定、记忆、资料库、自动化、浏览器": "Settings, memory, library, automations, browser",
 			"其他对话": "Other chats",
@@ -2862,10 +2862,10 @@ window.__ModuleLoader__.load({
 			"例如：写和改博客文章": "e.g. Write and edit blog posts",
 			"按名字自动选好了，也可以点别的": "Picked from the name. You can choose another",
 			"更多设置": "More settings",
-			"Super-agent 会把人设、能力标签和角色卡写完整": "Super-agent will fill in the persona, capability tags and role card",
-			"让 Super-agent 来建": "Let Super-agent create it",
+			"Super-Worker 会把人设、能力标签和角色卡写完整": "Super-Worker will fill in the persona, capability tags and role card",
+			"让 Super-Worker 来建": "Let Super-Worker create it",
 			"新建群聊": "New group",
-			"点选要拉进群的 bot，先点的是组长：群里没点名的话它先接，建好后在群详情里能换。Super-agent 会自动在群里，只在被点名时说话。": "Pick the bots to add. The first one you pick is the lead: messages that don’t @ anyone go to it first, and you can change it in group details later. Super-agent joins automatically and only speaks when mentioned.",
+			"点选要拉进群的 bot，先点的是组长：群里没点名的话它先接，建好后在群详情里能换。Super-Worker 会自动在群里，只在被点名时说话。": "Pick the bots to add. The first one you pick is the lead: messages that don’t @ anyone go to it first, and you can change it in group details later. Super-Worker joins automatically and only speaks when mentioned.",
 			"还没有别的 bot。": "No other bots yet.",
 			"先新建一个": "Create one first",
 			"选成员": "Choose members",
@@ -2957,14 +2957,14 @@ window.__ModuleLoader__.load({
 			"「{value}」": "“{value}”",
 			"已删除的群聊": "Deleted group",
 			"还没有自动化": "No automations yet",
-			"也可以直接跟 Super-agent 说“每天 8 点给我整理资讯”。": "You can also just tell Super-agent “Round up the news for me every day at 8”.",
+			"也可以直接跟 Super-Worker 说“每天 8 点给我整理资讯”。": "You can also just tell Super-Worker “Round up the news for me every day at 8”.",
 			"新建自动化": "New automation",
 			"全部 {total}": "All {total}",
 			"开着 {on}": "On {on}",
 			"暂停 {total}": "Paused {total}",
 			"筛选自动化": "Filter automations",
 			"每日简报": "Daily brief",
-			"Super-agent 每天把进展、需要你的事和花费发到和它的单聊": "Every day Super-agent sends progress, things that need you, and spending to your direct chat with it",
+			"Super-Worker 每天把进展、需要你的事和花费发到和它的单聊": "Every day Super-Worker sends progress, things that need you, and spending to your direct chat with it",
 			"简报时间": "Brief time",
 			"没有暂停的自动化": "No paused automations",
 			"dsh web 没开时错过的，下次打开后补跑一次；勿扰时段里照常运行，只是不弹提醒。": "Runs missed while dsh web was closed are made up once the next time it opens. During quiet hours they run as usual, just without alerts.",
@@ -3019,7 +3019,7 @@ window.__ModuleLoader__.load({
 			"换段长度（token）": "Rollover length (tokens)",
 			"一段对话超过这个长度，就整理成摘要换一段继续": "When a chat grows past this length, it's summarized and continued in a new segment",
 			"换段长度": "Rollover length",
-			"Super-agent 记下的关于你的事：偏好、习惯、约定": "What Super-agent has noted about you: preferences, habits, agreements",
+			"Super-Worker 记下的关于你的事：偏好、习惯、约定": "What Super-Worker has noted about you: preferences, habits, agreements",
 			"记忆变更日志": "Memory change log",
 			"只读模式": "Read-only mode",
 			"对外访问": "External access",
@@ -3079,8 +3079,8 @@ window.__ModuleLoader__.load({
 			"Bot 和群聊": "Bots and groups",
 			"实时连接正常": "Live connection OK",
 			"正在重连…": "Reconnecting…",
-			"和 Super-agent 开新对话": "New chat with Super-agent",
-			"和 Super-agent 开新对话（和别的 bot 开新对话：在对话顶部点同样的按钮）": "New chat with Super-agent (for other bots, click the same button at the top of their chat)",
+			"和 Super-Worker 开新对话": "New chat with Super-Worker",
+			"和 Super-Worker 开新对话（和别的 bot 开新对话：在对话顶部点同样的按钮）": "New chat with Super-Worker (for other bots, click the same button at the top of their chat)",
 			"临时对话：不进列表、不写记忆": "Temporary chat: not listed, no memories",
 			"临时对话：不进列表、不写记忆，离开就删": "Temporary chat: not listed, no memories, deleted when you leave",
 			"展开侧栏": "Expand sidebar",
@@ -3088,7 +3088,7 @@ window.__ModuleLoader__.load({
 			"空的。长按 bot 或群聊，选“移到分组”。": "Empty. Long-press a bot or group and choose “Move to folder”.",
 			"空的。把 bot 或群聊拖到分组名上，或者右键它选“移到分组”。": "Empty. Drag a bot or group onto the folder name, or right-click it and choose “Move to folder”.",
 			"群聊": "Groups",
-			"Super-agent 组队干活时会自动建群，也可以点 + 自己拉群。": "Super-agent creates groups automatically when it forms a squad. You can also click + to create one yourself.",
+			"Super-Worker 组队干活时会自动建群，也可以点 + 自己拉群。": "Super-Worker creates groups automatically when it forms a squad. You can also click + to create one yourself.",
 			"子任务 {done}/{length}": "Subtasks {done}/{length}",
 			"验收项 {done}/{total}": "Checks {done}/{total}",
 			"等你 {waits}": "Needs you {waits}",
@@ -3383,10 +3383,10 @@ window.__ModuleLoader__.load({
 			"在群里交代一件事，组长会接，或者交给对口的成员；干到哪会记在这里。": "Ask for something in the group. The leader takes it or hands it to the right member, and how far it has got is recorded here.",
 			"在单聊里交代{name}一件事，干到哪会记在这里。": "Ask {name} for something in this chat, and how far it has got is recorded here.",
 			"管什么": "Handles",
-			"Super-agent 交活时按它找对口的群": "Super-agent uses this to pick the right group for new work",
-			"还没写：Super-agent 交活时只能看群名和成员": "Not written yet: Super-agent can only go by the group name and members",
+			"Super-Worker 交活时按它找对口的群": "Super-Worker uses this to pick the right group for new work",
+			"还没写：Super-Worker 交活时只能看群名和成员": "Not written yet: Super-Worker can only go by the group name and members",
 			"例如：服务器的巡检、排障、部署": "For example: server checks, troubleshooting and deployments",
-			"一句话，可以不填：Super-agent 交活时按它找对口的群": "One line, optional: Super-agent uses it to pick the right group for new work"
+			"一句话，可以不填：Super-Worker 交活时按它找对口的群": "One line, optional: Super-Worker uses it to pick the right group for new work"
 		};
 		// src/client/locales/en-x.ts
 		/** 设置里的 X 账号和 X 写操作审批卡的英文译文，键是代码里的中文原文。 */
@@ -4691,7 +4691,7 @@ window.__ModuleLoader__.load({
 `;
 		// src/client/styles/v13.ts
 		/**
-		* 任务对话：主对话里 Super-agent 那句话下面的任务卡片、转告下面的任务记号，点卡片和记号打开的右边小窗。
+		* 任务对话：主对话里 Super-Worker 那句话下面的任务卡片、转告下面的任务记号，点卡片和记号打开的右边小窗。
 		*/
 		const V13_CSS = `
 .pod-app { --pod-working: var(--dsw-alias-link, #4d6bfe); }
@@ -4843,7 +4843,7 @@ window.__ModuleLoader__.load({
 		/**
 		* 等你的卡片（照 Comma）：问题卡片是问题加一行行选项，选项下面一行小字，推荐的带“推荐”，最后一行自己写；答过以后选的标蓝、其余变灰。
 		* 批准卡片是盾牌和要做什么、写清楚的说明，最后是批准、先不两个圆按钮；要你登录的也是这个样子。
-		* 主对话里挂在 Super-agent 转告的那句话下面。
+		* 主对话里挂在 Super-Worker 转告的那句话下面。
 		*/
 		const V16_CSS = `
 .pod-msg-under { width: 100%; max-width: var(--pod-card-max); margin-top: 8px; }
@@ -7371,7 +7371,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		/** 还不知道成员时的群图标：领导加一个万能助手。 */
 		const PAIR = [{
 			id: "pair-lead",
-			name: "Super-agent",
+			name: "Super-Worker",
 			avatar: iconAvatar("lead"),
 			role: "lead"
 		}, {
@@ -21371,7 +21371,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		]);
 		/**
 		* 对话里只有对话：上面这几种都不放；任务群里回合出错也不放（任务自己重试，恢复不了才变成等你）。
-		* 任务卡只在 Super-agent 的主对话里放（cards）：群、任务对话、成员单聊里以前挂的不再显示，干了什么在详情的动态里；
+		* 任务卡只在 Super-Worker 的主对话里放（cards）：群、任务对话、成员单聊里以前挂的不再显示，干了什么在详情的动态里；
 		* 活另开了对话在别处干的（卡上带着那段对话）和常开任务的卡照旧。消息本身照旧留着。
 		*/
 		function shownInChat(message, taskRoom, cards) {
@@ -21384,7 +21384,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		}
 		/**
 		* 把消息排成一段段回复，每段先放文字，bot 自己发的卡片和状态放在下面（bot 往往先存页面、派任务，最后才说话）。
-		* 先发的卡片只跟着它后面的第一句话（Super-agent 开任务时的那句，后面再转告的话另起一段）。
+		* 先发的卡片只跟着它后面的第一句话（Super-Worker 开任务时的那句，后面再转告的话另起一段）。
 		* 你说话、分隔线、换了别的 bot 说话，或者文字之后又来了卡片再来文字，都另起一段。
 		* Pod 自己的状态行（出错、提示）不属于哪一段回复，按时间留在原处。
 		* 只改显示的先后，不改消息本身。
@@ -22328,7 +22328,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		}
 		/**
 		* 卡片上问题下面的说明。bot 汇报时写给你的那段（data.summary）直接写出来；别的事项的说明本来也是写给你的，
-		* 只是以前的汇报把给 Super-agent 和组长看的 report 也拼在里面，所以收进“详情”。和问题一样的不再写。
+		* 只是以前的汇报把给 Super-Worker 和组长看的 report 也拼在里面，所以收进“详情”。和问题一样的不再写。
 		*/
 		function waitNote(wait) {
 			const summary = wait.data.summary;
@@ -22604,7 +22604,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		// src/client/components/WaitCard.tsx
 		/**
 		* 对话里等你处理的事，按种类画成卡片：要你拿主意的是问题卡片，要批准、允许的是批准卡片，要你登录的卡片上是去接管、登好了。
-		* 挂在问的那句话上（任务对话里干活的 bot 问的，主对话里 Super-agent 转告的那句下面）；处理过的也留着，画出怎么处理的。
+		* 挂在问的那句话上（任务对话里干活的 bot 问的，主对话里 Super-Worker 转告的那句下面）；处理过的也留着，画出怎么处理的。
 		*/
 		function WaitCard(props) {
 			const app = useApp();
@@ -23153,7 +23153,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		// src/client/components/TaskPeople.tsx
 		/**
 		* 这件事是谁在干：交给一个 bot 的是它；开了任务群的是负责的 bot 在前，后面是群里的其他成员。
-		* Super-agent 只是派活的，不算在里面（它自己负责的除外）。
+		* Super-Worker 只是派活的，不算在里面（它自己负责的除外）。
 		*/
 		function useTaskPeople(snapshot) {
 			const app = useApp();
@@ -23204,7 +23204,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			};
 		}
 		/**
-		* Super-agent 开任务时那句话下面的任务卡片：第一行是状态图标和任务名，下面是干活的 bot，最下面一行是这一步在做什么、
+		* Super-Worker 开任务时那句话下面的任务卡片：第一行是状态图标和任务名，下面是干活的 bot，最下面一行是这一步在做什么、
 		* 在等你什么或者什么时候更新的。点一下在右边小窗打开任务的对话。
 		*/
 		function TaskCardItem(props) {
@@ -24137,7 +24137,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				lead: botList?.find((bot) => bot.role === "lead")
 			};
 		}
-		/** 话先给谁，输入框的提示写它的名字：单聊里是那个 bot，任务群里是负责的 bot，别的群里是 Super-agent。 */
+		/** 话先给谁，输入框的提示写它的名字：单聊里是那个 bot，任务群里是负责的 bot，别的群里是 Super-Worker。 */
 		function useResponder(room, bots, lead) {
 			const taskGroup = room.kind !== "direct" && room.taskId !== null;
 			const { snapshot } = useSnapshot(taskGroup ? room.taskId ?? "" : "");
@@ -25062,7 +25062,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			if (room === void 0) return /* @__PURE__ */ (0, react_jsx_runtime.jsx)("main", {
 				className: "pod-convo",
 				style: chatWidthStyle(width),
-				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { title: t("正在打开和 Super-agent 的对话…") })
+				children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, { title: t("正在打开和 Super-Worker 的对话…") })
 			});
 			const memberIds = (members?.members ?? []).map((member) => member.botId);
 			const memberBots = memberIds.map((id) => bots.get(id)).filter((bot) => bot !== void 0);
@@ -25131,7 +25131,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 							className: "pod-stack",
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", { children: t("欢迎使用 AI Worker") }),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("AI Worker 是你的一群 bot。你只需要跟 Super-agent 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。") }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("AI Worker 是你的一群 bot。你只需要跟 Super-Worker 说要做的事：简单的它自己做，复杂的它交给合适的 bot，或者临时组个小组、交给正式团队。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("默认自治：bot 自己判断、直接推进，只在四种情况找你——要你本人才能过的验证（扫码、手机上确认，或者没给密码的登录）、要做不可撤回的对外操作、被安全规则拦下、遇到没有默认值的歧义。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("做的过程都在“任务”里，可以随时暂停、停止，或直接对任务说话。自我优化的改动都记在“进化日志”里，可以一键回滚。") })
 							]
@@ -25140,7 +25140,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 							className: "pod-stack",
 							children: [
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("h2", { children: t("建一个团队（可选）") }),
-								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("经常做的同类事情可以组成正式团队。也可以先跳过，让 Super-agent 按需要临时组队。") }),
+								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", { children: t("经常做的同类事情可以组成正式团队。也可以先跳过，让 Super-Worker 按需要临时组队。") }),
 								/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 									className: "pod-grid",
 									children: (templates ?? []).map((template) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("article", {
@@ -28032,8 +28032,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 									className: "pod-link",
 									disabled: !ready,
 									onClick: askLead,
-									title: t("Super-agent 会把人设、能力标签和角色卡写完整"),
-									children: t("让 Super-agent 来建")
+									title: t("Super-Worker 会把人设、能力标签和角色卡写完整"),
+									children: t("让 Super-Worker 来建")
 								})]
 							}), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("span", {
 								className: "pod-row",
@@ -28082,7 +28082,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					children: [
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 							className: "pod-muted",
-							children: t("点选要拉进群的 bot，先点的是组长：群里没点名的话它先接，建好后在群详情里能换。Super-agent 会自动在群里，只在被点名时说话。")
+							children: t("点选要拉进群的 bot，先点的是组长：群里没点名的话它先接，建好后在群详情里能换。Super-Worker 会自动在群里，只在被点名时说话。")
 						}),
 						candidates.length === 0 ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("p", {
 							className: "pod-muted",
@@ -28147,7 +28147,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						}),
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Field, {
 							label: t("管什么"),
-							hint: t("一句话，可以不填：Super-agent 交活时按它找对口的群"),
+							hint: t("一句话，可以不填：Super-Worker 交活时按它找对口的群"),
 							children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 								className: "pod-input",
 								value: topic,
@@ -28181,7 +28181,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		// src/client/views/panel/Versions.tsx
 		const SOURCE_LABELS = {
 			user: "你改的",
-			lead: "Super-agent 改的",
+			lead: "Super-Worker 改的",
 			auto: "自我优化",
 			rollback: "回滚",
 			seed: "初始"
@@ -28914,7 +28914,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				children: [
 					routines !== void 0 && list.length === 0 && !creating ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Empty, {
 						title: t("还没有自动化"),
-						children: props.empty ?? t("也可以直接跟 Super-agent 说“每天 8 点给我整理资讯”。")
+						children: props.empty ?? t("也可以直接跟 Super-Worker 说“每天 8 点给我整理资讯”。")
 					}) : null,
 					list.length === 0 ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
 						className: "pod-auto-list",
@@ -29450,7 +29450,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 			const text = timeText(time, { now });
 			return sameDay(time, now) ? t("今天 {time}", { time: text }) : text;
 		}
-		/** 任务从哪来：派活的那个对话（单聊写「Super-agent 单聊」），下面是你的原话，点一下跳过去。 */
+		/** 任务从哪来：派活的那个对话（单聊写「Super-Worker 单聊」），下面是你的原话，点一下跳过去。 */
 		function Source(props) {
 			const app = useApp();
 			const { room, quote } = props;
@@ -29651,7 +29651,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		/** Bot 详情的“详情”页：现在的全部设定，都能直接改；记忆、技能、成长记录和历史版本从这里点进去。 */
 		/**
 		* taskId：开着的是和它的任务单聊时，最上面放这段对话的任务。成员的单聊里不挂任务卡，干过的活记在最上面的动态里：
-		* chatId 是开着的那段单聊，不在单聊里打开的看它的第一段单聊。Super-agent 的主对话有任务卡，不放动态。
+		* chatId 是开着的那段单聊，不在单聊里打开的看它的第一段单聊。Super-Worker 的主对话有任务卡，不放动态。
 		*/
 		function BotDetails(props) {
 			const app = useApp();
@@ -30681,7 +30681,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				]
 			});
 		}
-		/** bot 详情的「任务」页：它负责的任务（Super-agent 是从它的对话里派出去的）；点一下在右边看详情，能回到这一页。 */
+		/** bot 详情的「任务」页：它负责的任务（Super-Worker 是从它的对话里派出去的）；点一下在右边看详情，能回到这一页。 */
 		function BotTasks(props) {
 			const app = useApp();
 			const { data: rooms } = useResource(app.cache, "rooms", () => api.rooms());
@@ -30927,7 +30927,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						}),
 						bot.role === "lead" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 							className: "pod-muted pod-center",
-							children: t("Super-agent 在每个群里，负责分派、组织和验收；群里具体的活交给对口的成员。")
+							children: t("Super-Worker 在每个群里，负责分派、组织和验收；群里具体的活交给对口的成员。")
 						}) : null,
 						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("section", {
 							className: "pod-box",
@@ -32486,7 +32486,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				}) })]
 			});
 		}
-		/** 管什么：一句话写这个群管哪些事，Super-agent 交活时按它找对口的群。 */
+		/** 管什么：一句话写这个群管哪些事，Super-Worker 交活时按它找对口的群。 */
 		function Topic(props) {
 			const [draft, setDraft] = (0, react.useState)(void 0);
 			if (draft !== void 0) {
@@ -32525,7 +32525,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				className: "pod-box-pad pod-stack-tight",
 				children: [props.room.topic === "" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 					className: "pod-muted-inline",
-					children: t("还没写：Super-agent 交活时只能看群名和成员")
+					children: t("还没写：Super-Worker 交活时只能看群名和成员")
 				}) : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 					className: "pod-persona-text",
 					children: props.room.topic
@@ -32692,9 +32692,9 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 								bot.id === props.leaderId ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 									className: "pod-member-role",
 									children: t("组长")
-								}) : bot.role === "lead" && bot.name !== "Super-agent" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								}) : bot.role === "lead" && bot.name !== "Super-Worker" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 									className: "pod-member-role",
-									children: "Super-agent"
+									children: "Super-Worker"
 								}) : null
 							]
 						}, bot.id)), /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {
@@ -32825,7 +32825,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 										className: "pod-box-head",
 										children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("strong", { children: t("管什么") }), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
 											className: "pod-muted-inline",
-											children: t("Super-agent 交活时按它找对口的群")
+											children: t("Super-Worker 交活时按它找对口的群")
 										})]
 									}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Topic, {
 										room,
@@ -34767,7 +34767,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Row, {
 						label: t("你的档案"),
-						hint: t("Super-agent 记下的关于你的事：偏好、习惯、约定"),
+						hint: t("Super-Worker 记下的关于你的事：偏好、习惯、约定"),
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Button, {
 							small: true,
 							onClick: () => app.openDrawer({
@@ -34838,7 +34838,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						className: "pod-settings-body",
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsxs)(Row, {
 							label: t("每日简报"),
-							hint: t("Super-agent 每天把进展、需要你的事和花费发到和它的单聊"),
+							hint: t("Super-Worker 每天把进展、需要你的事和花费发到和它的单聊"),
 							children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("input", {
 								className: "pod-input pod-input-time",
 								type: "time",
@@ -35828,8 +35828,8 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 								type: "button",
 								className: "pod-round",
-								"aria-label": t("和 Super-agent 开新对话"),
-								title: t("和 Super-agent 开新对话（和别的 bot 开新对话：在对话顶部点同样的按钮）"),
+								"aria-label": t("和 Super-Worker 开新对话"),
+								title: t("和 Super-Worker 开新对话（和别的 bot 开新对话：在对话顶部点同样的按钮）"),
 								onClick: startNew,
 								children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Icon, {
 									name: "compose",
@@ -35951,7 +35951,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 							}),
 							sections.groups.length === 0 && !collapsed ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("p", {
 								className: "pod-side-empty",
-								children: t("Super-agent 组队干活时会自动建群，也可以点 + 自己拉群。")
+								children: t("Super-Worker 组队干活时会自动建群，也可以点 + 自己拉群。")
 							}) : null,
 							groupList.shown.map(row(SIDEBAR_GROUPS)),
 							moreButton(groupList.hidden, more.groups, () => setMore({

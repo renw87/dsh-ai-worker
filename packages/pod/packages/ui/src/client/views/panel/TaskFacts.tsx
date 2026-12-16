@@ -17,7 +17,7 @@ function startedText(time: number, now: number): string {
   return sameDay(time, now) ? t('今天 {time}', { time: text }) : text
 }
 
-/** 任务从哪来：派活的那个对话（单聊写「Super-agent 单聊」），下面是你的原话，点一下跳过去。 */
+/** 任务从哪来：派活的那个对话（单聊写「Super-Worker 单聊」），下面是你的原话，点一下跳过去。 */
 function Source(props: { readonly room: RoomSummary | undefined; readonly name: string | undefined; readonly quote: { readonly messageId: string | null; readonly text: string } | undefined; readonly rule: string | undefined; readonly onProblem: (text: string) => void }) {
   const app = useApp()
   const { room, quote } = props

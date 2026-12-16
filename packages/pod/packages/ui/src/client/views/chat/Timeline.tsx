@@ -310,7 +310,7 @@ export function Timeline(props: TimelineProps) {
     return { sessionId, stream, status, botId: stream?.botId ?? status?.botId ?? '' }
   })
   const replies = sessions.filter((reply) => !isPreparing(reply.sessionId) || !sessions.some((other) => !isPreparing(other.sessionId) && other.botId === reply.botId))
-  // 任务卡只在 Super-agent 的主对话里放（见 shownInChat）。
+  // 任务卡只在 Super-Worker 的主对话里放（见 shownInChat）。
   const lead = room.kind === 'direct' && room.taskId === null && room.botId !== null && props.bots.get(room.botId)?.role === 'lead'
   const blocks = arrange(messages.filter((message) => shownInChat(message, room.taskId !== null, lead)))
   // 一次开了几个任务：任务卡都不出，开任务那句里的任务链接就够了；恰好一个新任务才在那句下面出卡片。

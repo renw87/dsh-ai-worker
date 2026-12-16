@@ -21,7 +21,7 @@ interface Ended {
 
 /**
  * 组织目录里系统算的那一段：每个群管什么、谁是组长，每个群和每个 bot 近 30 天做完几件、被你停掉几件、被组长打回几次，最近做完的是什么。
- * 只记任务结果里的事实，不给 bot 打分。Super-agent 交活时看；“哪类事交给谁”的经验由夜里的整理另写在后面。
+ * 只记任务结果里的事实，不给 bot 打分。Super-Worker 交活时看；“哪类事交给谁”的经验由夜里的整理另写在后面。
  */
 export function orgFacts(deps: OrgDeps): string {
   const since = deps.now() - 30 * 86_400_000

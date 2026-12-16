@@ -47,7 +47,7 @@ dsh plugin --profile web add link:"$(pwd)"
 
 **方式一：直接创建任务（推荐）** — 在看板「＋ 新建需求」，把任务拖到待执行；AI Worker 按任务类型自动匹配岗位 Bot（设计→架构师、开发→开发工程师、审核→审核员、测试→测试工程师）。也可在任务详情里手动指定 Bot。
 
-**方式二：交给主 bot 组队** — 在主对话里对 Super-agent 说需求（或使用 `ai_worker_submit_requirement` 工具），主 bot 会用「AI 研发团队」建队、拆分子任务并在 dsh-bot 的群组里协调执行。
+**方式二：交给主 bot 组队** — 在主对话里对 Super-Worker 说需求（或使用 `ai_worker_submit_requirement` 工具），主 bot 会用「AI 研发团队」建队、拆分子任务并在 dsh-bot 的群组里协调执行。
 
 **在对话中下达**（agent 工具）：`ai_worker_create_task`、`ai_worker_list_tasks`、`ai_worker_task_status`、`ai_worker_cancel`、`ai_worker_list_bots`、`ai_worker_submit_requirement`。
 
@@ -71,7 +71,7 @@ dsh plugin --profile web add link:"$(pwd)"
 - **可靠性**：租约 + 心跳判断失活（活跃会话视为存活）；失败按退避重试（默认 1/4/8 分钟），达上限后受阻等待人工；dsh-bot 看门狗停止的任务保留原会话并标为受阻，由你决定继续或取消。
 - **代码隔离**：开发/测试任务在 Pod 工作区内的独立 git worktree（分支 `at/<任务id>`）执行，避免跨工作区写入触发审批卡死；成功后移除 worktree、保留分支。
 - **交付物**：Bot 汇报写入 `.dsh/ai-worker-reports/`，看板评论引用路径；执行记录、事件、交付物索引保存在 `.dsh/ai-worker-state.json`。
-- **执行者规则**：主管（Super-agent）负责编排，不作为执行者；任务按类型派给岗位 Bot。
+- **执行者规则**：主管（Super-Worker）负责编排，不作为执行者；任务按类型派给岗位 Bot。
 
 ## 目录结构
 

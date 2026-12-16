@@ -41,7 +41,7 @@ function compose(data: BriefData): string {
   return lines.join('\n')
 }
 
-/** 每日简报：Super-agent 的一个常开任务，挂每天的时间触发器，结果回在主管单聊里它的任务卡下面；可以在设置里关掉。 */
+/** 每日简报：Super-Worker 的一个常开任务，挂每天的时间触发器，结果回在主管单聊里它的任务卡下面；可以在设置里关掉。 */
 export class DailyBrief {
   private readonly deps: BriefDeps
 

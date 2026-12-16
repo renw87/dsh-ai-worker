@@ -192,7 +192,7 @@ export class BotService {
   }
 
   /**
-   * Super-agent 还是默认值的名字、角色、能力标签换成现在这个语言的版本（改名、换语言都靠它，记一版配置，能回滚）；改过的不动。
+   * Super-Worker 还是默认值的名字、角色、能力标签换成现在这个语言的版本（改名、换语言都靠它，记一版配置，能回滚）；改过的不动。
    * 人设按版本换，见 seeds.ts。
    */
   syncLeadSeed(): void {
@@ -251,7 +251,7 @@ export class BotService {
 
   lead(): Bot {
     const lead = this.bots.get(LEAD_BOT_ID)
-    if (lead === undefined) throw new Error('Super-agent 不存在，数据库可能被手动改过')
+    if (lead === undefined) throw new Error('Super-Worker 不存在，数据库可能被手动改过')
     return lead
   }
 
@@ -340,7 +340,7 @@ export class BotService {
   archiveById(id: string, actor: string): PodResult<Bot> {
     const current = this.activeBot(id)
     if (current === undefined) return fail('not-found', t('找不到这个 bot'))
-    if (current.role === 'lead') return fail('lead-protected', t('Super-agent 不能归档'))
+    if (current.role === 'lead') return fail('lead-protected', t('Super-Worker 不能归档'))
     if (!setBotArchived(this.db, id, this.deps.now(), this.deps.now())) return fail('not-found', t('找不到这个 bot'))
     this.deps.audit.record('bot.archive', actor, id, { name: current.name })
     return this.reload(id)

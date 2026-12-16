@@ -1,5 +1,5 @@
 /**
- * 协议：代码里写死的工具用法和规矩，按会话种类分（前台分 Super-agent 和成员、任务（含组长和子任务）、咨询），随版本更新，不能改。
+ * 协议：代码里写死的工具用法和规矩，按会话种类分（前台分 Super-Worker 和成员、任务（含组长和子任务）、咨询），随版本更新，不能改。
  * 你能改的是团队说明的三块（沟通、任务范围、交付要求），见 team-notes.ts；人设只写性格和专长。
  */
 
@@ -46,7 +46,7 @@ export interface ProtocolContext {
   readonly kind: SessionKind
   readonly lead: boolean
   readonly name: string
-  /** Super-agent 现在的名字：成员要别人干活时请用户找它。 */
+  /** Super-Worker 现在的名字：成员要别人干活时请用户找它。 */
   readonly leadName: string
   readonly team?: TaskTeam
   readonly folder: string

@@ -8,7 +8,7 @@ import { readSettled, settledText } from './waitAnswer.ts'
 
 /**
  * 对话里等你处理的事，按种类画成卡片：要你拿主意的是问题卡片，要批准、允许的是批准卡片，要你登录的卡片上是去接管、登好了。
- * 挂在问的那句话上（任务对话里干活的 bot 问的，主对话里 Super-agent 转告的那句下面）；处理过的也留着，画出怎么处理的。
+ * 挂在问的那句话上（任务对话里干活的 bot 问的，主对话里 Super-Worker 转告的那句下面）；处理过的也留着，画出怎么处理的。
  */
 export function WaitCard(props: { readonly message: RoomMessage }) {
   const app = useApp()
