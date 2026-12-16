@@ -5,3 +5,6 @@ node_modules/
 .DS_Store
 project-meta.json
 .codegraph/
+
+# runtime state of the plugins (ledger, kanban) - never commit
+.dsh/
