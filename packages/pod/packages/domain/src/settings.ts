@@ -64,6 +64,9 @@ export interface PodSettings {
   readonly chromePath: string
   /** 用电脑：做任务的 bot 能在后台读写这台 Mac 上别的应用（每个任务第一次用某个应用前先问你），默认关闭。 */
   readonly computerUse: boolean
+  /** [ai-worker extension] dsh web 对外开放时仍允许任务会话使用 shell（默认关闭，保持上游安全默认）。
+   *  Bot 的改动仍限制在 Pod 工作区的独立 worktree，DSH 沙箱与审批照常生效。 */
+  readonly shellWhenExposed: boolean
   /** 每隔几小时问一次 npm 有没有新版本；只发包名。 */
   readonly checkUpdates: boolean
   /** 界面、系统消息和 bot 回答用的语言；auto 跟随 dsh 的界面语言。 */
@@ -100,6 +103,7 @@ export const DEFAULT_SETTINGS: PodSettings = {
   allowedHosts: [],
   chromePath: '',
   computerUse: false,
+  shellWhenExposed: false,
   checkUpdates: true,
   language: 'auto',
   paused: false,
@@ -180,7 +184,7 @@ function allowedHostsChange(raw: unknown): Change {
   return { ok: true, value: { allowedHosts: [...new Set(hosts)] } }
 }
 
-const BOOLEAN_KEYS = ['preventSleep', 'offPeak', 'memoryExtraction', 'memoryDream', 'browserNotifications', 'onboarded', 'checkUpdates', 'paused', 'computerUse'] as const
+const BOOLEAN_KEYS = ['preventSleep', 'offPeak', 'memoryExtraction', 'memoryDream', 'browserNotifications', 'onboarded', 'checkUpdates', 'paused', 'computerUse', 'shellWhenExposed'] as const
 
 function oneChange(key: string, raw: unknown, current: PodSettings): Change {
   switch (key) {

@@ -13,6 +13,12 @@ export function WorkPage(props: { readonly settings: PodSettings; readonly updat
       <Row label={t('暂停处理')} hint={t('开工、送消息、往聊天室发、例程都先停着，消息照旧记下；关掉后排着的按原来的顺序接着做。换模型、改提示词、升级重启前用')}>
         <Switch checked={settings.paused} label={t('暂停处理')} onChange={(paused) => update({ paused })} />
       </Row>
+
+        <Row label={t('对外开放时允许任务使用 shell')} hint={t('dsh web 绑定在本机以外地址时，dsh-bot 默认禁用 shell。AI Worker 的任务在 Pod 工作区的独立 worktree 中执行，需要 shell 才能构建、测试和提交；打开后仅任务会话可用，其他限制不变')}>
+
+          <Switch checked={settings.shellWhenExposed} label={t('对外开放时允许任务使用 shell')} onChange={(shellWhenExposed) => update({ shellWhenExposed })} />
+
+        </Row>
       <Row label={t('放手程度')} hint={t('谨慎：bot 组队开工前，先把计划发给你看')}>
         <Segmented
           value={settings.autonomy}

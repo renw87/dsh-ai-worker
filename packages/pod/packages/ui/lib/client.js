@@ -34718,6 +34718,15 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						})
 					}),
 					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Row, {
+						label: t("对外开放时允许任务使用 shell"),
+						hint: t("dsh web 绑定在本机以外地址时，dsh-bot 默认禁用 shell。AI Worker 的任务在 Pod 工作区的独立 worktree 中执行，需要 shell 才能构建、测试和提交；打开后仅任务会话可用，其他限制不变"),
+						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Switch, {
+							checked: settings.shellWhenExposed,
+							label: t("对外开放时允许任务使用 shell"),
+							onChange: (shellWhenExposed) => update({ shellWhenExposed })
+						})
+					}),
+					/* @__PURE__ */ (0, react_jsx_runtime.jsx)(Row, {
 						label: t("放手程度"),
 						hint: t("谨慎：bot 组队开工前，先把计划发给你看"),
 						children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Segmented, {

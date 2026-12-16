@@ -4174,6 +4174,7 @@ const DEFAULT_SETTINGS = {
 	allowedHosts: [],
 	chromePath: "",
 	computerUse: false,
+	shellWhenExposed: false,
 	checkUpdates: true,
 	language: "auto",
 	paused: false,
@@ -4301,7 +4302,8 @@ const BOOLEAN_KEYS = [
 	"onboarded",
 	"checkUpdates",
 	"paused",
-	"computerUse"
+	"computerUse",
+	"shellWhenExposed"
 ];
 function oneChange(key, raw, current) {
 	switch (key) {
