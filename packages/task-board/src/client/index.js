@@ -1128,8 +1128,9 @@ async function callWorker(method, args) {
   } catch (e) { return { ok: false, message: String(e && e.message || e) } }
 }
 
-function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, createIssue, closeAdd, addLabel }) {
-  const [asRequirement, setAsRequirement] = React.useState(false)
+function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, createIssue, closeAdd, addLabel, defaultRequirement = false }) {
+  // in the AI Worker board the default is "hand it to the lead bot for planning"
+  const [asRequirement, setAsRequirement] = React.useState(defaultRequirement)
       const [newLabel, setNewLabel] = React.useState('')
       const titleRef = React.useRef(null)
       const descRef = React.useRef(null)
@@ -2297,7 +2298,7 @@ const [showCfg, setShowCfg] = React.useState(false)
             el(OtherPanelView, { otherOpen, otherTab, setOtherTab, issues, openDetail: setDetailId, moveIssue, act, selWs }),
           ),
           el(ContextMenuView, { ctxMenu, issueById, state, selWs, moveIssue, act, closeMenu: () => setCtxMenu(null), setSub: (sub) => setCtxMenu(m => m ? { ...m, sub } : m), openDetail: setDetailId, sessionsSvc, workspacesSvc, closeBoard: () => setOpen(false) }),
-          el(AddIssueModalView, { key: showAdd ? 'add-open' : 'add-closed', showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, createIssue, closeAdd: () => setShowAdd(false), addLabel }),
+          el(AddIssueModalView, { key: showAdd ? 'add-open' : 'add-closed', showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, defaultRequirement: !!inline, createIssue, closeAdd: () => setShowAdd(false), addLabel }),
           el(WorkspacePickerModalView, { wsPicker, wsGo, wsSelectFrom, closeWs: () => setWsPicker(null) }),
 showCfg && selWs ? el(WorkerSettingsModal, { key: 'worker-cfg', workspaceId: selWs.id, onClose: () => setShowCfg(false), onMessage: (m) => setMsg(m) }) : null,
           detail ? el(DetailView, { detail, state, issues, issueById, statusLabel, selWs, act, closeDetail: () => setDetailId(null), openDetail: setDetailId, addLabel, deleteLabel }) : null,
