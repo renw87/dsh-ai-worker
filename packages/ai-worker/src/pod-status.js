@@ -49,3 +49,12 @@ export function firstLine(text, max = 160) {
 export const ARTIFACT_TYPE_FOR_TASK = Object.freeze({
   design: 'DESIGN_DOC', development: 'CODE_DIFF', review: 'REVIEW_REPORT', test: 'TEST_REPORT', general: 'OTHER',
 })
+
+/** "STATUS: stuck" — the bot hit a genuine dead end (missing permission/info/dependency) and stopped on purpose. */
+export function isStuck(summary) {
+  return /^\s*STATUS:\s*stuck\b/im.test(String(summary || ''))
+}
+export function stuckReason(summary) {
+  const lines = String(summary || '').split('\n').map((l) => l.trim()).filter(Boolean)
+  return (lines[1] || lines[0] || '').replace(/^STATUS:\s*stuck\s*[-:：]?\s*/i, '').slice(0, 200)
+}

@@ -53,7 +53,7 @@ test('adapter brief pins the worktree, acceptance criteria and the STATUS/VERDIC
   assert.match(brief, /\/repo\/proj-at-k-1/)
   assert.match(brief, /只读审核副本/)
   assert.match(brief, /VERDICT: pass 或 VERDICT: fail/)
-  assert.match(brief, /STATUS: done 或 STATUS: failed/)
+  assert.match(brief, /STATUS: done、STATUS: failed 或 STATUS: stuck/)
   assert.match(brief, /- 安全/)
   assert.match(brief, /方案 → .dsh\/ai-worker-reports\/k-0.md/)
   const devBrief = adapter.buildBrief({ ws, issue: { ...issue, taskType: 'development' }, bot: { name: 'dev' }, worktree: { path: '/w', branch: 'at/k-1', detached: false } })
@@ -74,4 +74,24 @@ test('WorkspaceStore tracks runs/attempts/events/artifacts and concurrency', asy
   const reloaded = new WorkspaceStore({ id: 'w', path: '/ws' }, { readText: async (p) => files[p], writeText: async () => {} })
   await reloaded.load()
   assert.equal(reloaded.state.runs.length, 2)
+})
+
+import { PRINCIPLES, principleByKey, principlesFor, disciplineText } from '../src/principles.js'
+import { isStuck, stuckReason } from '../src/pod-status.js'
+test('principles: 24 unique keys, lookup by key/zh/en, every task type has a discipline block', () => {
+  assert.equal(PRINCIPLES.length, 24)
+  assert.equal(new Set(PRINCIPLES.map((p) => p.key)).size, 24)
+  assert.equal(principleByKey('prove-it-works').zh, '拿真证据证明能跑')
+  assert.equal(principleByKey('懒惰协议').key, 'laziness')
+  assert.equal(principleByKey('Fix Root Causes').key, 'fix-root-causes')
+  for (const t of ['design', 'development', 'review', 'test', 'general']) {
+    assert.ok(principlesFor(t).length >= 3, t)
+    const d = disciplineText(t)
+    assert.ok(d.some((l) => l.includes('Pass/Fail')) && d.some((l) => l.includes('STATUS: stuck')))
+  }
+})
+test('isStuck reads the escape hatch and extracts the reason', () => {
+  assert.equal(isStuck('STATUS: stuck\n缺少数据库凭据'), true)
+  assert.equal(isStuck('STATUS: failed\nx'), false)
+  assert.equal(stuckReason('STATUS: stuck\n缺少数据库凭据，需要提供'), '缺少数据库凭据，需要提供')
 })

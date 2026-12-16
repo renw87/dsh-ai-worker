@@ -6,8 +6,11 @@
  * 所有产出写入各自的工作目录（Pod 工作区内），避免跨工作区写文件触发审批卡死。
  */
 
+import { personaLines } from './principles.js'
+
+const ROLE_TYPE = { '架构师': 'design', '开发工程师': 'development', '代码审核员': 'review', '测试工程师': 'test', '研发负责人': 'general', 'Super-agent': 'general' }
 const persona = (role, goal, method, output, avoid) =>
-  ['角色：' + role, '目标：' + goal, '工作方法：' + method, '输出格式：' + output, '禁区：' + avoid].join('\n')
+  ['角色：' + role, '目标：' + goal, '工作方法：' + method, '输出格式：' + output, '工程纪律：', ...(personaLines(ROLE_TYPE[role] || 'general', 5)), '禁区：' + avoid].join('\n')
 
 export const AI_DEV_TEAM_TEMPLATE = {
   id: 'ai-dev-team',
@@ -103,11 +106,23 @@ export function registerDevTeamTemplate(pod, warn) {
 export function ensureDevTeam(pod) {
   try {
     const teams = pod.teams.list ? pod.teams.list() : []
-    if (teams.some((team) => team.name === AI_DEV_TEAM_TEMPLATE.name && !team.archivedAt)) return { ok: true, created: false }
+    if (teams.some((team) => team.name === AI_DEV_TEAM_TEMPLATE.name && !team.archivedAt)) { syncPersonas(pod); return { ok: true, created: false } }
     const out = pod.teams.fromTemplate({ templateId: AI_DEV_TEAM_TEMPLATE.id })
     if (!out || out.ok === false) return { ok: false, message: (out && out.message) || 'unknown' }
     return { ok: true, created: true }
   } catch (e) {
     return { ok: false, message: String(e && e.message || e) }
   }
+}
+
+/** Keep built-in bots' personas in step with the template (adds the 工程纪律 block once; never touches user edits elsewhere). */
+export function syncPersonas(pod) {
+  try {
+    const bots = pod.bots.active ? pod.bots.active() : []
+    for (const m of AI_DEV_TEAM_TEMPLATE.members) {
+      const bot = bots.find((b) => b.name === m.name && !b.archivedAt)
+      if (!bot || typeof bot.persona !== 'string' || bot.persona.includes('工程纪律：')) continue
+      pod.bots.update({ id: bot.id, patch: { persona: m.persona } })
+    }
+  } catch (e) { /* best effort */ }
 }

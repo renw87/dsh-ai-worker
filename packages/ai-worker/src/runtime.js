@@ -9,6 +9,7 @@
  *  - consider(workspaceId, issueId): the hook task-board calls for todo bot issues.
  *  Every write-back is guarded by run.status so a restart can never apply it twice.
  */
+import { isStuck, stuckReason } from './pod-status.js'
 import { RUN_STATUS, ACTIVE_RUN_STATUSES } from './store.js'
 /** FINISH_TO_START: a todo issue is ready when every blockedBy issue is done/canceled. */
 function readyIssue(issue, byId) {
@@ -415,6 +416,9 @@ export class TaskRuntime {
       await this.kanban.setStatus(run.workspaceId, issue.id, human ? 'in_review' : 'done', { by: 'system', comment: withRef('完成: ' + (head || '已交付')) + (run.branch ? '，分支 ' + run.branch : '') })
       // worktree no longer needed on success (the branch stays); keep it on failure for debugging
       if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
+    } else if (status === RUN_STATUS.FAILED && isStuck(result.summary)) {
+      // the bot stopped on purpose at a genuine dead end (pstack "逃生口"): no blind retry
+      await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('Bot 卡住，等待人工处理: ' + (stuckReason(result.summary) || '未说明原因')) + '；排除障碍后在 dsh-bot 中重试即可从原会话继续。' })
     } else if (status === RUN_STATUS.FAILED) {
       const retry = run.attempt < cfg.maxAttempts
       // back-off before the next attempt so a failing bot cannot spin up session after session

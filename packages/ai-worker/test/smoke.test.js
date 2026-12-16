@@ -243,3 +243,34 @@ test('a failed code review blocks the issue for a human decision (no automatic r
   const issue = await h.kanban.getIssue(WS.id, id)
   assert.equal(issue.status, 'blocked'); assert.ok(issue.comments.some((c) => c.text.includes('审核未通过')))
 })
+
+test('STATUS: stuck blocks the issue for a human without retrying (escape hatch)', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  h.pod.complete(run.podTaskId, 'STATUS: stuck\n没有测试环境的访问权限', 'failed')
+  await h.team.runtime.tick()
+  const issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'blocked')
+  assert.ok(issue.comments.some((c) => c.text.includes('卡住') && c.text.includes('访问权限')))
+  assert.equal(h.store.runsOf(id).length, 1, 'no retry')
+})
+
+test('ai_worker_steer sends a principle correction into the running task session and logs it', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  const sent = []
+  h.pod.tasks.sendToTask = (task, text) => { sent.push(text); return { ok: true } }
+  const tool = h.tools.find((t) => t.name === 'ai_worker_steer')
+  assert.ok(tool, 'tool registered')
+  const out = await tool.execute({ taskId: id, principle: 'prove-it-works', detail: '请贴出真实测试输出' }, { agent: { session: { header: { cwd: WS.path } } } })
+  assert.equal(out.ok, true, out.message)
+  assert.equal(sent.length, 1)
+  assert.ok(sent[0].includes('拿真证据证明能跑') && sent[0].includes('请贴出真实测试输出'))
+  assert.ok(h.store.state.events.some((e) => e.eventType === 'run.steered' && e.payload.principle === 'prove-it-works'))
+  const bad = await tool.execute({ taskId: id, principle: 'nope' }, { agent: { session: { header: { cwd: WS.path } } } })
+  assert.equal(bad.ok, false)
+})

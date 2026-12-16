@@ -1,3 +1,4 @@
+import { disciplineText } from './principles.js'
 /**
  * Bot Execution Adapter — the contract from the design doc:
  *   execute({ taskId, botId, prompt, workspaceId, worktreePath, context }) → { runId, sessionId }
@@ -132,11 +133,13 @@ export class BotExecutionAdapter {
       for (const u of upstream) lines.push('- ' + u)
     }
     lines.push('',
+      ...disciplineText(type),
+      '',
       '要求:',
-      '1. 独立完成，不要向用户提问；确实无法继续时，说明原因并以 STATUS: failed 结束。',
-      '2. 完整报告写入 ' + reportPathFor(issue, this.podRoot()) + '（Markdown，该目录在你的工作区内，可直接写入），汇报里只写要点和该文件路径。',
-      '3. 汇报（summary）第一行必须是 STATUS: done 或 STATUS: failed。')
-    if (type === 'review') lines.push('4. 第二行必须是 VERDICT: pass 或 VERDICT: fail；fail 时逐条列出可执行的返工点。')
+      '1. 独立完成，不要向用户提问；无法继续时说明原因并以 STATUS: failed 或 STATUS: stuck 结束。',
+      '2. 完整报告写入 ' + reportPathFor(issue, this.podRoot()) + '（Markdown，该目录在你的工作区内，可直接写入），必须包含三节：「## 验证证据」（实际运行的命令与输出摘要）、「## 决策记录」（关键取舍及理由）、「## 未验证项」；汇报里只写要点和该文件路径。',
+      '3. 汇报（summary）第一行必须是 STATUS: done、STATUS: failed 或 STATUS: stuck。')
+    if (type === 'review') lines.push('4. 第二行必须是 VERDICT: pass 或 VERDICT: fail；fail 时逐条列出可执行的返工点。只保留能被重新运行复现证实的问题，并写明忽略了哪些意见及原因。')
     lines.push((type === 'review' ? '5' : '4') + '. 禁止合并到主分支/master，禁止 push 到受保护分支。')
     return lines.filter((l) => l !== '').join('\n')
   }
