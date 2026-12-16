@@ -5112,6 +5112,16 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		* 用根路径会拿到 nginx 的 404 HTML → "Unexpected token '<'"）。
 		*/
 		let loading = null;
+		const timer = {
+			interval: (fn, ms) => {
+				const t = setInterval(fn, ms);
+				return () => clearInterval(t);
+			},
+			timeout: (fn, ms) => {
+				const t = setTimeout(fn, ms);
+				return () => clearTimeout(t);
+			}
+		};
 		function ensureKanban(slots, workspaces, uiWorkspace) {
 			const w = window;
 			if (w.__AI_WORKER_BOARD__) return Promise.resolve(true);
@@ -5141,7 +5151,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				}
 				if (!captured) throw new Error("看板包没有注册模块");
 				captured.factory((name) => name === "react" ? react : void 0).apply({
-					get: (n) => n === "slots" ? slots : n === "workspaces" ? workspaces : n === "uiWorkspace" ? uiWorkspace : void 0,
+					get: (n) => n === "slots" ? slots : n === "workspaces" ? workspaces : n === "uiWorkspace" ? uiWorkspace : n === "timer" ? timer : void 0,
 					slots,
 					workspaces,
 					uiWorkspace,

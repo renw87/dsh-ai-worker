@@ -10,6 +10,12 @@ import * as React from 'react'
  */
 let loading: Promise<boolean> | null = null
 
+// plain-interval timer for the self-loaded board (no host timer service in this bundle)
+const timer = {
+  interval: (fn: () => void, ms: number) => { const t = setInterval(fn, ms); return () => clearInterval(t) },
+  timeout: (fn: () => void, ms: number) => { const t = setTimeout(fn, ms); return () => clearTimeout(t) },
+}
+
 export function ensureKanban(slots: unknown, workspaces?: unknown, uiWorkspace?: unknown): Promise<boolean> {
   const w = window as any
   if (w.__AI_WORKER_BOARD__) return Promise.resolve(true)
@@ -28,7 +34,7 @@ export function ensureKanban(slots: unknown, workspaces?: unknown, uiWorkspace?:
     try { new Function(code)() } finally { w.__ModuleLoader__ = saved }
     if (!captured) throw new Error('看板包没有注册模块')
     const mod = captured.factory((name: string) => (name === 'react' ? React : undefined))
-    mod.apply({ get: (n: string) => (n === 'slots' ? slots : n === 'workspaces' ? workspaces : n === 'uiWorkspace' ? uiWorkspace : undefined), slots, workspaces, uiWorkspace, effect: (fn: () => unknown) => fn() })
+    mod.apply({ get: (n: string) => (n === 'slots' ? slots : n === 'workspaces' ? workspaces : n === 'uiWorkspace' ? uiWorkspace : n === 'timer' ? timer : undefined), slots, workspaces, uiWorkspace, effect: (fn: () => unknown) => fn() })
     if (!w.__AI_WORKER_BOARD__) throw new Error('看板包激活后未暴露组件')
     return true
   })().catch((e) => { loading = null; throw e })

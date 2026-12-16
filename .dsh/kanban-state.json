@@ -1,5 +1,5 @@
 {
-  "version": 104,
+  "version": 108,
   "labels": [
     {
       "name": "缺陷",
@@ -106,7 +106,7 @@
       "id": "k-mxn4rqkz-5",
       "title": "自动化测试：测试",
       "description": "在开发分支上补充并运行自动化测试。",
-      "status": "in_progress",
+      "status": "done",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -312,6 +312,21 @@
           "who": "ai-worker",
           "at": "2026-12-16T02:02:51.491Z",
           "text": "已交给 测试工程师 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:09:38.412Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:11:36.546Z",
+          "text": "已交给 测试工程师 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:12:46.553Z",
+          "text": "完成: STATUS: done"
         }
       ],
       "activity": [
@@ -639,14 +654,42 @@
           "by": "ai-worker",
           "from": "todo",
           "to": "in_progress"
+        },
+        {
+          "at": "2026-12-16T02:09:38.412Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        },
+        {
+          "at": "2026-12-16T02:11:34.643Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-16T02:11:36.546Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-16T02:12:46.553Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "done"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 48,
+      "version": 52,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-16T02:02:51.491Z",
+      "updatedAt": "2026-12-16T02:12:46.553Z",
       "run": {
         "batchId": null,
         "subagentId": null,
@@ -654,7 +697,7 @@
         "executor": "bot",
         "assigneeId": "bot_f42ccad6fd74"
       },
-      "acceptedAt": "2026-12-15T09:53:21.273Z"
+      "acceptedAt": "2026-12-16T02:12:46.553Z"
     }
   ],
   "batches": [

@@ -5,7 +5,12 @@ const React = require('react')
 
 function apply(ctx) {
   const slots = ctx.get('slots')
-  const timer = ctx.get('timer')
+  // [ai-worker extension] when self-loaded by the AI Worker workbench there is no host timer service:
+  // fall back to plain intervals so the board keeps polling (3s) instead of going stale
+  const timer = ctx.get('timer') || {
+    interval: (fn, ms) => { const t = setInterval(fn, ms); return () => clearInterval(t) },
+    timeout: (fn, ms) => { const t = setTimeout(fn, ms); return () => clearTimeout(t) },
+  }
     // [ai-worker extension] DSH 的 workspaces 服务没有 listDirectory（目录浏览在 uiWorkspace 上）
     const workspacesSvc = (() => {
       const ws = ctx.get('workspaces')
