@@ -1,5 +1,5 @@
 {
-  "version": 99,
+  "version": 103,
   "labels": [
     {
       "name": "缺陷",
@@ -36,6 +36,22 @@
     {
       "name": "test",
       "color": "#8a94a6"
+    },
+    {
+      "name": "AI 任务",
+      "color": "#1687f8"
+    },
+    {
+      "name": "前端",
+      "color": "#22b889"
+    },
+    {
+      "name": "后端",
+      "color": "#e8833a"
+    },
+    {
+      "name": "返工",
+      "color": "#f34e52"
     }
   ],
   "issues": [
@@ -90,7 +106,7 @@
       "id": "k-mxn4rqkz-5",
       "title": "自动化测试：测试",
       "description": "在开发分支上补充并运行自动化测试。",
-      "status": "blocked",
+      "status": "todo",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -276,6 +292,21 @@
           "who": "ai-worker",
           "at": "2026-12-15T09:54:11.271Z",
           "text": "Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:00:40.022Z",
+          "text": "已交给 测试工程师 执行"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:00:50.025Z",
+          "text": "已取消: 用户或 dsh-bot 停止了任务"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:02:51.460Z",
+          "text": "手动重试，重新加入执行队列"
         }
       ],
       "activity": [
@@ -568,21 +599,43 @@
           "by": "system",
           "from": "in_progress",
           "to": "blocked"
+        },
+        {
+          "at": "2026-12-16T02:00:38.694Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
+        },
+        {
+          "at": "2026-12-16T02:00:40.022Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
+        },
+        {
+          "at": "2026-12-16T02:00:50.025Z",
+          "kind": "status",
+          "by": "system",
+          "from": "in_progress",
+          "to": "blocked"
+        },
+        {
+          "at": "2026-12-16T02:02:51.460Z",
+          "kind": "status",
+          "by": "user",
+          "from": "blocked",
+          "to": "todo"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 43,
+      "version": 47,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-15T09:54:11.271Z",
-      "run": {
-        "batchId": null,
-        "subagentId": null,
-        "status": "running",
-        "executor": "bot",
-        "assigneeId": "bot_f42ccad6fd74"
-      },
+      "updatedAt": "2026-12-16T02:02:51.460Z",
+      "run": null,
       "acceptedAt": "2026-12-15T09:53:21.273Z"
     }
   ],

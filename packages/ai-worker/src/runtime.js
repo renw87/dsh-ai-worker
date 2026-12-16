@@ -276,10 +276,14 @@ export class TaskRuntime {
       for (const t of live) {
         const m = (t.title || '').match(/\[(k-[a-z0-9-]+)\]/)
         if (!m) continue
-        if (t.createdAt && Date.now() - t.createdAt < 10 * 60 * 1000) continue
+        // grace period by LAST UPDATE: a task that was (re)opened, resumed or retried recently is never
+        // touched — a reused old task has an old createdAt but a fresh updatedAt
+        const touched = Number(t.updatedAt || t.createdAt) || 0
+        if (touched && Date.now() - touched < 10 * 60 * 1000) continue
         const issue = await this.kanban.getIssue(store.ws.id, m[1])
         const gone = !issue || issue.status === 'canceled' || issue.status === 'done' || issue.archivedAt
         if (!gone) continue
+        this.log?.('ai-worker: 清理遗留任务 ' + t.id + '（议题 ' + m[1] + ' 状态 ' + (issue ? issue.status : '不存在') + '）')
         try { this.adapter.cancel({ podTaskId: t.id }, '议题已结束，取消遗留任务') } catch (e) { /* best effort */ }
       }
     } catch (e) { /* best effort */ }
