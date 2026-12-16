@@ -34,7 +34,8 @@ export const WORKBENCH_CSS = `
 .pod-app .pod-side-top { padding: 4px 4px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--pw-border); }
 .pod-app .pod-side-brand { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--pw-text); white-space: nowrap; }
 .pod-app .pod-side-brand .pod-round { background: var(--pw-primary); color: #fff; }
-.pod-app .pod-side-subtitle { display: block; margin: 2px 0 0 40px; font-size: 11.5px; font-weight: 400; color: var(--pw-text-tertiary); letter-spacing: .02em; }
+.pod-app .pod-side-top { flex-wrap: wrap; }
+.pod-app .pod-side-subtitle { flex: 0 0 100%; margin: 2px 0 0 2px; font-size: 11.5px; font-weight: 400; color: var(--pw-text-tertiary); letter-spacing: .02em; white-space: nowrap; }
 .pod-app .pod-side-section { color: var(--pw-text-tertiary); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .pod-app .pod-side-row { border-radius: 8px; min-height: 38px; transition: background var(--pw-ease), color var(--pw-ease); }
 .pod-app .pod-side-row:hover { background: var(--pw-primary-softer); }
