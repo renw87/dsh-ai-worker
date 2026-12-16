@@ -99,12 +99,27 @@ export async function materializePlan(kanban, store, issue, plan) {
   return Object.entries(byKey).map(([key, issueId]) => ({ key, issueId }))
 }
 
-/** Plan gate: a plan is executable only when every subtask can be verified. Returns problem strings. */
+/** Plan gate: a plan is executable only when every subtask can be verified and the
+ *  dependency graph can actually run (unique keys, no cycles). Returns problem strings. */
 export function validatePlan(plan) {
   const problems = []
   if (!plan.subtasks.length) problems.push('没有任何子任务')
   if (plan.subtasks.length > 12) problems.push('子任务超过 12 个，请按阶段拆分')
   for (const t of plan.subtasks) if (!t.acceptance.length) problems.push('子任务「' + t.title + '」缺少可判定的验收标准')
+  const keys = plan.subtasks.map((t) => t.key)
+  for (const k of new Set(keys.filter((k, i) => keys.indexOf(k) !== i))) problems.push('子任务 key 重复：' + k)
+  const byKey = Object.fromEntries(plan.subtasks.map((t) => [t.key, t]))
+  const inCycle = (k, state) => {
+    if (state[k] === 1) return true
+    if (state[k] === 2) return false
+    state[k] = 1
+    const hit = (byKey[k]?.dependsOn || []).some((d) => inCycle(d, state))
+    state[k] = 2
+    return hit
+  }
+  // one fresh walk per subtask so every node of a cycle is named, not just the first one visited
+  const cyclic = plan.subtasks.filter((t) => inCycle(t.key, {})).map((t) => t.key)
+  if (cyclic.length) problems.push('子任务存在循环依赖：' + cyclic.join(' ↔ '))
   return problems
 }
 
@@ -113,12 +128,18 @@ export function decisionEntry(issue, plan) {
   return ['- [' + new Date().toISOString().slice(0, 10) + '] 需求「' + issue.title + '」：' + (plan.goal || ''), ...plan.suggestions.map((s) => '  - 建议：' + s)].join('\n')
 }
 
-/** Acceptance report (Markdown) for a finished task. */
+/** Acceptance report (Markdown) for a finished task. A criterion is ticked only when something
+ *  other than the bot's own word backs it: a passing gate or a passing independent review. */
 export function acceptanceReport({ issue, run, result, review, gate, artifacts }) {
   const section = (name) => { const m = String(result?.summary || '').match(new RegExp('##\\s*' + name + '[^\\n]*\\n([\\s\\S]*?)(?=\\n##\\s|$)')); return m ? m[1].trim() : null }
-  const lines = ['# 验收报告 · ' + issue.title, '', '- 任务: ' + issue.id + '  · 岗位: ' + (run.botName || run.botId) + '  · 第 ' + run.attempt + ' 次执行', '- 时间: ' + new Date().toISOString(), '', '## 验收标准', ...(issue.acceptanceCriteria || []).map((c) => '- [x] ' + c + '（由 Bot 汇报覆盖）'), '', '## Bot 汇报', String(result?.summary || '').split('\n').slice(0, 8).join('\n'), '']
+  const gatePass = !!gate && gate.exitCode === 0
+  const reviewPass = !!review && /VERDICT\s*[:：]\s*pass|通过/i.test(review) && !/VERDICT\s*[:：]\s*fail|\bfail|不通过/i.test(review)
+  const verified = gatePass || reviewPass
+  const gateRan = !!gate && gate.exitCode !== null
+  const lines = ['# 验收报告 · ' + issue.title, '', '- 任务: ' + issue.id + '  · 岗位: ' + (run.botName || run.botId) + '  · 第 ' + run.attempt + ' 次执行', '- 时间: ' + new Date().toISOString(), '', '## 验收标准', ...(issue.acceptanceCriteria || []).map((c) => '- ' + (verified ? '[x]' : '[ ]') + ' ' + c + (verified ? '（有验证证据）' : '（仅由 Bot 汇报覆盖，未独立验证）')), '', '## Bot 汇报', String(result?.summary || '').split('\n').slice(0, 8).join('\n'), '']
   const ev = section('验证证据'); lines.push('## 验证证据', ev || '（报告未提供）', '')
-  lines.push('## 开发门禁（AI Worker 自动执行）', gate ? (gate.exitCode === 0 ? '通过（' + (gate.command || '') + '）' : '未通过（exit ' + gate.exitCode + '）\n\n' + '```' + '\n' + String(gate.output || '').slice(-1500) + '\n' + '```') : '未配置（在工作区设置 verifyCommand 启用，例如 pnpm test）', '')
-  lines.push('## 审核结论', review || '（本任务不涉及）', '', '## 交付物', ...(artifacts || []).map((a) => '- ' + a.name + ' → ' + a.uri), '', '## 结论', gate && gate.exitCode !== 0 ? '不通过' : '通过（待人工复核）')
+  lines.push('## 开发门禁（AI Worker 自动执行）', gatePass ? '通过（' + (gate.command || '') + '）' : gateRan ? '未通过（exit ' + gate.exitCode + '）\n\n' + '```' + '\n' + String(gate.output || '').slice(-1500) + '\n' + '```' : '未执行（' + ((gate && gate.unverified) || '未配置验证命令，可在工作区设置 verifyCommand 启用') + '）', '')
+  const conclusion = gateRan && !gatePass ? '不通过' : verified ? '通过（' + (gatePass ? '自动门禁通过' : '独立审核通过') + '）' : '未验证（Bot 已交付，但没有门禁或独立审核证据，需人工确认）'
+  lines.push('## 审核结论', review || '（本任务不涉及）', '', '## 交付物', ...(artifacts || []).map((a) => '- ' + a.name + ' → ' + a.uri), '', '## 结论', conclusion)
   return lines.join('\n') + '\n'
 }

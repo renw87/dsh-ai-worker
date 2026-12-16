@@ -84,6 +84,7 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
         title, description, type, taskType: type, priority: args.priority || 'high',
         assigneeType: bot ? 'bot' : 'agent', assigneeId: bot ? bot.id : null, assignee: bot ? bot.name : (args.assignee || null),
         acceptanceCriteria: Array.isArray(args.acceptanceCriteria) ? args.acceptanceCriteria : undefined,
+        blockedBy: Array.isArray(args.blockedBy) ? args.blockedBy.slice() : [],
         labels: ['AI 任务'], status: 'todo',
       })
       if (out.ok) { void runtime.tick(); return { ...out, issueId: out.issueId, bot: bot ? { id: bot.id, name: bot.name } : null } }

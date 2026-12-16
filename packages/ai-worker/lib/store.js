@@ -12,18 +12,23 @@
  * task-board). Mutations are serialized per workspace; every write bumps version.
  */
 
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync, renameSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 export const STORE_VERSION = 1
 
 /** Write the ledger with Node's own fs: the plugin runs inside the DSH host process, which has
  *  plain disk access, so this avoids the sandboxed fs service / shell-API quirks that silently
- *  dropped every persist (and lost all runs on restart). Falls back to the DSH fs service. */
+ *  dropped every persist (and lost all runs on restart). Atomic: write a temp file, keep the
+ *  previous ledger as .bak, then rename over the target — a crash never leaves a half-written
+ *  ledger. Falls back to the DSH fs service only when plain fs is unavailable. */
 async function writeFileDurable(path, text, dshFs, workspaceRoot) {
   try {
     mkdirSync(dirname(path), { recursive: true })
-    writeFileSync(path, text)
+    const tmp = path + '.tmp'
+    writeFileSync(tmp, text)
+    try { renameSync(path, path + '.bak') } catch (e) { /* no previous ledger */ }
+    renameSync(tmp, path)
     return
   } catch (e) { /* fall through to the DSH fs service */ }
   if (dshFs) await dshFs.writeText(path, text, undefined, undefined, { mode: 'danger-full-access', workspaceRoot })
@@ -38,20 +43,19 @@ export const DEFAULT_CONFIG = Object.freeze({
    * no progress) is considered lost and failed; dsh-bot's own recovery owns sessions */
   leaseSec: 300,
   maxAttempts: 3,
-  /** development gate: shell command run by AI Worker inside the task worktree after a dev/test task reports done; empty = off */
+  /** development gate: shell command run by AI Worker inside the task worktree (or the workspace
+   *  when the task has no worktree) after a dev/test task reports done; empty = no gate, and the
+   *  task then lands in in_review as "unverified" instead of done */
   verifyCommand: '',
   verifyTimeoutSec: 600,
   /** review fail → automatic rework tasks per reviewed task before a human is needed */
-  maxReworks: 2,
+  maxReworks: 1,
   /** base back-off (seconds) before retrying a failed run; scaled by attempt (1×, 2×, 4×) */
   retryBackoffSec: 60,
   /** 'auto': bot-reviewed tasks go straight to done. 'human': they land in in_review. */
   approvalMode: 'auto',
-  maxReworks: 1,
   /** merge at/<id> branches into the base branch when a development task passes review */
   mergeOnReviewPass: false,
-  /** use an LLM subagent to decompose requirements; false = static template plan */
-  llmPlanning: true,
   /** development/test tasks get an isolated git worktree (git workspaces only) */
   isolatedWorktrees: true,
 })
@@ -117,7 +121,17 @@ export class WorkspaceStore {
     if (this.loading) return this.loading
     this.loading = (async () => {
       let parsed = null
-      try { parsed = JSON.parse(await this.io.readText(this.path)) } catch (e) { parsed = null }
+      let raw = null
+      try { raw = await this.io.readText(this.path) } catch (e) { raw = null }
+      if (raw !== null && String(raw).trim() !== '') {
+        try { parsed = JSON.parse(raw) } catch (e) {
+          // a corrupt ledger must not silently become an empty one (that loses every run): keep the
+          // bad file for forensics and fall back to the previous copy written by save()
+          this.io.warn?.('ai-worker: ledger unreadable ' + this.path + ': ' + String(e && e.message || e))
+          try { (this.io.rename || renameSync)(this.path, this.path + '.corrupt-' + Date.now()) } catch (e2) { /* keep going */ }
+          try { parsed = JSON.parse(await this.io.readText(this.path + '.bak')); this.io.warn?.('ai-worker: ledger restored from ' + this.path + '.bak') } catch (e2) { parsed = null }
+        }
+      }
       this.state = this.attach(normalizeState(parsed))
       return this
     })().finally(() => { this.loading = null })

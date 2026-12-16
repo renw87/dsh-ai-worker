@@ -24,7 +24,8 @@ export function isDelivered(podStatus) {
   return podStatus === 'done' || podStatus === 'review'
 }
 
-/** Read the verdict a reviewer bot was asked to put on the first line of its summary. */
+/** Read the verdict a reviewer bot was asked to put on the first line of its summary.
+ *  null = the reviewer gave no verdict: never treated as a pass (the run is then blocked for a human). */
 export function parseVerdict(summary) {
   const text = String(summary || '')
   const m = text.match(/VERDICT\s*[:：]\s*(pass|fail)/i) || text.match(/(?:审核|评审|验收)(?:结论)?\s*[:：]?\s*(通过|不通过)/)
@@ -37,7 +38,7 @@ export function parseVerdict(summary) {
   const hasPass = /\bpass(ed|es)?\b|通过/i.test(text)
   if (hasFail && !hasPass) return 'fail'
   if (hasPass && !hasFail) return 'pass'
-  return 'pass'
+  return null
 }
 
 /** First meaningful line of a report, for kanban comments. */

@@ -118,8 +118,11 @@ async function makeIssue(h, extra = {}) {
   return r.issueId
 }
 
-test('dispatch → running → done: one run, one dsh-bot task, artifact + done status', async () => {
+test('dispatch → running → done: one run, one dsh-bot task, artifact + done status (gate passes in the workspace itself)', async () => {
   const h = await boot()
+  // a passing development gate is required for done; this fake workspace is not a git repo, so the gate runs in ws.path
+  await h.call('team.setConfig', { workspaceId: WS.id, patch: { verifyCommand: 'pnpm test' } })
+  h.team.runtime.verify = async (cwd) => { assert.equal(cwd, WS.path); return { exitCode: 0, output: 'ok' } }
   const id = await makeIssue(h)
   await h.team.runtime.tick()
   const run = h.store.runsOf(id)[0]
@@ -129,8 +132,48 @@ test('dispatch → running → done: one run, one dsh-bot task, artifact + done 
   await h.team.runtime.tick()
   assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'done')
   assert.equal(h.store.runsOf(id)[0].status, 'SUCCEEDED')
+  assert.equal(h.store.runsOf(id)[0].gate.exitCode, 0)
   assert.ok(h.store.artifactsOf(id).some((a) => a.type === 'CODE_DIFF'))
   assert.equal(h.pod._tasks.size, 1, 'exactly one dsh-bot task')
+})
+
+test('without a verify command a development task is delivered unverified (in_review), never done on the bot\'s word', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  h.pod.complete(h.store.runsOf(id)[0].podTaskId, 'STATUS: done\n实现完成')
+  await h.team.runtime.tick()
+  const issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'in_review')
+  assert.ok(issue.comments.some((c) => c.text.includes('未经自动验证')))
+  assert.equal(h.store.runsOf(id)[0].gate.exitCode, null)
+})
+
+test('the bot that wrote the code never reviews it, even when pinned as the reviewer', async () => {
+  const h = await boot()
+  const devId = await makeIssue(h, { type: 'development', assigneeBotId: 'dev' })
+  await h.team.runtime.tick()
+  assert.equal(h.store.runsOf(devId)[0].botId, 'dev')
+  h.pod.complete(h.store.runsOf(devId)[0].podTaskId, 'STATUS: done'); await h.team.runtime.tick()
+  const rv = await h.call('team.createTask', { workspaceId: WS.id, title: '审核', description: 'd', mode: 'single', type: 'review', blockedBy: [devId], assigneeBotId: 'dev' })
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(rv.issueId)[0]
+  assert.ok(run, 'review dispatched to another bot')
+  assert.notEqual(run.botId, 'dev')
+})
+
+test('a review without an explicit verdict is blocked for a human, not treated as a pass', async () => {
+  const h = await boot()
+  const devId = await makeIssue(h, { type: 'development' })
+  await h.team.runtime.tick()
+  h.pod.complete(h.store.runsOf(devId)[0].podTaskId, 'STATUS: done'); await h.team.runtime.tick()
+  const rv = await h.call('team.createTask', { workspaceId: WS.id, title: '审核', description: 'd', mode: 'single', type: 'review', blockedBy: [devId] })
+  await h.team.runtime.tick()
+  h.pod.complete(h.store.runsOf(rv.issueId)[0].podTaskId, 'STATUS: done\n我看完了，代码风格总体不错。'); await h.team.runtime.tick()
+  const review = await h.kanban.getIssue(WS.id, rv.issueId)
+  assert.equal(review.status, 'blocked')
+  assert.ok(review.comments.some((c) => c.text.includes('没有给出明确结论')))
+  assert.equal((await h.kanban.listIssues(WS.id, (i) => (i.labels || []).includes('返工'))).length, 0, 'no rework without a fail verdict')
 })
 
 test('the lead bot is never the executor when a role bot matches the task type', async () => {

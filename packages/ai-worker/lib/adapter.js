@@ -31,6 +31,12 @@ export function reportPathFor(issue, podRoot) {
   return (podRoot || '/tmp') + '/ai-worker/reports/' + issue.id + '.md'
 }
 export function branchFor(issue) { return 'at/' + issue.id }
+/** The task branch a code task must see: the latest non-review upstream task's branch (at/<id>), or null = base HEAD.
+ *  Reviews and tests look at the code of the task they check; a dependent development task starts from it. */
+export function upstreamBranch(issue, deps) {
+  const upstream = (issue.blockedBy || []).map((id) => deps.find((d) => d && d.id === id)).filter((d) => d && (d.taskType || 'general') !== 'review')
+  return upstream.length ? branchFor(upstream[upstream.length - 1]) : null
+}
 
 /** Team rules live INSIDE the Pod workspace so bots (and the lead's retro) can write them safely. */
 export function teamRulesPath(pod) { return (podWorkspaceRoot(pod) || '/tmp') + '/ai-worker/AGENTS.md' }
@@ -109,8 +115,10 @@ export class BotExecutionAdapter {
     return r.exitCode === 0 ? (String(r.stdout.text).trim() || null) : null
   }
 
-  /** Create (or recreate) an isolated worktree for a code task. fromBranch → detached checkout (review/test). */
-  async ensureWorktree(ws, issue, { fromBranch = null, createBranch = true } = {}) {
+  /** Create (or recreate) an isolated worktree for a code task.
+   *  startPoint → new task branch begins at the upstream task's branch (so a dependent task sees its code);
+   *  fromBranch → detached checkout of the branch a review/test task looks at. */
+  async ensureWorktree(ws, issue, { fromBranch = null, createBranch = true, startPoint = null } = {}) {
     const dir = worktreePathFor(ws, issue, this.podRoot())
     await this.git('-C ' + JSON.stringify(ws.path) + ' worktree remove --force ' + JSON.stringify(dir), ws.path, 30000)
     let r
@@ -119,13 +127,19 @@ export class BotExecutionAdapter {
       const exists = await this.git('-C ' + JSON.stringify(ws.path) + ' rev-parse --verify --quiet ' + JSON.stringify(branch), ws.path, 10000)
       r = exists.exitCode === 0
         ? await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add ' + JSON.stringify(dir) + ' ' + JSON.stringify(branch), ws.path, 60000)
-        : await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add -b ' + JSON.stringify(branch) + ' ' + JSON.stringify(dir), ws.path, 60000)
+        : await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add -b ' + JSON.stringify(branch) + ' ' + JSON.stringify(dir) + (startPoint ? ' ' + JSON.stringify(startPoint) : ''), ws.path, 60000)
       if (r.exitCode !== 0) throw new Error('创建 worktree 失败: ' + firstLine(r.stderr.text, 300))
       return { path: dir, branch, detached: false }
     }
     r = await this.git('-C ' + JSON.stringify(ws.path) + ' worktree add --detach ' + JSON.stringify(dir) + (fromBranch ? ' ' + JSON.stringify(fromBranch) : ''), ws.path, 60000)
     if (r.exitCode !== 0) throw new Error('创建审核 worktree 失败: ' + firstLine(r.stderr.text, 300))
     return { path: dir, branch: fromBranch, detached: true }
+  }
+
+  async branchExists(ws, branch) {
+    if (!branch) return false
+    const r = await this.git('-C ' + JSON.stringify(ws.path) + ' rev-parse --verify --quiet ' + JSON.stringify(branch), ws.path, 10000)
+    return r.exitCode === 0
   }
 
   removeWorktree(ws, issue) {
@@ -166,6 +180,9 @@ export class BotExecutionAdapter {
         worktree.detached ? '这是从分支 ' + worktree.branch + ' 检出的只读审核副本，不要提交修改。' : '这是为本次任务创建的独立 git worktree，任务分支为 ' + worktree.branch + '，请只在该分支上提交。',
         '你的会话默认目录不是代码仓库：所有命令请使用 git -C ' + worktree.path + ' 或先 cd ' + worktree.path + '；文件路径请写绝对路径。不要修改主工作区 ' + ws.path + '。',
       worktree.detached ? '' : '这是新检出的 worktree，没有安装依赖：需要构建或运行测试时先在該目录执行依赖安装（Node 项目通常为 pnpm install --frozen-lockfile 或 npm ci），安装失败时把它写进「未验证项」。')
+    } else if (type === 'development' || type === 'test') {
+      // no git worktree (not a git workspace, or isolation off): code is still changed, inside the workspace itself
+      lines.push('', '工作目录: ' + ws.path + '（本工作区没有可用的 git worktree 隔离：直接在工作区内修改；若它是 git 仓库，只提交到本任务分支，不要提交到主分支；不要修改工作区以外的文件）')
     } else {
       lines.push('', '工作目录: ' + ws.path + '（本任务不涉及代码修改）')
     }
@@ -204,16 +221,26 @@ export class BotExecutionAdapter {
     const ws = store.ws
     const cfg = store.config()
     const type = issue.taskType || 'general'
+    // upstream tasks first: their artifacts are handed over as text, their branch is where the code lives
+    const deps = []
+    for (const depId of issue.blockedBy || []) {
+      const dep = await this.kanban.getIssue(ws.id, depId)
+      if (dep) deps.push(dep)
+    }
+    const upstreamBranchName = upstreamBranch(issue, deps)
     let worktree = null
     const git = cfg.isolatedWorktrees ? await this.isGit(ws) : false
-    if (git && type === 'development') worktree = await this.ensureWorktree(ws, issue, { createBranch: true })
-    else if (git && (type === 'test' || type === 'review')) worktree = await this.ensureWorktree(ws, issue, { createBranch: false })
+    if (git && type === 'development') worktree = await this.ensureWorktree(ws, issue, { createBranch: true, startPoint: upstreamBranchName })
+    else if (git && (type === 'test' || type === 'review')) {
+      // review/test the task's own branch, not whatever the main workspace has checked out
+      const from = upstreamBranchName && await this.branchExists(ws, upstreamBranchName) ? upstreamBranchName : null
+      worktree = await this.ensureWorktree(ws, issue, { createBranch: false, fromBranch: from })
+    }
 
     const upstream = []
-    for (const depId of issue.blockedBy || []) {
-      for (const a of store.artifactsOf(depId)) upstream.push(a.name + ' → ' + a.uri)
-      const dep = await this.kanban.getIssue(ws.id, depId)
-      if (dep) for (const c of dep.comments || []) if (c.who === 'ai-worker' || c.who === 'bot') upstream.push('[' + depId + '] ' + c.text)
+    for (const dep of deps) {
+      for (const a of store.artifactsOf(dep.id)) upstream.push(a.name + ' → ' + a.uri)
+      for (const c of dep.comments || []) if (c.who === 'ai-worker' || c.who === 'bot') upstream.push('[' + dep.id + '] ' + c.text)
     }
     const brief = this.buildBrief({ ws, issue, bot, worktree, upstream, rules: readTeamRules(this.pod) })
     const deliverable = type === 'design' ? '技术设计文档（Markdown）' : type === 'review' ? '审核报告与结论' : type === 'test' ? '测试报告' : '代码提交（任务分支）与实现说明'

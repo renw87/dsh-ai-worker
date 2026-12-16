@@ -13,11 +13,16 @@ import { isStuck, stuckReason } from './pod-status.js'
 import { parsePlan, planComment, materializePlan, validatePlan, decisionEntry, acceptanceReport, REQUIREMENT_TYPE } from './plan.js'
 import { readFileSync, existsSync } from 'node:fs'
 import { RUN_STATUS, ACTIVE_RUN_STATUSES } from './store.js'
-/** FINISH_TO_START: a todo issue is ready when every blockedBy issue is done/canceled. */
+/** FINISH_TO_START: a todo issue is ready when every blockedBy issue is done/canceled.
+ *  A review may start on a delivered-but-unverified (in_review) task: the review is its verification. */
+export function dependencyMet(dep, issue) {
+  if (!dep) return false
+  return dep.status === 'done' || dep.status === 'canceled' || (dep.status === 'in_review' && (issue.taskType || 'general') === 'review')
+}
 function readyIssue(issue, byId) {
   if (!issue || issue.status !== 'todo' || issue.archivedAt) return false
   if (issue.run && issue.run.status === 'running') return false
-  return (issue.blockedBy || []).every((id) => { const d = byId[id]; return !!d && (d.status === 'done' || d.status === 'canceled') })
+  return (issue.blockedBy || []).every((id) => dependencyMet(byId[id], issue))
 }
 import { runStatusFromPod, isDelivered, firstLine } from './pod-status.js'
 import { reportPathFor, podWorkspaceRoot } from './adapter.js'
@@ -128,7 +133,7 @@ export class TaskRuntime {
     const byId = Object.fromEntries(all.map((i) => [i.id, i]))
     for (const i of all) {
       if (i.status !== 'backlog' || !(i.blockedBy || []).length) continue
-      if (i.blockedBy.every((id) => { const d = byId[id]; return d && (d.status === 'done' || d.status === 'canceled') })) await this.kanban.setStatus(store.ws.id, i.id, 'todo', { by: 'system', comment: '前置任务已完成，开始执行' })
+      if (i.blockedBy.every((id) => dependencyMet(byId[id], i))) await this.kanban.setStatus(store.ws.id, i.id, 'todo', { by: 'system', comment: '前置任务已完成，开始执行' })
     }
   }
 
@@ -360,13 +365,19 @@ export class TaskRuntime {
 
   async startRun(store, issue) {
     if (this.claiming.has(issue.id)) return false
-    let bot = this.registry.get(issue.assigneeId, store) || this.registry.pickFor(issue.taskType, store)
+    // Independent Review: the bot that produced the reviewed work never reviews it
+    const exclude = (issue.taskType || 'general') === 'review'
+      ? [...new Set((issue.blockedBy || []).flatMap((id) => store.runsOf(id).map((r) => r.botId)).filter(Boolean))]
+      : []
+    let bot = (!exclude.includes(issue.assigneeId) && this.registry.get(issue.assigneeId, store)) || this.registry.pickFor(issue.taskType, store, { exclude })
     const isRequirement = (issue.taskType || 'general') === REQUIREMENT_TYPE
     if (isRequirement) { try { bot = this.adapter.leadProfile ? this.adapter.leadProfile(store) : this.registry.lead(store) } catch (e) { bot = null } }
     // the lead bot orchestrates; it must not be the executor when a role bot fits the task type
-    if (!isRequirement && bot && bot.botRole === 'lead') { const roleBot = this.registry.pickFor(issue.taskType, store); if (roleBot && roleBot.id !== bot.id) bot = roleBot }
+    if (!isRequirement && bot && bot.botRole === 'lead') { const roleBot = this.registry.pickFor(issue.taskType, store, { exclude }); if (roleBot && roleBot.id !== bot.id) bot = roleBot }
     if (!bot || !bot.enabled) {
-      await this.kanban.setStatus(store.ws.id, issue.id, 'blocked', { by: 'system', comment: '没有可用的 Bot（请在 dsh-bot 中创建并启用对应的 Bot，或调整 AI Worker的角色映射）' })
+      await this.kanban.setStatus(store.ws.id, issue.id, 'blocked', { by: 'system', comment: exclude.length && !bot
+        ? '没有可用的审核 Bot：被审任务的执行 Bot（' + exclude.join('、') + '）不能审核自己的工作，请指定另一位 Bot'
+        : '没有可用的 Bot（请在 dsh-bot 中创建并启用对应的 Bot，或调整 AI Worker的角色映射）' })
       return false
     }
     if (!this.capacityFor(store, bot)) return false
@@ -510,12 +521,20 @@ export class TaskRuntime {
     const result = outcome.result || { summary: outcome.error || '', files: [], assumptions: [], unverified: [], verdict: null }
     let status = outcome.status
     let error = outcome.error || null
-    // development gate: objective evidence, not the bot's word. Runs inside the task worktree.
+    // development gate: objective evidence, not the bot's word. Runs inside the task worktree,
+    // or in the workspace itself when the task had no worktree (non-git workspace).
+    // Without a verify command there is no evidence either: the gate records that and the issue goes to a human.
     let gate = null
     const type = issue ? (issue.taskType || 'general') : 'general'
-    if (status === RUN_STATUS.SUCCEEDED && (type === 'development' || type === 'test') && cfg.verifyCommand && run.worktreePath && typeof this.verify === 'function') {
-      try { gate = { command: cfg.verifyCommand, ...(await this.verify(run.worktreePath, cfg.verifyCommand, cfg.verifyTimeoutSec || 600)) } } catch (e) { gate = { command: cfg.verifyCommand, exitCode: -1, output: String(e && e.message || e) } }
-      if (gate.exitCode !== 0) { status = RUN_STATUS.FAILED; error = '开发门禁未通过（' + cfg.verifyCommand + ' exit ' + gate.exitCode + '）' }
+    const isCode = type === 'development' || type === 'test'
+    if (status === RUN_STATUS.SUCCEEDED && isCode) {
+      const gateCwd = run.worktreePath || (issue ? ws.path : null)
+      if (cfg.verifyCommand && typeof this.verify === 'function' && gateCwd) {
+        try { gate = { command: cfg.verifyCommand, ...(await this.verify(gateCwd, cfg.verifyCommand, cfg.verifyTimeoutSec || 600)) } } catch (e) { gate = { command: cfg.verifyCommand, exitCode: -1, output: String(e && e.message || e) } }
+        if (gate.exitCode !== 0) { status = RUN_STATUS.FAILED; error = '开发门禁未通过（' + cfg.verifyCommand + ' exit ' + gate.exitCode + '）' }
+      } else {
+        gate = { command: null, exitCode: null, output: '', unverified: cfg.verifyCommand ? '无法执行验证命令（没有可用目录或 shell）' : '未配置验证命令（verifyCommand），交付未经自动验证' }
+      }
     }
     await store.mutate((s) => {
       s.updateRun(run.id, { status, finishedAt: nowIso(), result, error, podStatus: outcome.podStatus || null, ...(gate ? { gate } : {}) })
@@ -563,6 +582,12 @@ export class TaskRuntime {
     }
     if (status === RUN_STATUS.SUCCEEDED) {
       if (outcome.podStatus === 'review') this.adapter.accept(run)
+      // a review without an explicit verdict is not a pass: hand it to a human instead of treating it as one
+      if (issue.taskType === 'review' && result.verdict !== 'pass' && result.verdict !== 'fail') {
+        await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('审核员没有给出明确结论') + '；审核报告第一行需要 VERDICT: pass 或 VERDICT: fail。请退回重审或人工判断。' })
+        if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
+        return
+      }
       // a failed code review needs a human decision (rework is coordinated by the lead bot / user)
       if (issue.taskType === 'review' && result.verdict === 'fail') {
         await this.requestRetro(store, run, '审核不通过', head)
@@ -584,8 +609,10 @@ export class TaskRuntime {
         const uri = await this.adapter.writeReport(ws, issue.id + '-acceptance-run' + run.attempt + '.md', text)
         if (uri) { await store.mutate((s) => s.addArtifact({ taskId: issue.id, runId: run.id, type: 'ACCEPTANCE', name: issue.title + ' · 验收报告 #' + run.attempt, uri, botId: run.botId }), false); ref2 = uri }
       } catch (e) { /* best effort */ }
-      const human = cfg.approvalMode === 'human' && (issue.taskType === 'development' || issue.taskType === 'design')
-      await this.kanban.setStatus(run.workspaceId, issue.id, human ? 'in_review' : 'done', { by: 'system', comment: withRef2(withRef('完成: ' + (head || '已交付'))) + (run.branch ? '，分支 ' + run.branch : '') })
+      const human = (cfg.approvalMode === 'human' && (issue.taskType === 'development' || issue.taskType === 'design'))
+        || (isCode && !(gate && gate.exitCode === 0)) // no passing gate = no evidence: a human decides
+      const note = human && isCode && !(gate && gate.exitCode === 0) ? '（交付未经自动验证：' + (gate && gate.unverified ? gate.unverified : '门禁未执行') + '，请人工确认）' : ''
+      await this.kanban.setStatus(run.workspaceId, issue.id, human ? 'in_review' : 'done', { by: 'system', comment: withRef2(withRef('完成: ' + (head || '已交付'))) + note + (run.branch ? '，分支 ' + run.branch : '') })
       // worktree no longer needed on success (the branch stays); keep it on failure for debugging
       if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
     } else if (status === RUN_STATUS.FAILED && isStuck(result.summary)) {
