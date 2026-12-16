@@ -85,7 +85,7 @@ dsh plugin --profile web add link:"$(pwd)"
 - **暂停/继续**：对话中 `ai_worker_pause` 或 RPC `team.pauseRun/resumeRun`，在原会话中暂停或继续，不新建会话。
 - **报告契约**：Bot 的完整报告必须包含「验证证据」「决策记录」「未验证项」三节；看板评论引用报告路径。
 - **报告契约**：Bot 的完整报告必须包含「验证证据」「决策记录」「未验证项」三节；看板评论引用报告路径。
-- **代码隔离**：开发/测试任务在 Pod 工作区内的独立 git worktree（分支 `at/<任务id>`）执行，避免跨工作区写入触发审批卡死；成功后移除 worktree、保留分支。
+- **代码隔离**：开发/测试任务在 Pod 工作区内的独立 git worktree（分支 `at/<任务id>`）执行，避免跨工作区写入触发审批卡死；成功后移除 worktree、保留分支。Bot 在 worktree 中可使用 shell（git、安装依赖、构建、测试）——dsh web 对外开放时上游 dsh-bot 默认禁用 shell，本插件为**任务会话**默认开启（团队设置「对外开放时允许任务使用 shell」可关闭）；DSH 自身的沙箱与审批照常生效。
 - **交付物**：Bot 汇报写入 `.dsh/ai-worker-reports/`，看板评论引用路径；执行记录、事件、交付物索引保存在 `.dsh/ai-worker-state.json`。
 - **执行者规则**：主管（Super-Worker）负责规划与编排，不作为执行者；任务按类型派给岗位 Bot。
 - **工程纪律**：内置 Lauren Tan 的 pstack 工程原则（24 条，按岗位写入 Bot 人设与任务说明）：完成判定必须可判 Pass/Fail、交付附真实证据、可逆操作不等人、修根因、独立 worktree。对话中可用 `ai_worker_steer` 按原则名对正在执行的任务一句话纠偏；Bot 真正卡住时汇报 `STATUS: stuck`，任务标为受阻等待人工而不是盲目重试。

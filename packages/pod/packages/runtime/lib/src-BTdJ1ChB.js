@@ -4174,7 +4174,7 @@ const DEFAULT_SETTINGS = {
 	allowedHosts: [],
 	chromePath: "",
 	computerUse: false,
-	shellWhenExposed: false,
+	shellWhenExposed: true,
 	checkUpdates: true,
 	language: "auto",
 	paused: false,
