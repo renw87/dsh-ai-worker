@@ -30,7 +30,7 @@ export function HomeView(props: { readonly onGoBoard: () => void }) {
   const issueOf = (id: string) => issues.find((i) => i.id === id)
 
   const submitReq = async () => {
-    const title = req.split('\n')[0].slice(0, 40).trim()
+    const title = (req.split('\n')[0] || '').slice(0, 40).trim()
     if (!title) { setNotice('先用一句话描述需求'); return }
     setBusy(true)
     const out = await callWorker('submitRequirement', { title, description: req })

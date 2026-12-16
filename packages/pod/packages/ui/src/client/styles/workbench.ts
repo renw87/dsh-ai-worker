@@ -69,7 +69,7 @@ export const WORKBENCH_CSS = `
 .pod-app ::selection { background: rgba(2,132,199,.22); }
 @media (prefers-reduced-motion: reduce) { .pod-app *, .kb-overlay * { transition: none !important; animation: none !important; } .pod-app .kb-inline .kb-card:hover, .kb-overlay .kb-card:hover { transform: none; } }
 
-/* ---------------- 工作台首页 ----------------
+/* ---------------- 工作台首页 ---------------- */
 .pod-app .pw-home { display: flex; flex-direction: column; height: 100%; min-height: 0; background: var(--pw-surface-soft); }
 .pod-app .pw-home-body { flex: 1; overflow-y: auto; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 18px; max-width: 1080px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .pod-app .pw-home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
@@ -101,7 +101,7 @@ export const WORKBENCH_CSS = `
 .pod-app .pw-artifacts { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
 .pod-app .pw-artifact { display: flex; flex-direction: column; gap: 2px; background: var(--pw-surface); border: 1px solid var(--pw-border); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; }
 
-/* ---------------- 任务抽屉 ----------------
+/* ---------------- 任务抽屉 ---------------- */
 .pod-app .pw-drawer-mask { position: fixed; inset: 0; z-index: 1100; background: rgba(15,23,42,.35); display: flex; justify-content: flex-end; }
 .pod-app .pw-drawer { width: min(560px, 94vw); height: 100%; background: var(--pw-surface); border-left: 1px solid var(--pw-border); box-shadow: -16px 0 48px -24px rgba(15,23,42,.35); display: flex; flex-direction: column; }
 .pod-app .pw-drawer-head { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--pw-border); }
@@ -136,7 +136,7 @@ export const WORKBENCH_CSS = `
 .pod-app .pw-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--pw-text-secondary); }
 .pod-app .pw-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 
-/* ---------------- 看板可读性（C）：状态色带、优先级、负责人、密度 ----------------
+/* ---------------- 看板可读性（C） ---------------- */
 .pod-app .kb-inline .kb-col { border-top: 2px solid transparent; }
 .pod-app .kb-inline .kb-col:nth-child(1) { border-top-color: #94a3b8; }
 .pod-app .kb-inline .kb-col:nth-child(2) { border-top-color: #6366f1; }

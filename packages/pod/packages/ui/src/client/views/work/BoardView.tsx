@@ -10,7 +10,6 @@ export function BoardView(props: { readonly slots?: unknown; readonly workspaces
   const [ready, setReady] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [Comp, setComp] = useState<any>(null)
-  const [compact, setCompact] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -31,10 +30,9 @@ export function BoardView(props: { readonly slots?: unknown; readonly workspaces
       <div className="pw-page-head">
         <span className="pw-page-title">任务看板</span>
         <span className="pw-page-subtitle">AI 员工的任务、执行与交付 · 点开任务可纠偏或打回重做</span>
-        <span style={{ flex: 1 }} />
-        <button className="pw-btn" onClick={() => setCompact((v) => !v)}>{compact ? '宽松视图' : '紧凑视图'}</button>
+
       </div>
-      <div className={'pw-page-body' + (compact ? ' pw-compact' : '')}><Comp inline /></div>
+      <div className="pw-page-body"><Comp inline /></div>
     </div>
   )
 }

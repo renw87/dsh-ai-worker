@@ -116,12 +116,12 @@ function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }: { rea
   const app = useApp()
   const nav = useNav()
   const narrow = useNarrow()
-  useEffect(() => { setWorkView(null) }, [nav.roomId, nav.page])
+  useEffect(() => { if (nav.roomId !== null || nav.page !== null) setWorkView(null) }, [nav.roomId, nav.page])
   useEscapeClosesPanel()
   useRoomHousekeeping()
   useMobileBack(app, narrow)
   // 中间一栏：开着页面查看器就是它，不然是对话。
-  const center = workView === 'activity' ? <ActivityView /> : workView === 'board' ? <BoardView slots={slots} workspaces={workspaces} uiWorkspace={uiWorkspace} /> : nav.page !== null ? <PageViewer key={nav.page.id} pageId={nav.page.id} version={nav.page.version} /> : <Conversation />
+  const center = workView === 'home' ? <HomeView onGoBoard={() => setWorkView('board')} /> : workView === 'activity' ? <ActivityView /> : workView === 'board' ? <BoardView slots={slots} workspaces={workspaces} uiWorkspace={uiWorkspace} /> : nav.page !== null ? <PageViewer key={nav.page.id} pageId={nav.page.id} version={nav.page.version} /> : <Conversation />
   if (narrow) {
     return (
       <div className="pod-layout pod-layout-narrow">
@@ -142,7 +142,7 @@ function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }: { rea
 /** Pod 页面的外壳：左侧栏、中间对话（或页面查看器）、右侧面板，加上设置弹窗、更新弹窗、搜索和抽屉。没有顶部导航。 */
 export function PodApp(props: { readonly locale: HostLocale; readonly slots?: unknown }) {
   const [app] = useState(() => new AppState())
-  const [workView, setWorkView] = useState<'home' | 'activity' | 'board' | null>(null)
+  const [workView, setWorkView] = useState<'home' | 'activity' | 'board' | null>('home')
   useEffect(() => () => app.dispose(), [app])
   // 换语言时整页按新语言重画一遍（导航和数据在 AppState 里，不会丢）。
   const language = useLanguage(app, props.locale)
