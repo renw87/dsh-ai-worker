@@ -1,5 +1,6 @@
+import { WORKBENCH_CSS } from './workbench.ts'
 /** 「AI Worker」主题：以天蓝色为主色。只作用于 .pod-app 内部，不影响 DSH 其他页面。 */
-export const THEME_CSS = `
+export const THEME_CSS = WORKBENCH_CSS + `
 .pod-app {
   --dsw-alias-brand-primary: #1687f8;
   --dsw-alias-brand-primary-invert: #ffffff;

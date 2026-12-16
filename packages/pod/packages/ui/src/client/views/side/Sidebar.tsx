@@ -180,6 +180,7 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'activity' 
             <span className={`pod-conn pod-conn-${stream}`} title={stream === 'open' ? t('实时连接正常') : t('正在重连…')} />
           </span>
         )}
+        {collapsed ? null : <span className="pod-side-subtitle">AI 员工工作台</span>}
         <button type="button" className="pod-round" aria-label={t('搜索')} title={t('搜索')} onClick={() => app.openSearch('')}>
           <Icon name="search" size={18} />
         </button>

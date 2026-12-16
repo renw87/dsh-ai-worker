@@ -25,5 +25,13 @@ export function BoardView(props: { readonly slots?: unknown; readonly workspaces
   if (ready === null) return <div style={{ padding: 48, textAlign: 'center', color: 'var(--dsw-alias-label-tertiary,#98a1ad)' }}>看板加载中…</div>
   if (!ready) return <div style={{ padding: 48, textAlign: 'center', color: 'var(--dsw-alias-label-tertiary,#98a1ad)' }}>看板加载失败：{error || '未知错误'}</div>
   if (!Comp) return <div style={{ padding: 48, textAlign: 'center', color: 'var(--dsw-alias-label-tertiary,#98a1ad)' }}>看板组件未就绪</div>
-  return <Comp inline />
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <div className="pw-page-head">
+        <span className="pw-page-title">任务看板</span>
+        <span className="pw-page-subtitle">AI 员工的任务、执行与交付 · 点开任务可纠偏或打回重做</span>
+      </div>
+      <div className="pw-page-body"><Comp inline /></div>
+    </div>
+  )
 }

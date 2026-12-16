@@ -3510,57 +3510,7 @@ window.__ModuleLoader__.load({
 `;
 		// src/client/styles/theme.ts
 		/** 「AI Worker」主题：以天蓝色为主色。只作用于 .pod-app 内部，不影响 DSH 其他页面。 */
-		const THEME_CSS = `
-.pod-app {
-  --dsw-alias-brand-primary: #1687f8;
-  --dsw-alias-brand-primary-invert: #ffffff;
-  --dsw-alias-brand-text: #ffffff;
-  --dsw-alias-button-primary-fill: #1687f8;
-  --dsw-alias-link: #1687f8;
-  --pod-info: #1687f8;
-  --pod-working: #1687f8;
-  --pod-owner-bubble: #1687f8;
-  --pod-mention: #1687f8;
-  --pod-line: var(--dsw-alias-border-l2);
-}
-/* 主按钮、发送按钮 */
-.pod-app .pod-button-primary { background: #1687f8; color: #fff; border-color: #1687f8; }
-.pod-app .pod-button-primary:hover:not(:disabled) { background: #0f6fe0; color: #fff; border-color: #0f6fe0; }
-.pod-app .pod-send { background: #1687f8; color: #fff; border-color: #1687f8; }
-.pod-app .pod-send:hover:not(:disabled) { background: #0f6fe0; border-color: #0f6fe0; }
-/* 侧栏：选中的 bot / 群聊、底部导航、未读徽标 */
-.pod-app .pod-side-item-active { background: rgba(22, 135, 248, .12); color: #0f6fe0; }
-.pod-app .pod-side-item-active .pod-side-row-title { color: #0f6fe0; font-weight: 600; }
-.pod-app .pod-side-row:hover, .pod-app .pod-side-item:hover { background: rgba(22, 135, 248, .08); }
-.pod-app .pod-side-badge { background: #1687f8; color: #fff; }
-.pod-app .pod-conn-open { background: #1687f8; }
-/* 链接、@提及、选中的标签页/筛选片、文本选区 */
-.pod-app a, .pod-app .pod-link { color: #1687f8; }
-.pod-app .pod-mention, .pod-app .pod-mention-active { color: #0f6fe0; background: rgba(22, 135, 248, .12); }
-.pod-app .pod-nav-tab-active, .pod-app .pod-chip-active { background: rgba(22, 135, 248, .12); color: #0f6fe0; }
-.pod-app ::selection { background: rgba(22, 135, 248, .25); }
-.pod-app :focus-visible { outline-color: #1687f8; }
-/* 深色模式用稍亮的天蓝 */
-.pod-theme-dark.pod-app { --dsw-alias-brand-primary: #4ea7fc; --dsw-alias-link: #4ea7fc; --pod-info: #4ea7fc; --pod-working: #4ea7fc; }
-.pod-theme-dark.pod-app .pod-side-item-active { background: rgba(78, 167, 252, .18); color: #8cc6ff; }
-.pod-theme-dark.pod-app .pod-side-item-active .pod-side-row-title { color: #8cc6ff; }
-/* 侧栏品牌名：AI Worker 一行显示，不换行 */
-.pod-app .pod-side-brand { white-space: nowrap; font-size: 14px; }
-/* 设置弹窗：硬性限制在视口内，任何内部内容都不能把它撑宽 */
-.pod-app .pod-settings, .pod-settings { width: min(960px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; box-sizing: border-box; }
-.pod-settings > * { min-width: 0; }
-.pod-settings-nav { flex: none; width: 190px; max-width: 40%; }
-.pod-settings-body { flex: 1 1 0; min-width: 0; max-width: 100%; overflow-x: hidden; overflow-y: auto; }
-.pod-settings-section { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
-.pod-settings-row { flex-wrap: wrap; }
-.pod-settings-row > * { min-width: 0; max-width: 100%; }
-.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; box-sizing: border-box; }
-/* 嵌入中间栏的看板（inline 模式）：不 fixed、不遮罩、填满中间栏 */
-.pod-app .kb-inline { display: flex; align-items: stretch; justify-content: stretch; width: 100%; height: 100%; min-height: 0; padding: 0; background: transparent; }
-.pod-app .kb-inline .kb-board { width: 100%; max-width: none; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--kb-bg); }
-/* 嵌入的看板浮层也跟随天蓝 */
-.kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }
-`;
+		const THEME_CSS = "\n.pod-app {\n  --pw-primary: #0284c7; --pw-primary-hover: #0369a1;\n  --pw-primary-soft: rgba(2,132,199,.10); --pw-primary-softer: rgba(2,132,199,.06);\n  --pw-primary-ring: rgba(2,132,199,.35); --pw-accent-text: #0369a1;\n  --pw-surface: #ffffff; --pw-surface-soft: #f4f9fc;\n  --pw-border: #e0f0f8; --pw-border-strong: #c8e2ef;\n  --pw-text: #0f172a; --pw-text-secondary: #475569; --pw-text-tertiary: #7c8b9a;\n  --pw-radius: 10px; --pw-radius-lg: 14px;\n  --pw-shadow-card: 0 1px 2px rgba(15,23,42,.04); --pw-shadow-lift: 0 4px 14px -4px rgba(2,132,199,.16);\n  --pw-ease: 150ms ease;\n  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;\n  font-feature-settings: 'tnum' 1, 'cv05' 1;\n}\n.pod-theme-dark.pod-app {\n  --pw-primary: #4ea7fc; --pw-primary-hover: #7dc0fd;\n  --pw-primary-soft: rgba(78,167,252,.16); --pw-primary-softer: rgba(78,167,252,.09);\n  --pw-primary-ring: rgba(78,167,252,.45); --pw-accent-text: #8cc6ff;\n  --pw-surface: #1b2336; --pw-surface-soft: #161d2c;\n  --pw-border: #2b3752; --pw-border-strong: #3a4a6e;\n  --pw-text: #e6edf7; --pw-text-secondary: #94a3b8; --pw-text-tertiary: #64748b;\n  --pw-shadow-card: none; --pw-shadow-lift: 0 4px 14px -4px rgba(0,0,0,.5);\n}\n.pod-app .pod-button-primary, .pod-app .pod-send { background: var(--pw-primary); border-color: var(--pw-primary); color: #fff; border-radius: 8px; font-weight: 600; transition: background var(--pw-ease), border-color var(--pw-ease); }\n.pod-app .pod-button-primary:hover:not(:disabled), .pod-app .pod-send:hover:not(:disabled) { background: var(--pw-primary-hover); border-color: var(--pw-primary-hover); color: #fff; }\n.pod-app button { transition: background var(--pw-ease), color var(--pw-ease), border-color var(--pw-ease), box-shadow var(--pw-ease); }\n.pod-app :focus-visible { outline: 2px solid var(--pw-primary); outline-offset: 1px; }\n.pod-app a, .pod-app .pod-link { color: var(--pw-accent-text); }\n.pod-app .pod-side { background: var(--pw-surface-soft); border-right: 1px solid var(--pw-border); }\n.pod-app .pod-side-top { padding: 4px 4px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--pw-border); }\n.pod-app .pod-side-brand { font-size: 15px; font-weight: 700; letter-spacing: -.01em; color: var(--pw-text); white-space: nowrap; }\n.pod-app .pod-side-brand .pod-round { background: var(--pw-primary); color: #fff; }\n.pod-app .pod-side-subtitle { display: block; margin: 2px 0 0 40px; font-size: 11.5px; font-weight: 400; color: var(--pw-text-tertiary); letter-spacing: .02em; }\n.pod-app .pod-side-section { color: var(--pw-text-tertiary); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }\n.pod-app .pod-side-row { border-radius: 8px; min-height: 38px; transition: background var(--pw-ease), color var(--pw-ease); }\n.pod-app .pod-side-row:hover { background: var(--pw-primary-softer); }\n.pod-app .pod-side-row-title { color: var(--pw-text-secondary); }\n.pod-app .pod-side-item-active, .pod-app .pod-side-item-active:hover { background: var(--pw-primary-soft); box-shadow: inset 2px 0 0 var(--pw-primary); }\n.pod-app .pod-side-item-active .pod-side-row-title { color: var(--pw-accent-text); font-weight: 600; }\n.pod-app .pod-side-badge { background: var(--pw-primary); color: #fff; border-radius: 999px; font-weight: 600; }\n.pod-app .pod-side-bottom { border-top: 1px solid var(--pw-border); }\n.pod-app .pod-conn-open { background: var(--pw-primary); }\n.pod-app .pw-page-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding: 14px 20px 12px; border-bottom: 1px solid var(--pw-border); background: var(--pw-surface); }\n.pod-app .pw-page-title { font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: var(--pw-text); }\n.pod-app .pw-page-subtitle { font-size: 12px; color: var(--pw-text-tertiary); }\n.pod-app .pw-page-body { flex: 1; min-height: 0; overflow: hidden; }\n.pod-app .kb-inline { --kb-accent: var(--pw-primary); --kb-accent-hover: var(--pw-primary-hover); --kb-accent-soft: var(--pw-primary-soft); }\n.kb-overlay { --kb-accent: #0284c7; --kb-accent-hover: #0369a1; --kb-accent-soft: #e8f2ff; }\n.pod-app .kb-inline .kb-board, .kb-overlay .kb-board { font-family: Inter, -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; }\n.pod-app .kb-inline .kb-col, .kb-overlay .kb-col { background: var(--pw-surface-soft, #f4f9fc); border-radius: 12px; }\n.pod-app .kb-inline .kb-col-title, .kb-overlay .kb-col-title { font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--pw-text-secondary, #475569); }\n.pod-app .kb-inline .kb-card, .kb-overlay .kb-card { background: var(--pw-surface, #fff); border: 1px solid var(--pw-border, #e0f0f8); border-radius: 10px; box-shadow: var(--pw-shadow-card); transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease; }\n.pod-app .kb-inline .kb-card:hover, .kb-overlay .kb-card:hover { border-color: var(--pw-border-strong, #c8e2ef); box-shadow: var(--pw-shadow-lift); transform: translateY(-1px); }\n.pod-app .kb-inline .kb-card:focus-visible, .kb-overlay .kb-card:focus-visible { outline: 2px solid var(--pw-primary); outline-offset: 1px; }\n.pod-app .kb-inline .kb-card-title, .kb-overlay .kb-card-title { font-weight: 600; line-height: 1.45; color: var(--pw-text, #0f172a); }\n.pod-app .kb-inline .kb-card-id, .kb-overlay .kb-card-id { color: var(--pw-text-tertiary, #7c8b9a); font-size: 11px; font-variant-numeric: tabular-nums; }\n.pod-app .kb-inline .kb-chip, .kb-overlay .kb-chip { border-radius: 6px; font-size: 11px; font-weight: 500; white-space: nowrap; }\n.pod-app .kb-inline .kb-btn, .kb-overlay .kb-btn { border-radius: 8px; transition: background 150ms ease, border-color 150ms ease, color 150ms ease; }\n.pod-app .kb-inline .kb-btn-primary, .kb-overlay .kb-btn-primary { background: var(--pw-primary, #0284c7); border-color: var(--pw-primary, #0284c7); }\n.pod-app .kb-inline .kb-btn-primary:hover:not(:disabled), .kb-overlay .kb-btn-primary:hover:not(:disabled) { background: var(--pw-primary-hover, #0369a1); border-color: var(--pw-primary-hover, #0369a1); }\n.pod-app .kb-inline .kb-modal-box, .kb-overlay .kb-modal-box { border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(15,23,42,.35); }\n.pod-app .kb-inline .kb-ws-item-active, .kb-overlay .kb-ws-item-active { background: var(--pw-primary-soft); color: var(--pw-accent-text); }\n.pod-app .pod-mention, .pod-app .pod-mention-active { color: var(--pw-accent-text); background: var(--pw-primary-soft); }\n.pod-app ::selection { background: rgba(2,132,199,.22); }\n@media (prefers-reduced-motion: reduce) { .pod-app *, .kb-overlay * { transition: none !important; animation: none !important; } .pod-app .kb-inline .kb-card:hover, .kb-overlay .kb-card:hover { transform: none; } }\n\n.pod-app {\n  --dsw-alias-brand-primary: #1687f8;\n  --dsw-alias-brand-primary-invert: #ffffff;\n  --dsw-alias-brand-text: #ffffff;\n  --dsw-alias-button-primary-fill: #1687f8;\n  --dsw-alias-link: #1687f8;\n  --pod-info: #1687f8;\n  --pod-working: #1687f8;\n  --pod-owner-bubble: #1687f8;\n  --pod-mention: #1687f8;\n  --pod-line: var(--dsw-alias-border-l2);\n}\n/* 主按钮、发送按钮 */\n.pod-app .pod-button-primary { background: #1687f8; color: #fff; border-color: #1687f8; }\n.pod-app .pod-button-primary:hover:not(:disabled) { background: #0f6fe0; color: #fff; border-color: #0f6fe0; }\n.pod-app .pod-send { background: #1687f8; color: #fff; border-color: #1687f8; }\n.pod-app .pod-send:hover:not(:disabled) { background: #0f6fe0; border-color: #0f6fe0; }\n/* 侧栏：选中的 bot / 群聊、底部导航、未读徽标 */\n.pod-app .pod-side-item-active { background: rgba(22, 135, 248, .12); color: #0f6fe0; }\n.pod-app .pod-side-item-active .pod-side-row-title { color: #0f6fe0; font-weight: 600; }\n.pod-app .pod-side-row:hover, .pod-app .pod-side-item:hover { background: rgba(22, 135, 248, .08); }\n.pod-app .pod-side-badge { background: #1687f8; color: #fff; }\n.pod-app .pod-conn-open { background: #1687f8; }\n/* 链接、@提及、选中的标签页/筛选片、文本选区 */\n.pod-app a, .pod-app .pod-link { color: #1687f8; }\n.pod-app .pod-mention, .pod-app .pod-mention-active { color: #0f6fe0; background: rgba(22, 135, 248, .12); }\n.pod-app .pod-nav-tab-active, .pod-app .pod-chip-active { background: rgba(22, 135, 248, .12); color: #0f6fe0; }\n.pod-app ::selection { background: rgba(22, 135, 248, .25); }\n.pod-app :focus-visible { outline-color: #1687f8; }\n/* 深色模式用稍亮的天蓝 */\n.pod-theme-dark.pod-app { --dsw-alias-brand-primary: #4ea7fc; --dsw-alias-link: #4ea7fc; --pod-info: #4ea7fc; --pod-working: #4ea7fc; }\n.pod-theme-dark.pod-app .pod-side-item-active { background: rgba(78, 167, 252, .18); color: #8cc6ff; }\n.pod-theme-dark.pod-app .pod-side-item-active .pod-side-row-title { color: #8cc6ff; }\n/* 侧栏品牌名：AI Worker 一行显示，不换行 */\n.pod-app .pod-side-brand { white-space: nowrap; font-size: 14px; }\n/* 设置弹窗：硬性限制在视口内，任何内部内容都不能把它撑宽 */\n.pod-app .pod-settings, .pod-settings { width: min(960px, calc(100vw - 32px)) !important; max-width: calc(100vw - 32px) !important; box-sizing: border-box; }\n.pod-settings > * { min-width: 0; }\n.pod-settings-nav { flex: none; width: 190px; max-width: 40%; }\n.pod-settings-body { flex: 1 1 0; min-width: 0; max-width: 100%; overflow-x: hidden; overflow-y: auto; }\n.pod-settings-section { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }\n.pod-settings-row { flex-wrap: wrap; }\n.pod-settings-row > * { min-width: 0; max-width: 100%; }\n.pod-settings-control .pod-input:not(.pod-input-number):not(.pod-input-time) { max-width: 100%; box-sizing: border-box; }\n/* 嵌入中间栏的看板（inline 模式）：不 fixed、不遮罩、填满中间栏 */\n.pod-app .kb-inline { display: flex; align-items: stretch; justify-content: stretch; width: 100%; height: 100%; min-height: 0; padding: 0; background: transparent; }\n.pod-app .kb-inline .kb-board { width: 100%; max-width: none; height: 100%; min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: var(--kb-bg); }\n/* 嵌入的看板浮层也跟随天蓝 */\n.kb-overlay { --kb-accent: #1687f8; --kb-accent-hover: #0f6fe0; --kb-accent-soft: #e8f2ff; }\n";
 		// src/client/styles/base.ts
 		/** 基础：外壳布局、导航、按钮、表单、徽标。颜色全部取 dsh 的主题变量。 */
 		const BASE_CSS = `
@@ -25576,7 +25526,27 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				},
 				children: "看板组件未就绪"
 			});
-			return /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Comp, { inline: true });
+			return /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+				style: {
+					display: "flex",
+					flexDirection: "column",
+					height: "100%",
+					minHeight: 0
+				},
+				children: [/* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
+					className: "pw-page-head",
+					children: [/* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "pw-page-title",
+						children: "任务看板"
+					}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+						className: "pw-page-subtitle",
+						children: "AI 员工的任务、执行与交付 · 点开任务可纠偏或打回重做"
+					})]
+				}), /* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+					className: "pw-page-body",
+					children: /* @__PURE__ */ (0, react_jsx_runtime.jsx)(Comp, { inline: true })
+				})]
+			});
 		}
 		// src/client/views/pages/PageFrame.tsx
 		/**
@@ -35832,6 +35802,10 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 									className: `pod-conn pod-conn-${stream}`,
 									title: stream === "open" ? t("实时连接正常") : t("正在重连…")
 								})]
+							}),
+							collapsed ? null : /* @__PURE__ */ (0, react_jsx_runtime.jsx)("span", {
+								className: "pod-side-subtitle",
+								children: "AI 员工工作台"
 							}),
 							/* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
 								type: "button",
