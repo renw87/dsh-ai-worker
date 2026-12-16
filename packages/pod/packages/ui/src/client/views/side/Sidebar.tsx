@@ -121,7 +121,7 @@ function limit(items: readonly SidebarItem[], expanded: boolean, roomId: string 
  * Bot 和群聊默认各显示 5 条，拖动可以排顺序；归档的不在侧栏里，在设置的“归档”里看；最底下是设置，有新版本时旁边有提醒。
  * 手机上它就是列表页：占满整屏、不能收起、全部显示；触屏上不能拖，排顺序用菜单里的置顶和移到分组。
  */
-export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'activity' | 'board' | null) => void }) {
+export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'home' | 'activity' | 'board' | null) => void }) {
   const app = useApp()
   const nav = useNav()
   const narrow = useNarrow()
@@ -208,6 +208,10 @@ export function Sidebar({ setWorkView }: { readonly setWorkView: (v: 'activity' 
             <Icon name="compose" size={18} />
             {collapsed ? null : <span className="pod-side-row-title">{t('执行动态')}</span>}
           </button> */}
+          <button type="button" className="pod-side-row" onClick={() => setWorkView('home')} title={collapsed ? t('工作台') : undefined}>
+            <Icon name="compose" size={18} />
+            {collapsed ? null : <span className="pod-side-row-title">{t('工作台')}</span>}
+          </button>
           <button type="button" className="pod-side-row" onClick={() => setWorkView('board')} title={collapsed ? t('任务看板') : undefined}>
             <Icon name="sidebar" size={18} />
             {collapsed ? null : <span className="pod-side-row-title">{t('任务看板')}</span>}

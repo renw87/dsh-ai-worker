@@ -14,6 +14,7 @@ import { Conversation } from './chat/Conversation.tsx'
 import { Onboarding } from './Onboarding.tsx'
 import { ActivityView } from './work/ActivityView.tsx'
 import { BoardView } from './work/BoardView.tsx'
+import { HomeView } from './work/HomeView.tsx'
 import { PageViewer } from './pages/PageViewer.tsx'
 import { useSurfaceTheme } from './pages/theme.ts'
 import { Drawers } from './panel/Drawers.tsx'
@@ -111,7 +112,7 @@ function useRoomHousekeeping(): void {
  * 宽屏是三栏：侧栏、中间的对话（或页面查看器）、右侧详情。
  * 手机上一次一页：不在对话里时是列表，进了对话是对话，页面查看器和详情盖在上面整页显示，系统的返回一层层退回来。
  */
-function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }: { readonly workView: 'activity' | 'board' | null; readonly setWorkView: (v: 'activity' | 'board' | null) => void; readonly slots?: unknown; readonly workspaces?: unknown; readonly uiWorkspace?: unknown }) {
+function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }: { readonly workView: 'home' | 'activity' | 'board' | null; readonly setWorkView: (v: 'home' | 'activity' | 'board' | null) => void; readonly slots?: unknown; readonly workspaces?: unknown; readonly uiWorkspace?: unknown }) {
   const app = useApp()
   const nav = useNav()
   const narrow = useNarrow()
@@ -141,7 +142,7 @@ function Layout({ workView, setWorkView, slots, workspaces, uiWorkspace }: { rea
 /** Pod 页面的外壳：左侧栏、中间对话（或页面查看器）、右侧面板，加上设置弹窗、更新弹窗、搜索和抽屉。没有顶部导航。 */
 export function PodApp(props: { readonly locale: HostLocale; readonly slots?: unknown }) {
   const [app] = useState(() => new AppState())
-  const [workView, setWorkView] = useState<'activity' | 'board' | null>(null)
+  const [workView, setWorkView] = useState<'home' | 'activity' | 'board' | null>(null)
   useEffect(() => () => app.dispose(), [app])
   // 换语言时整页按新语言重画一遍（导航和数据在 AppState 里，不会丢）。
   const language = useLanguage(app, props.locale)
