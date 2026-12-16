@@ -12,7 +12,7 @@
  * task-board). Mutations are serialized per workspace; every write bumps version.
  */
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
 export const STORE_VERSION = 1
@@ -219,7 +219,11 @@ export function createStoreManager({ fs, shell, warn }) {
     let store = stores.get(ws.id)
     if (!store) {
       const io = {
-        readText: (path) => fs.readText(path),
+        // node fs first: the DSH fs service is sandboxed and silently failed to read the ledger after a
+        // restart (every run looked lost); fall back to it only when the plain read fails
+        readText: async (path) => {
+          try { return readFileSync(path, 'utf8') } catch (e) { return fs.readText(path, undefined, { mode: 'danger-full-access', workspaceRoot: ws.path }) }
+        },
         // fs first; shell fallback when the host's atomic temp-dir rename fails (EXDEV etc.)
         writeText: (path, text) => writeFileDurable(path, text, fs, ws.path),
         warn,

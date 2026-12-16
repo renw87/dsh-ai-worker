@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "seq": 8,
+  "seq": 13,
   "runs": [
     {
       "id": "run-mxphh94g-1-6l5",
@@ -58,6 +58,47 @@
       "executorId": "bot_f42ccad6fd74",
       "taskType": "test",
       "podStatus": "stopped"
+    },
+    {
+      "id": "run-mxphk2kb-8-4ip",
+      "attempt": 2,
+      "status": "RUNNING",
+      "steps": [
+        {
+          "id": "step-mxphk2kb-9-qc",
+          "name": "分配给 测试工程师",
+          "status": "done",
+          "detail": null,
+          "at": "2026-12-16T02:02:51.515Z"
+        },
+        {
+          "id": "step-mxphk2kq-b-64t",
+          "name": "复用原 dsh-bot 任务（原会话继续）",
+          "status": "running",
+          "detail": "task_91b425c4b1f2",
+          "at": "2026-12-16T02:02:51.530Z"
+        }
+      ],
+      "events": 0,
+      "leaseUntil": "2026-12-16T02:07:51.515Z",
+      "heartbeatAt": "2026-12-16T02:02:51.530Z",
+      "createdAt": "2026-12-16T02:02:51.515Z",
+      "updatedAt": "2026-12-16T02:02:51.530Z",
+      "startedAt": "2026-12-16T02:02:51.530Z",
+      "finishedAt": null,
+      "result": null,
+      "error": null,
+      "podTaskId": "task_91b425c4b1f2",
+      "sessionId": null,
+      "worktreePath": null,
+      "branch": null,
+      "taskId": "k-mxn4rqkz-5",
+      "workspaceId": "513dda1d-368a-4179-8ecc-d67ad3d808fe",
+      "botId": "bot_f42ccad6fd74",
+      "botName": "测试工程师",
+      "executorType": "BOT",
+      "executorId": "bot_f42ccad6fd74",
+      "taskType": "test"
     }
   ],
   "events": [
@@ -99,6 +140,30 @@
       },
       "taskId": "k-mxn4rqkz-5",
       "eventType": "run.cancelled"
+    },
+    {
+      "id": "evt-mxphk2kb-a-6lk",
+      "at": "2026-12-16T02:02:51.515Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxphk2kb-8-4ip",
+      "payload": {
+        "botId": "bot_f42ccad6fd74"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.queued"
+    },
+    {
+      "id": "evt-mxphk2kq-c-1n0",
+      "at": "2026-12-16T02:02:51.530Z",
+      "actorType": "SYSTEM",
+      "actorId": null,
+      "runId": "run-mxphk2kb-8-4ip",
+      "payload": {
+        "podTaskId": "task_91b425c4b1f2"
+      },
+      "taskId": "k-mxn4rqkz-5",
+      "eventType": "run.reused_pod_task"
     }
   ],
   "artifacts": [],

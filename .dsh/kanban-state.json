@@ -1,5 +1,5 @@
 {
-  "version": 103,
+  "version": 104,
   "labels": [
     {
       "name": "缺陷",
@@ -106,7 +106,7 @@
       "id": "k-mxn4rqkz-5",
       "title": "自动化测试：测试",
       "description": "在开发分支上补充并运行自动化测试。",
-      "status": "todo",
+      "status": "in_progress",
       "priority": "high",
       "labels": [
         "ai-team",
@@ -307,6 +307,11 @@
           "who": "ai-worker",
           "at": "2026-12-16T02:02:51.460Z",
           "text": "手动重试，重新加入执行队列"
+        },
+        {
+          "who": "ai-worker",
+          "at": "2026-12-16T02:02:51.491Z",
+          "text": "已交给 测试工程师 执行"
         }
       ],
       "activity": [
@@ -627,15 +632,28 @@
           "by": "user",
           "from": "blocked",
           "to": "todo"
+        },
+        {
+          "at": "2026-12-16T02:02:51.491Z",
+          "kind": "status",
+          "by": "ai-worker",
+          "from": "todo",
+          "to": "in_progress"
         }
       ],
       "retries": 0,
       "unread": true,
       "archivedAt": null,
-      "version": 47,
+      "version": 48,
       "createdAt": "2026-12-14T10:29:21.875Z",
-      "updatedAt": "2026-12-16T02:02:51.460Z",
-      "run": null,
+      "updatedAt": "2026-12-16T02:02:51.491Z",
+      "run": {
+        "batchId": null,
+        "subagentId": null,
+        "status": "running",
+        "executor": "bot",
+        "assigneeId": "bot_f42ccad6fd74"
+      },
       "acceptedAt": "2026-12-15T09:53:21.273Z"
     }
   ],
