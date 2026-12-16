@@ -16,6 +16,8 @@ export function apply(ctx) {
       { name: '特性', color: '#bb87fc' },
       { name: '改进', color: '#4ea7fc' },
       { name: 'AI 任务', color: '#1687f8' },
+      { name: '前端', color: '#22b889' },
+      { name: '后端', color: '#e8833a' },
     ]
     const MAX_RETRIES = 3
     const DEFAULT_LABEL_COLOR = '#8a94a6'
@@ -70,6 +72,7 @@ export function apply(ctx) {
           parsed.labels = Array.isArray(parsed.labels) && parsed.labels.length ? parsed.labels : SEED_LABELS.map(l => ({ ...l }))
           // [ai-worker extension] drop retired seed labels that no issue uses any more
           parsed.labels = parsed.labels.filter((l) => !/^phase-\d$/.test(l.name) || parsed.issues.some((i) => (i.labels || []).includes(l.name)))
+          for (const seed of SEED_LABELS) if (!parsed.labels.some((l) => l.name === seed.name)) parsed.labels.push({ ...seed })
           parsed.batches = Array.isArray(parsed.batches) ? parsed.batches : []
           parsed.seq = typeof parsed.seq === 'number' ? parsed.seq : 1
           parsed.version = typeof parsed.version === 'number' ? parsed.version : 1
