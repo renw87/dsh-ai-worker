@@ -1179,7 +1179,9 @@ export function apply(ctx) {
         if (!id || !patch) return { ok: false, message: '参数缺失' }
         const allowed = ['title', 'description', 'priority', 'labels', 'dueDate', 'parentId', 'blockedBy', 'blocks', 'related', 'recurrence', 'unread',
           // [ai-worker extension] executor assignment is editable (assignee is the display name)
-          'assignee', 'assigneeType', 'assigneeId']
+          'assignee', 'assigneeType', 'assigneeId',
+// [ai-worker extension] task type and acceptance criteria are editable (turn an issue into a requirement, refine criteria)
+'taskType', 'acceptanceCriteria']
         return mutate(store, (s) => {
           const cur = findIssue(s, id)
           if (!cur) return { ok: false, message: '议题不存在' }
