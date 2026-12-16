@@ -59,8 +59,8 @@ export const DEFAULT_ROLES = Object.freeze({
   tester: { botId: null, keywords: ['测试', 'test', 'qa'] },
 })
 
-export const TASK_TYPES = ['general', 'design', 'development', 'review', 'test']
-export const ROLE_FOR_TYPE = Object.freeze({ general: 'developer', design: 'architect', development: 'developer', review: 'reviewer', test: 'tester' })
+export const TASK_TYPES = ['general', 'design', 'development', 'review', 'test', 'requirement']
+export const ROLE_FOR_TYPE = Object.freeze({ general: 'developer', design: 'architect', development: 'developer', review: 'reviewer', test: 'tester', requirement: 'lead' })
 
 export const RUN_STATUS = Object.freeze({
   QUEUED: 'QUEUED', RUNNING: 'RUNNING', WAITING_INPUT: 'WAITING_INPUT', WAITING_APPROVAL: 'WAITING_APPROVAL',
@@ -71,7 +71,7 @@ export const ACTIVE_RUN_STATUSES = new Set([RUN_STATUS.QUEUED, RUN_STATUS.RUNNIN
 export function emptyState() {
   return {
     version: STORE_VERSION, seq: 1,
-    runs: [], events: [], artifacts: [],
+    runs: [], events: [], artifacts: [], plans: {},
     config: { ...DEFAULT_CONFIG, botMaxConcurrency: { ...DEFAULT_CONFIG.botMaxConcurrency } },
     botRoles: JSON.parse(JSON.stringify(DEFAULT_ROLES)),
   }
@@ -87,6 +87,7 @@ export function normalizeState(parsed) {
     runs: Array.isArray(parsed.runs) ? parsed.runs : [],
     events: Array.isArray(parsed.events) ? parsed.events : [],
     artifacts: Array.isArray(parsed.artifacts) ? parsed.artifacts : [],
+    plans: parsed.plans && typeof parsed.plans === 'object' ? parsed.plans : {},
     config: { ...base.config, ...cfg, botMaxConcurrency: { ...base.config.botMaxConcurrency, ...(cfg.botMaxConcurrency || {}) } },
     botRoles: { ...base.botRoles, ...(parsed.botRoles || {}) },
   }

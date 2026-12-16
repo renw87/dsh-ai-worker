@@ -100,6 +100,16 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       return out
     },
 
+    'team.confirmPlan': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '工作区不存在' }
+      return runtime.confirmPlan(store, args.issueId)
+    },
+    'team.replan': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store) return { ok: false, message: '工作区不存在' }
+      return runtime.replan(store, args.issueId)
+    },
     'team.cancelRun': async (args) => {
       const store = await storeOf(args && args.workspaceId)
       if (!store) return { ok: false, message: '看板不可用' }

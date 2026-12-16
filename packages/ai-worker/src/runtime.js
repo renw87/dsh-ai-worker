@@ -10,6 +10,8 @@
  *  Every write-back is guarded by run.status so a restart can never apply it twice.
  */
 import { isStuck, stuckReason } from './pod-status.js'
+import { parsePlan, planComment, materializePlan, REQUIREMENT_TYPE } from './plan.js'
+import { readFileSync, existsSync } from 'node:fs'
 import { RUN_STATUS, ACTIVE_RUN_STATUSES } from './store.js'
 /** FINISH_TO_START: a todo issue is ready when every blockedBy issue is done/canceled. */
 function readyIssue(issue, byId) {
@@ -65,6 +67,7 @@ export class TaskRuntime {
           }
         } catch (e) { /* best effort */ }
         try { if (this.pod) await this.sweepOrphanPodTasks(store) } catch (e) { /* best effort */ }
+        try { await this.releaseChildren(store); await this.rollUpParents(store) } catch (e) { /* best effort */ }
         try { await this.reconcile(store) } catch (e) { this.warn('ai-worker: reconcile failed ' + store.ws.id, e) }
         // dispatch() also handles "dsh-bot unavailable" (parks bot issues with a hint)
         if (this.kanban) { try { await this.dispatch(store) } catch (e) { this.warn('ai-worker: dispatch failed ' + store.ws.id, e) } }
@@ -76,6 +79,77 @@ export class TaskRuntime {
   }
 
   /** task-board executor hook: try to start one bot-assigned issue right now. */
+  /** Full text of the bot's own report for a run (null when absent). */
+  async readReportText(store, run) {
+    try {
+      const arts = store.artifactsOf(run.taskId).filter((a) => a.runId === run.id)
+      const uri = arts.at(-1)?.uri
+      if (uri) { try { return readFileSync(uri.replace(/^file:\/\//, ''), 'utf8') } catch (e) {} }
+      const p = this.adapter.reportPathFor ? this.adapter.reportPathFor({ id: run.taskId }, this.adapter.podRoot()) : null
+      return p && existsSync(p) ? readFileSync(p, 'utf8') : null
+    } catch (e) { return null }
+  }
+
+  /** Human confirmed the plan: create the subtasks (with dependencies) and make the parent a container. */
+  async confirmPlan(store, issueId) {
+    const plan = store.state.plans?.[issueId]
+    const issue = await this.kanban.getIssue(store.ws.id, issueId)
+    if (!issue) return { ok: false, message: '任务不存在' }
+    if (!plan || !plan.subtasks.length) return { ok: false, message: '没有可执行的计划，请先重新规划' }
+    const created = await materializePlan(this.kanban, store, issue, plan)
+    await store.mutate((s) => { s.plans[issueId] = { ...plan, confirmedAt: nowIso(), children: created }; s.addEvent({ taskId: issueId, eventType: 'plan.confirmed', actorType: 'USER', payload: { count: created.length } }) }, false)
+    await this.kanban.setStatus(store.ws.id, issueId, 'in_progress', { by: 'system', comment: '计划已确认，已生成 ' + created.length + ' 个子任务；子任务全部完成后本需求自动完成。' })
+    return { ok: true, count: created.length, children: created }
+  }
+
+  /** Human asked for a new plan: back to todo → the lead plans again. */
+  async replan(store, issueId) {
+    await store.mutate((s) => { delete s.plans[issueId] }, false)
+    await this.kanban.setStatus(store.ws.id, issueId, 'todo', { by: 'system', resetRun: true, comment: '重新规划' })
+    this.kanban.scheduleBatch?.(await this.kanban.storeOf(store.ws.id))
+    return { ok: true }
+  }
+
+  /** Parents roll up: a requirement whose children are all done/canceled is done. */
+  async rollUpParents(store) {
+    const parents = await this.kanban.listIssues(store.ws.id, (i) => (i.taskType || 'general') === REQUIREMENT_TYPE && i.status === 'in_progress' && !i.archivedAt)
+    for (const p of parents) {
+      const children = await this.kanban.listIssues(store.ws.id, (c) => c.parentId === p.id && !c.archivedAt)
+      if (children.length && children.every((c) => c.status === 'done' || c.status === 'canceled')) {
+        await this.kanban.setStatus(store.ws.id, p.id, 'done', { by: 'system', comment: '需求完成：全部子任务已完成（' + children.filter((c) => c.status === 'done').length + '/' + children.length + '）。' })
+      }
+    }
+  }
+
+  /** Children waiting in backlog for their dependencies move to todo once those are done. */
+  async releaseChildren(store) {
+    const all = await this.kanban.listIssues(store.ws.id, (i) => !i.archivedAt)
+    const byId = Object.fromEntries(all.map((i) => [i.id, i]))
+    for (const i of all) {
+      if (i.status !== 'backlog' || !(i.blockedBy || []).length) continue
+      if (i.blockedBy.every((id) => { const d = byId[id]; return d && (d.status === 'done' || d.status === 'canceled') })) await this.kanban.setStatus(store.ws.id, i.id, 'todo', { by: 'system', comment: '前置任务已完成，开始执行' })
+    }
+  }
+
+  /** Minimal self-improvement loop: after a failure / failed review / steering, ask the lead bot to
+   *  review the event and append the lesson to the team rules (AGENTS.md). One request per run. */
+  async requestRetro(store, run, kind, detail) {
+    if (!this.pod || !this.pod.rooms || run.retroRequested) return
+    try {
+      const room = this.pod.rooms.ensureLeadRoom()
+      if (!room) return
+      const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
+      this.pod.rooms.post(room.id, { author: 'owner', kind: 'text', data: { source: 'ai-worker', title: '复盘' }, body: [
+        '【复盘请求 · ' + kind + '】请复盘下面这次任务执行，并把教训固化下来：',
+        '任务: [' + run.taskId + '] ' + (issue ? issue.title : '') + '（岗位 ' + (run.botName || run.botId) + '，第 ' + run.attempt + ' 次）',
+        detail ? '情况: ' + detail : '',
+        '要求：1) 用一句话写清现象与根因；2) 判断该固化到哪一层：守则（写进 ai-worker/AGENTS.md 的「本项目」一节，可直接追加，一条一 行）、测试/检查脚本（只给出建议内容，不要改代码）、或人设/流程（只提出建议，由人决定）；3) 守则类直接追加到 ' + (this.adapter.teamRulesPath ? this.adapter.teamRulesPath(this.pod) : 'ai-worker/AGENTS.md') + '，其余写在回复里。',
+      ].filter(Boolean).join('\n') })
+      await store.mutate((s) => s.updateRun(run.id, { retroRequested: true }), false)
+      await store.mutate((s) => s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.retro_requested', actorType: 'SYSTEM', payload: { kind } }), false)
+    } catch (e) { /* best effort */ }
+  }
+
   /** Re-run an issue inside its previous dsh-bot task: dsh-bot's 'retry' reopens the ended task and
    *  queues a new run; the launcher reuses the task's session when it is still alive, so the bot
    *  keeps its context. Returns false when there is no reusable task (first run) → normal dispatch. */
@@ -238,8 +312,10 @@ export class TaskRuntime {
   async startRun(store, issue) {
     if (this.claiming.has(issue.id)) return false
     let bot = this.registry.get(issue.assigneeId, store) || this.registry.pickFor(issue.taskType, store)
+    const isRequirement = (issue.taskType || 'general') === REQUIREMENT_TYPE
+    if (isRequirement) { try { bot = this.adapter.leadProfile ? this.adapter.leadProfile(store) : this.registry.lead(store) } catch (e) { bot = null } }
     // the lead bot orchestrates; it must not be the executor when a role bot fits the task type
-    if (bot && bot.botRole === 'lead') { const roleBot = this.registry.pickFor(issue.taskType, store); if (roleBot && roleBot.id !== bot.id) bot = roleBot }
+    if (!isRequirement && bot && bot.botRole === 'lead') { const roleBot = this.registry.pickFor(issue.taskType, store); if (roleBot && roleBot.id !== bot.id) bot = roleBot }
     if (!bot || !bot.enabled) {
       await this.kanban.setStatus(store.ws.id, issue.id, 'blocked', { by: 'system', comment: '没有可用的 Bot（请在 dsh-bot 中创建并启用对应的 Bot，或调整 AI Worker的角色映射）' })
       return false
@@ -263,9 +339,9 @@ export class TaskRuntime {
       })
       // re-running an issue reopens its existing dsh-bot task (same session, with its context)
       // instead of creating a new task and a new session
-      if (await this.reuseExistingPodTask(store, issue, bot, run)) return true
+      if (!isRequirement && await this.reuseExistingPodTask(store, issue, bot, run)) return true
       try {
-        const out = await this.adapter.execute({ store, issue, bot })
+        const out = isRequirement ? await this.adapter.executePlan({ store, issue, bot }) : await this.adapter.execute({ store, issue, bot })
         await store.mutate((s) => {
           s.updateRun(run.id, { status: RUN_STATUS.RUNNING, podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch, prompt: out.prompt, startedAt: nowIso(), heartbeatAt: nowIso() })
           s.addStep(run.id, out.worktreePath ? '已创建 worktree ' + out.branch : '已交给 dsh-bot', 'running', out.podTaskId)
@@ -404,10 +480,23 @@ export class TaskRuntime {
     const ref = (await store.artifactsOf(issue.id)).at(-1)?.uri
     const withRef = (t) => t + (ref ? '（详见 ' + ref + '）' : '')
 
+    if (status === RUN_STATUS.SUCCEEDED && (issue.taskType || 'general') === REQUIREMENT_TYPE) {
+      // planning finished: store the plan and hand it to the human (clarify / confirm)
+      const plan = parsePlan(result.summary) || parsePlan(await this.readReportText(store, run))
+      if (!plan) {
+        await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('规划失败：主 bot 没有给出可解析的计划') + '；点「重新规划」重试。' })
+        return
+      }
+      await store.mutate((s) => { s.plans[issue.id] = { ...plan, runId: run.id, createdAt: nowIso() } })
+      await this.kanban.comment(run.workspaceId, issue.id, 'ai-worker', planComment(plan))
+      await this.kanban.setStatus(run.workspaceId, issue.id, plan.clarify.length ? 'blocked' : 'in_review', { by: 'system', comment: plan.clarify.length ? '待澄清：请在评论中回答主 bot 的问题，然后移回「待认领」' : '待确认计划：请在任务详情中确认（生成子任务）或重新规划' })
+      return
+    }
     if (status === RUN_STATUS.SUCCEEDED) {
       if (outcome.podStatus === 'review') this.adapter.accept(run)
       // a failed code review needs a human decision (rework is coordinated by the lead bot / user)
       if (issue.taskType === 'review' && result.verdict === 'fail') {
+        await this.requestRetro(store, run, '审核不通过', head)
         await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('审核未通过: ' + (head || '见审核报告')) + '；请决定返工方式（在 dsh-bot 中让主管安排返工，或在这里重试）' })
         if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
         return
@@ -417,9 +506,11 @@ export class TaskRuntime {
       // worktree no longer needed on success (the branch stays); keep it on failure for debugging
       if (run.worktreePath) { try { await this.adapter.removeWorktree(ws, issue) } catch (e) {} }
     } else if (status === RUN_STATUS.FAILED && isStuck(result.summary)) {
+      await this.requestRetro(store, run, '卡住', stuckReason(result.summary))
       // the bot stopped on purpose at a genuine dead end (pstack "逃生口"): no blind retry
       await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('Bot 卡住，等待人工处理: ' + (stuckReason(result.summary) || '未说明原因')) + '；排除障碍后在 dsh-bot 中重试即可从原会话继续。' })
     } else if (status === RUN_STATUS.FAILED) {
+      await this.requestRetro(store, run, '执行失败', head || outcome.error)
       const retry = run.attempt < cfg.maxAttempts
       // back-off before the next attempt so a failing bot cannot spin up session after session
       const base = Number(cfg.retryBackoffSec) || 0

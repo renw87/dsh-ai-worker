@@ -1,4 +1,7 @@
 import { disciplineText } from './principles.js'
+import { planBrief } from './plan.js'
+import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
 /**
  * Bot Execution Adapter — the contract from the design doc:
  *   execute({ taskId, botId, prompt, workspaceId, worktreePath, context }) → { runId, sessionId }
@@ -28,6 +31,30 @@ export function reportPathFor(issue, podRoot) {
   return (podRoot || '/tmp') + '/ai-worker/reports/' + issue.id + '.md'
 }
 export function branchFor(issue) { return 'at/' + issue.id }
+
+/** Team rules live INSIDE the Pod workspace so bots (and the lead's retro) can write them safely. */
+export function teamRulesPath(pod) { return (podWorkspaceRoot(pod) || '/tmp') + '/ai-worker/AGENTS.md' }
+export const DEFAULT_TEAM_RULES = [
+  '# AI 研发团队守则（AGENTS.md）',
+  '',
+  '所有 Bot 在接到任务时都会读到这份守则。写在这里的是“下次应该怎么做”的规则，不是流水账。',
+  '每次任务结束（失败、被纠偏、审核打回）后，主 bot 会把教训追加到这里；同一条教训出现第二次，就应固化为测试、检查脚本或门禁。',
+  '',
+  '## 通用',
+  '- 完成判定必须是可判 Pass/Fail 的检查；交付必须附真实运行证据。',
+  '- 可逆操作直接推进；只有不可逆操作才询问。',
+  '- 只在自己的任务分支/worktree 上改动；不要修改主工作区。',
+  '',
+  '## 本项目（由团队在实际工作中补充）',
+]
+/** Read the team rules (creating the default file on first use). */
+export function readTeamRules(pod) {
+  const p = teamRulesPath(pod)
+  try {
+    if (!existsSync(p)) { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, DEFAULT_TEAM_RULES.join('\n') + '\n') }
+    return readFileSync(p, 'utf8').slice(0, 12000)
+  } catch (e) { return DEFAULT_TEAM_RULES.join('\n') }
+}
 
 export class BotExecutionAdapter {
   constructor({ shell, fs, pod, kanban, log, warn }) {
@@ -104,7 +131,7 @@ export class BotExecutionAdapter {
   }
 
   /** Compose the brief handed to the bot (pure; exported for tests). */
-  buildBrief({ ws, issue, bot, worktree, upstream = [] }) {
+  buildBrief({ ws, issue, bot, worktree, upstream = [], rules }) {
     const type = issue.taskType || 'general'
     const role = ROLE_LABEL[type] || ROLE_LABEL.general
     const lines = [
@@ -128,6 +155,7 @@ export class BotExecutionAdapter {
     } else {
       lines.push('', '工作目录: ' + ws.path + '（本任务不涉及代码修改）')
     }
+    if (rules && rules.trim()) lines.push('', '团队守则（必须遵守，是团队积累的经验）:', rules.trim())
     if (upstream.length) {
       lines.push('', '上游交付物（请先阅读）:')
       for (const u of upstream) lines.push('- ' + u)
@@ -142,6 +170,20 @@ export class BotExecutionAdapter {
     if (type === 'review') lines.push('4. 第二行必须是 VERDICT: pass 或 VERDICT: fail；fail 时逐条列出可执行的返工点。只保留能被重新运行复现证实的问题，并写明忽略了哪些意见及原因。')
     lines.push((type === 'review' ? '5' : '4') + '. 禁止合并到主分支/master，禁止 push 到受保护分支。')
     return lines.filter((l) => l !== '').join('\n')
+  }
+
+  leadProfile(store) {
+    try { const lead = this.pod.bots.lead(); return { id: lead.id, name: lead.name, botRole: 'lead', role: 'lead', capabilities: lead.capabilities || [], toolProfile: 'exec', enabled: true, persona: lead.persona } } catch (e) { return null }
+  }
+  reportPathFor(issue) { return reportPathFor(issue, this.podRoot()) }
+
+  /** Planning run for a requirement (parent issue): the lead bot produces a plan, not code. */
+  async executePlan({ store, issue, bot }) {
+    const ws = store.ws
+    const reportPath = reportPathFor(issue, this.podRoot())
+    const prompt = planBrief({ ws, issue: { ...issue, reportPath }, rules: readTeamRules(this.pod) })
+    const out = this.pod.createTask({ bot: bot.id, title: '[' + issue.id + '] 规划: ' + issue.title, brief: prompt, source: { kind: 'user' }, priority: issue.priority || 'none' })
+    return Promise.resolve(out).then((r) => ({ podTaskId: r.podTaskId || (r.value && r.value.id) || (r.task && r.task.id), prompt }))
   }
 
   async execute({ store, issue, bot }) {
@@ -159,7 +201,7 @@ export class BotExecutionAdapter {
       const dep = await this.kanban.getIssue(ws.id, depId)
       if (dep) for (const c of dep.comments || []) if (c.who === 'ai-worker' || c.who === 'bot') upstream.push('[' + depId + '] ' + c.text)
     }
-    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream })
+    const brief = this.buildBrief({ ws, issue, bot, worktree, upstream, rules: readTeamRules(this.pod) })
     const deliverable = type === 'design' ? '技术设计文档（Markdown）' : type === 'review' ? '审核报告与结论' : type === 'test' ? '测试报告' : '代码提交（任务分支）与实现说明'
 
     const res = await this.pod.createTask({

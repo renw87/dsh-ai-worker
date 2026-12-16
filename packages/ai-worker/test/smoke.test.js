@@ -274,3 +274,68 @@ test('ai_worker_steer sends a principle correction into the running task session
   const bad = await tool.execute({ taskId: id, principle: 'nope' }, { agent: { session: { header: { cwd: WS.path } } } })
   assert.equal(bad.ok, false)
 })
+
+const PLAN = 'STATUS: done\n计划已就绪\n```plan\n' + JSON.stringify({ clarify: [], goal: '导出全部行', suggestions: ['用流式写入'], subtasks: [
+  { key: 'api', title: '定义导出接口契约', description: '字段与错误码', type: 'design', acceptance: ['契约文档评审通过'], dependsOn: [] },
+  { key: 'be', title: '后端实现导出', description: '实现接口', type: 'development', stack: 'backend', acceptance: ['60k 行 fixture 全部导出'], dependsOn: ['api'] },
+  { key: 'fe', title: '前端导出按钮', description: '调用接口', type: 'development', stack: 'frontend', acceptance: ['点击后下载文件'], dependsOn: ['api'] },
+  { key: 'qa', title: '联调测试', description: '', type: 'test', acceptance: ['测试报告'], dependsOn: ['be', 'fe'] },
+] }) + '\n```'
+
+test('requirement: planning run by the lead → plan awaiting confirmation → confirm creates wired subtasks → roll-up', async () => {
+  const h = await boot()
+  const id = await makeIssue(h, { type: 'requirement', mode: 'single' })
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  assert.equal(run.botId, 'lead', 'planning is done by the lead bot')
+  assert.ok(h.pod._tasks.get(run.podTaskId).title.startsWith('[' + id + '] 规划'), 'planning task, not implementation')
+  h.pod.complete(run.podTaskId, PLAN); await h.team.runtime.tick()
+  let issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'in_review'); assert.ok(issue.comments.some((c) => c.text.includes('待确认') && c.text.includes('后端实现导出')))
+  assert.equal(h.store.state.plans[id].subtasks.length, 4)
+  const c = await h.call('team.confirmPlan', { workspaceId: WS.id, issueId: id })
+  assert.ok(c.ok && c.count === 4, c.message)
+  issue = await h.kanban.getIssue(WS.id, id); assert.equal(issue.status, 'in_progress')
+  const children = await h.kanban.listIssues(WS.id, (i) => i.parentId === id)
+  const byTitle = Object.fromEntries(children.map((ch) => [ch.title, ch]))
+  assert.equal(byTitle['定义导出接口契约'].status, 'todo', 'no dependencies → todo')
+  assert.equal(byTitle['后端实现导出'].status, 'backlog', 'has dependencies → backlog')
+  assert.deepEqual(byTitle['联调测试'].blockedBy.sort(), [byTitle['后端实现导出'].id, byTitle['前端导出按钮'].id].sort())
+  assert.ok(byTitle['前端导出按钮'].labels.includes('前端'))
+  // dependency done → child released to todo
+  await h.kanban.setStatus(WS.id, byTitle['定义导出接口契约'].id, 'done', { by: 'system' })
+  await h.team.runtime.tick()
+  // released to todo; the same tick may already claim it (in_progress) — it must no longer be backlog
+  assert.ok(['todo', 'in_progress'].includes((await h.kanban.getIssue(WS.id, byTitle['后端实现导出'].id)).status))
+  // all children done → parent done
+  for (const ch of children) await h.kanban.setStatus(WS.id, ch.id, 'done', { by: 'system' })
+  await h.team.runtime.tick()
+  issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'done'); assert.ok(issue.comments.some((x) => x.text.includes('需求完成')))
+})
+
+test('requirement: when the lead needs clarification the parent is blocked with the questions; replan re-queues it', async () => {
+  const h = await boot()
+  const id = await makeIssue(h, { type: 'requirement', mode: 'single' })
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  h.pod.complete(run.podTaskId, 'STATUS: done\n需要澄清\n```plan\n' + JSON.stringify({ clarify: ['目标用户是谁？'], goal: '', suggestions: [], subtasks: [] }) + '\n```')
+  await h.team.runtime.tick()
+  const issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'blocked'); assert.ok(issue.comments.some((c) => c.text.includes('目标用户是谁')))
+  const r = await h.call('team.replan', { workspaceId: WS.id, issueId: id })
+  assert.ok(r.ok); assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'todo')
+})
+
+test('briefs carry the team rules (AGENTS.md) and a failed run asks the lead for a retro', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  assert.ok(run.prompt.includes('团队守则'), 'team rules injected into the brief')
+  const posts = []
+  const origPost = h.pod.rooms.post; h.pod.rooms.post = (rid, m) => { posts.push(m); return origPost(rid, m) }
+  h.pod.complete(run.podTaskId, 'STATUS: failed\nTypeError: x is not a function', 'failed')
+  await h.team.runtime.tick()
+  assert.ok(posts.some((m) => m.body.includes('复盘请求') && m.body.includes('执行失败')), 'retro requested in the lead room')
+})

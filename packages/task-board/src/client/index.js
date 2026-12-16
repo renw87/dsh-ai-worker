@@ -1075,7 +1075,16 @@ function apply(ctx) {
       )
     }
 
-    function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, createIssue, closeAdd, addLabel }) {
+    // [ai-worker extension] talk to the AI Worker host (plan confirmation) from the board
+async function callWorker(method, args) {
+  try {
+    const res = await fetch(new URL('dsh-ai-worker', document.baseURI).toString(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method, args: args || null }) })
+    return await res.json()
+  } catch (e) { return { ok: false, message: String(e && e.message || e) } }
+}
+
+function AddIssueModalView({ showAdd, state, addStatus, setAddStatus, addPri, setAddPri, addLabels, setAddLabels, addDue, setAddDue, setAddTitle, setAddDesc, createIssue, closeAdd, addLabel }) {
+  const [asRequirement, setAsRequirement] = React.useState(false)
       const [newLabel, setNewLabel] = React.useState('')
       const titleRef = React.useRef(null)
       const descRef = React.useRef(null)
@@ -1087,7 +1096,7 @@ function apply(ctx) {
       const submit = () => {
         const title = titleRef.current ? titleRef.current.value : ''
         const desc = descRef.current ? descRef.current.value : ''
-        void createIssue(addStatus, title, desc, addPri, addLabels, addDue)
+        void createIssue(addStatus, title, desc, addPri, addLabels, addDue, { requirement: asRequirement })
       }
       React.useEffect(() => {
         if (showAdd && titleRef.current) { try { titleRef.current.focus() } catch (e) {} }
@@ -1121,6 +1130,11 @@ function apply(ctx) {
                 PRIORITIES.map(p => el('option', { key: p.key, value: p.key }, p.label)),
               ),
             ),
+  el('div', { className: 'kb-field', style: { flex: '1 1 100%', marginTop: 6 } },
+  el('label', { style: { display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer', fontWeight: 500 } },
+  el('input', { type: 'checkbox', checked: asRequirement, onChange: (e) => setAsRequirement(e.target.checked) }),
+  '作为一个「需求」交给主 bot 拆分成子任务（规划 → 确认 → 各岗位 Bot 执行）'),
+  ),
           ),
           el('div', { style: { marginTop: 12 } },
             el('h4', null, '标签'),
@@ -1601,10 +1615,10 @@ function apply(ctx) {
         if (store.selectedWsId === ws.id) { store.selectedWsId = null; setSelWs(null); setState(null) }
       }
 
-      const createIssue = async (status, title, desc, pri, labels, due) => {
+      const createIssue = async (status, title, desc, pri, labels, due, opts) => {
         if (!selWs) { setMsg('请先选择工作区'); return }
         if (!title.trim()) { setMsg('请填写标题'); return }
-        const r = await call('createIssue', { workspaceId: selWs.id, title, description: desc, priority: pri, labels: labels || [], dueDate: due || null })
+        const r = await call('createIssue', { workspaceId: selWs.id, title, description: desc, priority: pri, labels: labels || [], dueDate: due || null, ...(opts && opts.requirement ? { taskType: 'requirement', assigneeType: 'bot', labels: [...(labels || []), 'AI 任务'] } : {}) })
         if (r && r.ok) { setMsg(r.message); setShowAdd(false); setAddTitle(''); setAddDesc(''); setAddPri('none'); setAddLabels([]); setAddDue(''); void refresh() }
         else setMsg((r && r.message) || '创建失败')
       }
@@ -1803,6 +1817,10 @@ function apply(ctx) {
               el('span', { className: 'kb-chip2 kb-lbl' }, statusLabel(detail.status)),
               el('div', { className: 'kb-spacer' }),
               detail.archivedAt ? null : el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => { void act(() => call('archiveIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version, archived: true })); setDetailId(null) } }, '归档'),
+            // [ai-worker extension] requirement planning: confirm / replan
+            detail.taskType === 'requirement' && detail.status === 'in_review' ? el('button', { className: 'kb-btn kb-btn-primary', onClick: () => { void callWorker('team.confirmPlan', { workspaceId: selWs.id, issueId: detail.id }).then((r) => { setMsg((r && (r.message || ('已生成 ' + r.count + ' 个子任务'))) || '操作完成'); setDetailId(null); void refresh() }) } }, '确认计划') : null,
+            detail.taskType === 'requirement' && (detail.status === 'in_review' || detail.status === 'blocked') ? el('button', { className: 'kb-btn kb-btn-ghost', onClick: () => { void callWorker('team.replan', { workspaceId: selWs.id, issueId: detail.id }).then((r) => { setMsg((r && r.message) || '已重新规划'); setDetailId(null); void refresh() }) } }, '重新规划') : null,
+
             // [ai-worker extension] delete sits next to archive; refresh the list right after
             el('button', { className: 'kb-btn kb-btn-ghost', style: { color: 'var(--kb-danger)' }, onClick: () => { if (!window.confirm('确定删除议题「' + detail.title + '」？此操作不可恢复。')) return; void act(() => call('deleteIssue', { workspaceId: selWs.id, id: detail.id, version: detail.version })).then(() => { try { void refresh() } catch (e) {} }); setDetailId(null) } }, detail.archivedAt ? '永久删除' : '删除'),
               el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => setDetailId(null) }, '✕'),
