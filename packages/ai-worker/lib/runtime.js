@@ -111,8 +111,10 @@ export class TaskRuntime {
         if (b) memberIds.add(b.id)
       }
       // the lead bot (Super-Worker) is the group leader; announcements are posted in its name
-      const lead = this.pod.bots && this.pod.bots.lead ? this.pod.bots.lead() : null
-      const out = groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], leaderId: lead ? lead.id : undefined, topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
+      // dsh-bot: the lead bot never chairs a group; 研发负责人 leads the project room when present
+      const chair = this.registry.list(store).find((b) => b.name === '研发负责人' && b.botRole !== 'lead' && !b.archivedAt) || null
+      if (chair) memberIds.add(chair.id)
+      const out = groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], leaderId: chair ? chair.id : undefined, topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
       const roomId = out && out.ok ? (out.value && out.value.id) : null
       if (roomId) await store.mutate((s) => { if (s.plans[issue.id]) s.plans[issue.id].roomId = roomId }, false)
       return roomId
