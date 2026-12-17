@@ -30829,6 +30829,13 @@ function preparingEvent(key, state, running) {
 */
 var PodRuntime = class {
 	toolResultListeners = /* @__PURE__ */ new Set();
+	/** 宿主订阅工具结果观察（AI Worker 记录失败、成功时清零连续失败）。返回取消函数。 */
+	onToolResult(fn) {
+		this.toolResultListeners.add(fn);
+		return () => {
+			this.toolResultListeners.delete(fn);
+		};
+	}
 	bus;
 	audit;
 	settings;
@@ -31290,12 +31297,6 @@ var PodRuntime = class {
 			task: (taskId) => this.tasks.get(taskId),
 			setTaskWaiting: (task, waiting) => this.tasks.setWaiting(task, waiting),
 			/** 宿主订阅工具结果观察（AI Worker 记录失败、成功时清零连续失败）。返回取消函数。 */
-			onToolResult: (fn) => {
-				this.toolResultListeners.add(fn);
-				return () => {
-					this.toolResultListeners.delete(fn);
-				};
-			},
 			sendToTask: (task, text, quote) => isTicket(task) ? this.tasks.sendToTask(task, text, { kind: "user" }, quote).ok : false,
 			notify: (wait) => {
 				this.notifications.wait(wait);

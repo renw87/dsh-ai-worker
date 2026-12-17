@@ -123,6 +123,12 @@ export interface PodStatus {
 export class PodRuntime {
   private readonly toolResultListeners = new Set<(info: ToolResultInfo) => void>()
 
+  /** 宿主订阅工具结果观察（AI Worker 记录失败、成功时清零连续失败）。返回取消函数。 */
+  onToolResult(fn: (info: ToolResultInfo) => void): () => void {
+    this.toolResultListeners.add(fn)
+    return () => { this.toolResultListeners.delete(fn) }
+  }
+
   readonly bus: PodBus
   readonly audit: Auditor
   readonly settings: SettingsService
@@ -518,10 +524,6 @@ export class PodRuntime {
       task: (taskId) => this.tasks.get(taskId),
       setTaskWaiting: (task, waiting) => this.tasks.setWaiting(task, waiting),
       /** 宿主订阅工具结果观察（AI Worker 记录失败、成功时清零连续失败）。返回取消函数。 */
-  onToolResult: (fn: (info: ToolResultInfo) => void): (() => void) => {
-    this.toolResultListeners.add(fn)
-    return () => { this.toolResultListeners.delete(fn) }
-  },
   sendToTask: (task, text, quote) => (isTicket(task) ? this.tasks.sendToTask(task, text, { kind: 'user' }, quote).ok : false),
       notify: (wait) => {
         this.notifications.wait(wait)
