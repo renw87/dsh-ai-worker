@@ -1540,6 +1540,46 @@ export function apply(ctx) {
       },
     })
 
+    // CSV export (PATCHES.md P12): GET /dsh-task-board/export.csv?workspaceId=<id>
+    // Read-only: same store as the RPC channel, never writes the state file.
+    const CSV_HEADER = ['id', '标题', '状态', '类型', '负责人', '创建时间']
+    function csvQuote(value) {
+      const s = value == null ? '' : String(value)
+      return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+    }
+    ctx.webServer.register({
+      kind: 'exact',
+      path: '/dsh-task-board/export.csv',
+      handler: async (req, res) => {
+        res.setHeader('Cache-Control', 'no-store')
+        if (req.method !== 'GET') {
+          res.setHeader('Allow', 'GET')
+          res.setHeader('Content-Type', 'application/json')
+          res.writeHead(405)
+          res.end(JSON.stringify({ ok: false, message: 'method not allowed' }))
+          return
+        }
+        let workspaceId = ''
+        try { workspaceId = (new URL(req.url, 'http://localhost').searchParams.get('workspaceId') || '').trim() } catch (e) { workspaceId = '' }
+        const store = workspaceId ? await storeOf(workspaceId) : null
+        if (!store || !store.state) {
+          res.setHeader('Content-Type', 'application/json')
+          res.writeHead(400)
+          res.end(JSON.stringify({ ok: false, message: 'invalid workspaceId' }))
+          return
+        }
+        const rows = store.state.issues
+          .filter(i => !i.archivedAt)
+          .sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+          .map(i => [i.id, i.title, i.status, i.taskType || '', (typeof i.assignee === 'string' && i.assignee) || i.assigneeId || '', i.createdAt])
+        const lines = [CSV_HEADER, ...rows].map(r => r.map(csvQuote).join(','))
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8')
+        res.setHeader('Content-Disposition', 'attachment; filename="issues-' + workspaceId + '.csv"')
+        res.writeHead(200)
+        res.end(Buffer.from('\uFEFF' + lines.join('\r\n') + '\r\n', 'utf8'))
+      },
+    })
+
     // ---------------- dynamic tools (main agent) ----------------
     async function toolStore(exec) {
       try {
