@@ -41,6 +41,7 @@ export class TaskRuntime {
     this.log = log || console.log
     this.warn = warn || console.warn
     this.claiming = new Set()
+    this.processStartedAt = Date.now()
     this.ticking = false
     this.lastTickAt = null
   }
@@ -594,6 +595,16 @@ export class TaskRuntime {
           await this.kanban.setStatus(run.workspaceId, run.taskId, 'blocked', { by: 'system', comment: 'dsh-bot 看门狗已停止该任务（' + (podTask.note || '长时间没有汇报') + '）。已在原会话中保留现场：在 dsh-bot 的任务对话里点「重试」即从原会话继续，或在这里取消。' })
         }
         continue
+      }
+      // restart recovery: a run that was live before the process restarted comes back as 'stopped'
+      // (dsh-bot marks interrupted runs on startup). Resume it in the same session instead of cancelling.
+      if (podTask.status === 'stopped' && run.status === RUN_STATUS.RUNNING && !run.restartResumed && this.processStartedAt && podTask.endedAt && podTask.endedAt >= this.processStartedAt - 60_000) {
+        try {
+          this.pod.tasks.control(run.podTaskId, 'retry', 'ai-worker', '服务重启后继续执行')
+          await store.mutate((s) => { s.updateRun(run.id, { restartResumed: true, heartbeatAt: nowIso() }); s.addStep(run.id, '服务重启后恢复执行（原会话）', 'running', run.podTaskId); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.resumed', actorType: 'SYSTEM', payload: { podTaskId: run.podTaskId, reason: 'restart' } }) }, false)
+          void this.announce(store, run.taskId, '服务重启后已恢复「' + issue.title + '」的执行')
+          continue
+        } catch (e) { /* fall through to terminal handling */ }
       }
       if (isDelivered(podTask.status) || podTask.status === 'failed' || podTask.status === 'cancelled' || podTask.status === 'stopped') {
         const result = this.adapter.getResult(podTask)

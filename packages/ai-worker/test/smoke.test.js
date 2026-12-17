@@ -446,3 +446,22 @@ test('submitting a requirement from the workbench creates a kanban requirement (
   assert.equal(issue.taskType, 'requirement')
   assert.equal(h.pod._posted.filter((m) => m.body.includes('订单导出')).length, 0, 'no lead-room chatter; the board drives it')
 })
+
+test('a run interrupted by a service restart (pod task marked stopped) is resumed in the same session, not cancelled', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  // simulate: process restarted while the bot was working
+  h.team.runtime.processStartedAt = Date.now()
+  h.pod._tasks.get(run.podTaskId).status = 'stopped'; h.pod._tasks.get(run.podTaskId).endedAt = Date.now(); h.pod._tasks.get(run.podTaskId).endReason = 'stopped'
+  await h.team.runtime.tick()
+  assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'in_progress', 'not blocked/cancelled')
+  assert.equal(h.store.runsOf(id)[0].status, 'RUNNING')
+  assert.ok(h.pod.audit.some((a) => a.kind === 'task.retry' && a.subject === run.podTaskId), 'resumed the same pod task')
+  // a user stop (before this process started) is still a cancellation
+  const id2 = await makeIssue(h); await h.team.runtime.tick(); const r2 = h.store.runsOf(id2)[0]
+  h.pod._tasks.get(r2.podTaskId).status = 'stopped'; h.pod._tasks.get(r2.podTaskId).endedAt = Date.now() - 3_600_000
+  await h.team.runtime.tick()
+  assert.equal((await h.kanban.getIssue(WS.id, id2)).status, 'blocked')
+})
