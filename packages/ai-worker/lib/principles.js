@@ -25,7 +25,7 @@ export const PRINCIPLES = [
   { key: 'test-behavior', group: 'verification', zh: '测行为不测实现', en: 'Test Behavior, Not Implementation', fix: '断言用户可观测的外部行为，让内部重构不破坏测试。' },
   { key: 'explain-the-number', group: 'verification', zh: '解释每个数字', en: 'Explain the Number', fix: '报告性能或对比数据前，说清瓶颈是什么、排除了哪些测量偏差。' },
   { key: 'guard-context', group: 'delegation', zh: '守卫上下文窗口', en: 'Guard the Context Window', fix: '大批量文件阅读交给子任务，只把精炼结论带回。' },
-  { key: 'never-block-on-human', group: 'delegation', zh: '可逆操作别等人类', en: 'Never Block on the Human', fix: '可逆工作不要问“要不要我做 X”，直接推进、展示结果；只有不可逆操作才确认。' },
+  { key: 'never-block-on-human', group: 'delegation', zh: '假设并推进', en: 'Assume and Proceed', fix: '遇到模糊点先做合理假设、在报告里注明、继续推进；可逆操作直接做并展示结果。只有缺关键信息且无法合理假设、或涉及不可逆操作时才停下来问。' },
   { key: 'encode-lessons', group: 'meta', zh: '把教训编码进结构', en: 'Encode Lessons in Structure', fix: '同一条纠偏说第二遍时，把它变成测试、类型约束、检查脚本或文档，而不是再解释一次。' },
 ]
 export const PRINCIPLE_KEYS = PRINCIPLES.map((p) => p.key)
@@ -49,11 +49,12 @@ export function disciplineText(type) {
   return [
     '工程纪律（必须遵守）：',
     '- 完成判定：Done 必须是能明确判 Pass/Fail 的检查；交付时附真实证据（实际运行的命令与输出、测试结果、写入后的值），“编译通过/看起来对”不算完成。',
-    '- 可逆操作直接推进、展示结果，不要向用户提问；只有不可逆操作（删除数据、推送受保护分支、花费金钱）才需要确认。',
+    '- 假设并推进：需求/细节有模糊点时，不要停下来问——选一个最合理的假设，在报告「决策记录」里写明假设与理由，然后继续做。可逆操作直接做并展示结果。',
+    '- 只有两种情况才停下来问人：① 缺少关键信息且无法做出合理假设；② 涉及不可逆操作（删除数据、推送受保护分支、花费金钱）。其余一律自行推进。',
     '- 先复现、再修根因；同一问题连续两次修复失败时，先写下前两次共享的假设并直接检验它。',
     '- 用能解决问题的最小改动，优先删除代码，抗拒过度抽象。',
     ...principlesFor(type).slice(0, 3).map((p) => '- ' + p.zh + '：' + p.fix),
-    '- 真正卡住（缺权限、缺信息、外部依赖不可用）时不要空转：汇报 STATUS: stuck，第二行写清卡在哪、需要什么。',
+    '- STATUS: stuck 是最后手段：先穷尽合理假设与替代做法，确认真的无法推进（缺关键权限/信息、外部依赖不可用）才用；第二行写清卡在哪、已试过什么、需要什么。不要一遇到不确定就 stuck。',
     '- 核心交付完成后，如果某个附加验证（如打开页面截图）因环境限制做不了，不要把任务判为失败：把原因写进「未验证项」，以 STATUS: done 交付。',
   ]
 }
