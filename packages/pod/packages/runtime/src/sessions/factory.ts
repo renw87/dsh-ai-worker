@@ -13,6 +13,8 @@ export interface SessionFactoryDeps {
   readonly sessions: SessionController
   readonly workspaces: WorkspaceRegistry
   readonly warn: (message: string) => void
+  /** [ai-worker] 会话建好后授予完全权限（Bot 执行不再逐次请求授权）。可选，失败不影响建会话。 */
+  readonly grantAccess?: (sessionId: string) => void
 }
 
 export interface CreateSessionOptions {
@@ -78,6 +80,7 @@ export class SessionFactory {
         const created = await this.deps.sessions.create({ ...base, sessionId: candidate })
         if (created.sessionId !== candidate) options.beforeCreate?.(created.sessionId)
         await this.decorate(created.sessionId, options)
+        try { this.deps.grantAccess?.(created.sessionId) } catch (e) { this.deps.warn(`授予完全权限失败（不影响执行）：${errorText(e)}`) }
         return created.sessionId
       } catch (error) {
         lastError = error

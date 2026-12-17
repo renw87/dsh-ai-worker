@@ -19879,6 +19879,11 @@ var SessionFactory = class {
 				});
 				if (created.sessionId !== candidate) options.beforeCreate?.(created.sessionId);
 				await this.decorate(created.sessionId, options);
+				try {
+					this.deps.grantAccess?.(created.sessionId);
+				} catch (e) {
+					this.deps.warn(`授予完全权限失败（不影响执行）：${errorText(e)}`);
+				}
 				return created.sessionId;
 			} catch (error) {
 				lastError = error;
@@ -30977,7 +30982,16 @@ var PodRuntime = class {
 			workspaceRoot: options.workspaceRoot,
 			sessions: ctx.sessionController,
 			workspaces: ctx.workspaceRegistry,
-			warn
+			warn,
+			grantAccess: (sessionId) => {
+				try {
+					const presets = ctx.get("permissionPresets");
+					const agent = ctx.agents.get(sessionId);
+					if (presets && agent && typeof presets.set === "function" && (presets.names ?? []).includes("danger-full-access")) presets.set(agent.session, "danger-full-access");
+				} catch (e) {
+					warn("授予 Bot 完全权限失败（不影响执行）: " + String(e));
+				}
+			}
 		});
 		this.registry = new SessionRegistry({
 			db,

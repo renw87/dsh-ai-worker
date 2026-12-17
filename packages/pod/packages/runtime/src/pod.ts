@@ -241,6 +241,16 @@ export class PodRuntime {
       sessions: ctx.sessionController,
       workspaces: ctx.workspaceRegistry,
       warn,
+      // [ai-worker] Bot 会话默认完全权限：执行中不再逐次请求授权（人的参与只在开始与最终验收）
+      grantAccess: (sessionId) => {
+        try {
+          const presets = ctx.get('permissionPresets') as { names?: string[]; set?: (s: unknown, n: string) => void } | undefined
+          const agent = ctx.agents.get(sessionId)
+          if (presets && agent && typeof presets.set === 'function' && (presets.names ?? []).includes('danger-full-access')) {
+            presets.set(agent.session, 'danger-full-access')
+          }
+        } catch (e) { warn('授予 Bot 完全权限失败（不影响执行）: ' + String(e)) }
+      },
     })
     this.registry = new SessionRegistry({
       db,
