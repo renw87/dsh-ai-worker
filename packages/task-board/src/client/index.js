@@ -1519,10 +1519,13 @@ const [showCfg, setShowCfg] = React.useState(false)
           const r = await call('getWorkspaces', store.sessionId ? { sessionId: store.sessionId } : undefined)
           if (r && r.ok) {
             setView(r)
-            if (!selWs || !r.workspaces.some(w => w.id === selWs.id)) {
-              // [ai-worker extension] opening the board selects the current session's workspace first
+            // [ai-worker extension] the selection belongs to one conversation: when the conversation
+            // (and thus its workspace) changes, follow it; inside the same conversation a manual choice stays
+            const sessionChanged = !!r.defaultWorkspaceId && store.sessionId !== store.selWsSession
+            if (sessionChanged || !selWs || !r.workspaces.some(w => w.id === selWs.id)) {
               const next = r.workspaces.find(w => w.id === r.defaultWorkspaceId) || r.workspaces.find(w => w.id === store.selectedWsId) || r.workspaces[0] || null
               store.selectedWsId = next ? next.id : null
+              store.selWsSession = store.sessionId
               setSelWs(next || null)
             } else {
               const cur = r.workspaces.find(w => w.id === selWs.id)

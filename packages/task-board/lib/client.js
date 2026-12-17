@@ -1524,10 +1524,13 @@ window.__ModuleLoader__.load({
 		          const r = await call('getWorkspaces', store.sessionId ? { sessionId: store.sessionId } : undefined)
 		          if (r && r.ok) {
 		            setView(r)
-		            if (!selWs || !r.workspaces.some(w => w.id === selWs.id)) {
-		              // [ai-worker extension] opening the board selects the current session's workspace first
+		            // [ai-worker extension] the selection belongs to one conversation: when the conversation
+		            // (and thus its workspace) changes, follow it; inside the same conversation a manual choice stays
+		            const sessionChanged = !!r.defaultWorkspaceId && store.sessionId !== store.selWsSession
+		            if (sessionChanged || !selWs || !r.workspaces.some(w => w.id === selWs.id)) {
 		              const next = r.workspaces.find(w => w.id === r.defaultWorkspaceId) || r.workspaces.find(w => w.id === store.selectedWsId) || r.workspaces[0] || null
 		              store.selectedWsId = next ? next.id : null
+		              store.selWsSession = store.sessionId
 		              setSelWs(next || null)
 		            } else {
 		              const cur = r.workspaces.find(w => w.id === selWs.id)
@@ -2276,6 +2279,16 @@ window.__ModuleLoader__.load({
 		            ),
 		            el('button', { className: 'kb-btn kb-btn-ghost', disabled: !selWs, onClick: () => setShowCfg(true), title: 'AI Worker 执行设置：验收方式、并发、重试、开发门禁、返工上限' }, '⚙ 执行设置'),
 		            el('button', { className: 'kb-btn kb-btn-primary', disabled: !selWs, onClick: () => { setAddStatus('backlog'); setShowAdd(true) }, title: '新建 (C)' }, '＋ 新建需求'),
+		            // [ai-worker extension] 导出 CSV：下载当前工作区的未归档任务（宿主侧 GET dsh-task-board/export.csv）
+		            el('button', { className: 'kb-btn kb-btn-ghost', disabled: !selWs || !(state.issues || []).some(i => !i.archivedAt), title: selWs ? '导出当前工作区的未归档任务为 CSV' : '请先选择工作区', onClick: () => {
+		              if (!selWs) return
+		              const a = document.createElement('a')
+		              a.href = new URL('dsh-task-board/export.csv?workspaceId=' + encodeURIComponent(selWs.id), document.baseURI)
+		              a.download = ''
+		              document.body.appendChild(a)
+		              a.click()
+		              a.remove()
+		            } }, '导出 CSV'),
 		            el('button', { className: 'kb-btn kb-btn-ghost kb-btn-close', onClick: () => setOpen(false) }, '✕'),
 		          ),
 		          el('div', { className: 'kb-body' },
