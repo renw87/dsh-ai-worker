@@ -66,6 +66,23 @@ export function TaskDrawer({ issueId, workspaceId, onClose, onChanged }: Props) 
             {finished ? <button className="pw-btn" onClick={() => { setMode('rework'); setError('') }}>打回重做</button> : null}
           </div>
         ) : null}
+        {issue?.taskType === 'requirement' && data?.plan ? (
+          <div className="pw-plan">
+            <div className="pw-plan-head">
+              <b>计划</b>
+              {data.plan.clarify?.length ? <span className="pw-status pw-status-blocked">待澄清</span> : !data.plan.confirmedAt ? <span className="pw-status pw-status-in_review">待确认</span> : <span className="pw-status pw-status-done">已确认</span>}
+              <span style={{ flex: 1 }} />
+              {!data.plan.confirmedAt && issue.status === 'in_review' ? <button className="pw-btn pw-btn-primary" disabled={busy} onClick={async () => { setBusy(true); const out = await callWorker('confirmPlan', { workspaceId, issueId }); setBusy(false); setError(out.ok ? '' : out.message || '确认失败'); await refresh(); onChanged?.() }}>确认计划，生成子任务并建群</button> : null}
+              {!data.plan.confirmedAt || issue.status === 'blocked' ? <button className="pw-btn" disabled={busy} onClick={async () => { setBusy(true); const out = await callWorker('replan', { workspaceId, issueId }); setBusy(false); setError(out.ok ? '' : out.message || '操作失败'); await refresh(); onChanged?.() }}>重新规划</button> : null}
+            </div>
+            {data.plan.summary ? <p className="pw-desc">{data.plan.summary}</p> : null}
+            {data.plan.clarify?.length ? <div className="pw-error">需要你澄清：{data.plan.clarify.join('；')}（在评论里回答后把任务移回待执行）</div> : null}
+            <ol className="pw-list">
+              {(data.plan.subtasks || []).map((s: any, i: number) => <li key={i}>{s.title} <span className="pw-dim">[{s.type}{s.stack ? '/' + s.stack : ''}]{s.dependsOn?.length ? ' · 依赖 ' + s.dependsOn.join(',') : ''}</span></li>)}
+            </ol>
+            {data.children?.length ? <p className="pw-dim">已生成 {data.children.length} 个子任务，在「任务看板」中查看执行状态。</p> : null}
+          </div>
+        ) : null}
         <nav className="pw-tabs">
           {([['overview', '概览'], ['runs', '执行记录'], ['artifacts', '交付物']] as const).map(([k, label]) => (
             <button key={k} className={'pw-tab' + (tab === k ? ' pw-tab-active' : '')} onClick={() => setTab(k)}>{label}{k === 'runs' && runs.length ? ' ' + runs.length : k === 'artifacts' && artifacts.length ? ' ' + artifacts.length : ''}</button>

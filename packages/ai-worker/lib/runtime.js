@@ -162,6 +162,7 @@ export class TaskRuntime {
       const children = await this.kanban.listIssues(store.ws.id, (c) => c.parentId === p.id && !c.archivedAt)
       if (children.length && children.every((c) => c.status === 'done' || c.status === 'canceled')) {
         await this.kanban.setStatus(store.ws.id, p.id, 'done', { by: 'system', comment: '需求完成：全部子任务已完成（' + children.filter((c) => c.status === 'done').length + '/' + children.length + '）。' })
+        void this.announce(store, p.id, '需求「' + p.title + '」已完成：全部子任务交付（' + children.filter((c) => c.status === 'done').length + '/' + children.length + '）。')
       }
     }
   }

@@ -152,4 +152,7 @@ export const WORKBENCH_CSS = `
 .pod-app .pw-compact .kb-card-meta { display: none !important; }
 .pod-app .pw-compact .kb-card-title { font-size: 12px !important; }
 .pod-app .pw-compact .kb-col { padding: 6px !important; }
+.pod-app .pw-plan { margin: 10px 18px 0; padding: 10px 12px; border: 1px solid var(--pw-border); border-radius: var(--pw-radius); background: var(--pw-surface-soft); }
+.pod-app .pw-plan-head { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 6px; flex-wrap: wrap; }
+.pod-app .pw-plan .pw-list { margin: 6px 0 0; }
 `
