@@ -96,6 +96,41 @@ export class TaskRuntime {
     } catch (e) { return null }
   }
 
+  /** 项目群（每个需求一个）：成员 = 主 bot + 各子任务对应的岗位 Bot。返回群 id。 */
+  async ensureProjectRoom(store, issue, plan) {
+    try {
+      if (!this.pod || !this.pod.groups || typeof this.pod.groups.create !== 'function') return null
+      const existing = store.state.plans?.[issue.id]?.roomId
+      if (existing) return existing
+      const memberIds = new Set()
+      for (const t of (plan?.subtasks || [])) {
+        const type = t.type || 'general'
+        let b = this.registry.pickFor(type, store)
+        if (type === 'development' && t.stack) { const s = t.stack === 'frontend' ? '前端' : '后端'; b = this.registry.list(store).find((x) => x.name.includes(s) && x.botRole !== 'lead') || b }
+        if (b) memberIds.add(b.id)
+      }
+      const out = this.pod.groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
+      const roomId = out && out.ok ? (out.value && out.value.id) : null
+      if (roomId) await store.mutate((s) => { if (s.plans[issue.id]) s.plans[issue.id].roomId = roomId }, false)
+      return roomId
+    } catch (e) { return null }
+  }
+
+  /** 向需求的项目群播报（子任务通过 parentId 找到所属需求）。 */
+  async announce(store, issueId, text) {
+    try {
+      if (!this.pod || !this.pod.rooms) return false
+      const plans = store.state.plans || {}
+      let room = plans[issueId]?.roomId
+      if (!room) {
+        for (const p of Object.values(plans)) { if ((p.children || []).some((c) => c.issueId === issueId || c.id === issueId)) { room = p.roomId; break } }
+      }
+      if (!room) return false
+      this.pod.rooms.post(room, { author: 'ai-worker', kind: 'text', body: '[看板] ' + text })
+      return true
+    } catch (e) { return false }
+  }
+
   /** Human confirmed the plan: create the subtasks (with dependencies) and make the parent a container. */
   async confirmPlan(store, issueId) {
     const plan = store.state.plans?.[issueId]
@@ -104,6 +139,9 @@ export class TaskRuntime {
     if (!plan || !plan.subtasks.length) return { ok: false, message: '没有可执行的计划，请先重新规划' }
     const created = await materializePlan(this.kanban, store, issue, plan)
     await store.mutate((s) => { s.plans[issueId] = { ...plan, confirmedAt: nowIso(), children: created }; s.addEvent({ taskId: issueId, eventType: 'plan.confirmed', actorType: 'USER', payload: { count: created.length } }) }, false)
+    // 项目群：把参与的岗位 Bot 拉进一个群，执行过程在群里播报
+    const roomId = await this.ensureProjectRoom(store, issue, plan)
+    if (roomId) await this.announce(store, issueId, '计划已确认，共 ' + created.length + ' 个子任务：\n' + created.map((c) => '· ' + c.title + ' → ' + (c.assignee || this.registry.pickFor(c.taskType, store)?.name || '待分配')).join('\n') + '\n我会在群里同步每个子任务的开始、交付和受阻情况。')
     try { this.adapter.appendTeamRules?.(this.pod, '\n## 项目决策记录\n' + decisionEntry(issue, plan) + '\n') } catch (e) { /* best effort */ }
     await this.kanban.setStatus(store.ws.id, issueId, 'in_progress', { by: 'system', comment: '计划已确认，已生成 ' + created.length + ' 个子任务；子任务全部完成后本需求自动完成。' })
     return { ok: true, count: created.length, children: created }
@@ -203,6 +241,7 @@ export class TaskRuntime {
     const sent = this.pod.tasks.sendToTask(task, body, { kind: 'user' })
     if (!sent || sent.ok === false) return { ok: false, message: '发送纠偏失败' }
     await store.mutate((s) => s.addEvent({ taskId: issueId, runId: run.id, eventType: 'run.steered', actorType: 'USER', payload: { principle: p ? p.key : null, text: String(text || '').slice(0, 300) } }), false)
+    void this.announce(store, issueId, '对「' + (this.kanban && (await this.kanban.getIssue(store.ws.id, issueId))?.title || issueId) + '」进行了纠偏' + (p ? '（' + p.zh + '）' : '') + (text ? '：' + String(text).slice(0, 200) : ''))
     return { ok: true, message: '纠偏已送达正在执行的 Bot（原会话）' }
   }
 
@@ -215,6 +254,7 @@ export class TaskRuntime {
     const report = (store.artifactsOf(issue.id).at(-1) || {}).uri || null
     await store.mutate((s) => { s.addRework({ taskId: issue.id, reason, principle, fromRunId: last ? last.id : null, reportUri: report }) }, false)
     const out = await this.kanban.setStatus(store.ws.id, issue.id, 'todo', { by: 'user', resetRun: true, comment: '打回重做: ' + reason.slice(0, 200) + (report ? '（上次报告：' + report + '）' : '') })
+    void this.announce(store, issue.id, '「' + issue.title + '」被打回重做：' + reason.slice(0, 200) + '\n将在原会话里继续修改。')
     if (out.ok) void this.tick()
     return out
   }
@@ -423,6 +463,11 @@ export class TaskRuntime {
     if (isRequirement) { try { bot = this.adapter.leadProfile ? this.adapter.leadProfile(store) : this.registry.lead(store) } catch (e) { bot = null } }
     // the lead bot orchestrates; it must not be the executor when a role bot fits the task type
     if (!isRequirement && bot && bot.botRole === 'lead') { const roleBot = this.registry.pickFor(issue.taskType, store, { exclude }); if (roleBot && roleBot.id !== bot.id) bot = roleBot }
+    // 前端 / 后端 子任务交给对应岗位的 Bot（看板标签或计划里的 stack）
+    if (!isRequirement && !issue.assigneeId && (issue.taskType || 'general') === 'development') {
+      const stack = (issue.labels || []).includes('前端') ? '前端' : (issue.labels || []).includes('后端') ? '后端' : null
+      if (stack) { const specific = this.registry.list(store).find((b) => b.name.includes(stack) && b.botRole !== 'lead' && b.enabled !== false); if (specific) bot = specific }
+    }
     if (!bot || !bot.enabled) {
       await this.kanban.setStatus(store.ws.id, issue.id, 'blocked', { by: 'system', comment: exclude.length && !bot
         ? '没有可用的审核 Bot：被审任务的执行 Bot（' + exclude.join('、') + '）不能审核自己的工作，请指定另一位 Bot'
@@ -460,6 +505,7 @@ export class TaskRuntime {
           s.addEvent({ taskId: issue.id, runId: run.id, eventType: 'run.started', actorType: 'BOT', actorId: bot.id, payload: { podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch } })
         })
         this.log('ai-worker: ' + issue.id + ' → ' + bot.name + ' (pod ' + out.podTaskId + ')')
+        void this.announce(store, issue.id, '「' + issue.title + '」已交给 ' + bot.name + ' 开始执行（第 ' + run.attempt + ' 次）')
         return true
       } catch (e) {
         this.warn?.('ai-worker: 派发失败 ' + issue.id, e)
@@ -608,6 +654,9 @@ export class TaskRuntime {
     const head = firstLine(result.summary, 140)
     const ref = (await store.artifactsOf(issue.id)).at(-1)?.uri
     const withRef = (t) => t + (ref ? '（详见 ' + ref + '）' : '')
+    // 项目群播报：交付 / 失败 / 受阻
+    if (status === RUN_STATUS.SUCCEEDED) void this.announce(store, issue.id, '「' + issue.title + '」已交付（' + (run.botName || 'Bot') + '）：' + (head || '完成') + (ref ? '\n报告：' + ref : ''))
+    else void this.announce(store, issue.id, '「' + issue.title + '」' + (status === RUN_STATUS.FAILED ? '执行失败' : '已停止') + '：' + (outcome.error || head || '见执行记录'))
     let ref2 = null
     const withRef2 = (t) => t + (ref2 ? '（验收报告 ' + ref2 + '）' : '')
 

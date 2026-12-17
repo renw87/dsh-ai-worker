@@ -25587,6 +25587,7 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 		// src/client/views/work/TaskDrawer.tsx
 		/** 任务抽屉：概览（状态/验收/评论）、执行时间线、交付物，以及「纠偏」「打回重做」。 */
 		function TaskDrawer({ issueId, workspaceId, onClose, onChanged }) {
+			const app = useApp();
 			const [tab, setTab] = (0, react.useState)("overview");
 			const [data, setData] = (0, react.useState)(null);
 			const [error, setError] = (0, react.useState)("");
@@ -25692,6 +25693,17 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 								onClick: onClose,
 								children: "✕"
 							})]
+						}),
+						/* @__PURE__ */ (0, react_jsx_runtime.jsx)("div", {
+							className: "pw-drawer-actions",
+							children: data?.projectRoomId ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+								className: "pw-btn",
+								onClick: () => {
+									onClose();
+									app.openRoom(data.projectRoomId);
+								},
+								children: "打开项目群"
+							}) : null
 						}),
 						isBot && (running || finished) ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "pw-drawer-actions",

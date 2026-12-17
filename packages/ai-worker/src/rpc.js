@@ -184,7 +184,10 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       if (!store || !kanban) return { ok: false, message: '看板不可用' }
       const issue = await kanban.getIssue(store.ws.id, args.issueId)
       if (!issue) return { ok: false, message: '任务不存在' }
-      return { ok: true, issue, runs: store.runsOf(issue.id).reverse(), artifacts: store.artifactsOf(issue.id), events: store.state.events.filter((e) => e.taskId === issue.id).slice(-200).reverse() }
+      const plans = store.state.plans || {}
+      let projectRoomId = plans[issue.id]?.roomId || null
+      if (!projectRoomId && issue.parentId) projectRoomId = plans[issue.parentId]?.roomId || null
+      return { ok: true, issue, runs: store.runsOf(issue.id).reverse(), artifacts: store.artifactsOf(issue.id), events: store.state.events.filter((e) => e.taskId === issue.id).slice(-200).reverse(), projectRoomId }
     },
 
     'team.openBotTask': async (args) => {

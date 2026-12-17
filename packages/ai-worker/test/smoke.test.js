@@ -45,7 +45,7 @@ function fakePod() {
     { id: 'rev', name: '审核员小丙', title: '代码审核', role: 'member', capabilities: ['代码审核'], toolProfile: 'exec', archivedAt: null, card: {} },
     { id: 'tst', name: '测试员小丁', title: '测试工程师', role: 'member', capabilities: ['测试'], toolProfile: 'exec', archivedAt: null, card: {} },
   ]
-  const tasks = new Map(); const sessions = new Map(); let seq = 0
+  const tasks = new Map(); const sessions = new Map(); let seq = 0; const posted = []
   const audit = []
   const pod = {
     audit,
@@ -56,7 +56,8 @@ function fakePod() {
     registerTool: () => () => {},
     registerTemplate: () => () => {},
     teams: { list: () => [], fromTemplate: () => ({ ok: true, value: { id: 'team1' } }) },
-    rooms: { ensureLeadRoom: () => ({ id: 'room-lead' }), post: (roomId, m) => ({ id: 'msg-' + (++seq), roomId, ...m }) },
+    rooms: { ensureLeadRoom: () => ({ id: 'room-lead' }), post: (roomId, m) => { posted.push({ roomId, ...m }); return { id: 'msg-' + (++seq), roomId, ...m } } },
+    groups: { create: ({ name, memberIds }) => { const room = { id: 'room-p-' + (++seq), kind: 'task', title: name, memberIds }; return { ok: true, value: room } } },
     async createTask(input) {
       const id = 'task_' + (++seq)
       const task = { id, title: input.title, status: 'running', createdAt: Date.now(), updatedAt: Date.now(), endedAt: null, endReason: null, note: '', ownerBotId: input.bot, result: { summary: '', files: [], assumptions: [], unverified: [] } }
@@ -78,6 +79,7 @@ function fakePod() {
       },
       sendToTask: () => ({ ok: true }),
     },
+    _posted: posted,
     // test helpers
     complete(id, summary, status = 'done') { const t = tasks.get(id); t.status = status; t.updatedAt = Date.now(); t.result = { ...t.result, summary }; if (status === 'done') t.endedAt = Date.now() },
     waiting(id) { const t = tasks.get(id); t.status = 'waiting'; t.updatedAt = Date.now() },
@@ -399,4 +401,25 @@ test('rework (done): the issue goes back to todo, the same pod task/session is r
   assert.equal(h.store.runsOf(id).length, 2, 'history kept')
   assert.equal(sent.length, 1); assert.ok(sent[0].includes('打回重做') && sent[0].includes('没有处理空值'))
   assert.equal((await h.call('team.listRules', {})).rules.some((r) => r.includes('没有处理空值')), true, 'lesson saved as a team rule')
+})
+
+test('confirming a plan creates a project group with the participating bots and announces subtask progress in it', async () => {
+  const h = await boot()
+  // a plan with a backend + a test subtask
+  const id = (await h.call('team.createTask', { workspaceId: WS.id, title: '需求：订单导出', description: 'd', mode: 'single', type: 'requirement' })).issueId
+  await h.store.mutate((s) => { s.plans[id] = { summary: '导出订单', clarify: [], suggestions: [], subtasks: [{ key: 'a', title: '后端实现', type: 'development', stack: 'backend', acceptance: ['接口返回 CSV'], dependsOn: [] }, { key: 'b', title: '测试', type: 'test', acceptance: ['测试报告通过'], dependsOn: ['a'] }] } }, false)
+  const out = await h.call('team.confirmPlan', { workspaceId: WS.id, issueId: id })
+  assert.ok(out.ok, out.message)
+  const room = h.pod._posted[0]
+  assert.ok(room && room.roomId.startsWith('room-p-'), 'announcement went to the project room')
+  assert.equal(h.store.state.plans[id].roomId, room.roomId)
+  assert.ok(h.pod._posted.some((m) => m.body.includes('计划已确认')))
+  // dispatching a child announces who runs it
+  const child = h.store.state.plans[id].children[0]
+  await h.call('team.retryIssue', { workspaceId: WS.id, issueId: child.issueId || child.id })
+  await h.team.runtime.tick()
+  assert.ok(h.pod._posted.some((m) => m.body.includes('开始执行')), 'run start announced')
+  // detail carries the project room for the child
+  const d = await h.call('team.getTaskDetail', { workspaceId: WS.id, issueId: child.issueId || child.id })
+  assert.equal(d.projectRoomId, room.roomId)
 })

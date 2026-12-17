@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { callWorker, ISSUE_STATUS, RUN_STATUS, when, elapsed } from './api.ts'
+import { useApp } from '../../state/app.ts'
 
 type Props = { readonly issueId: string; readonly workspaceId: string; readonly onClose: () => void; readonly onChanged?: () => void }
 type Tab = 'overview' | 'runs' | 'artifacts'
 
 /** 任务抽屉：概览（状态/验收/评论）、执行时间线、交付物，以及「纠偏」「打回重做」。 */
 export function TaskDrawer({ issueId, workspaceId, onClose, onChanged }: Props) {
+  const app = useApp()
   const [tab, setTab] = useState<Tab>('overview')
   const [data, setData] = useState<any>(null)
   const [error, setError] = useState('')
@@ -55,6 +57,9 @@ export function TaskDrawer({ issueId, workspaceId, onClose, onChanged }: Props) 
           </div>
           <button className="pw-icon-btn" aria-label="关闭" onClick={onClose}>✕</button>
         </header>
+        <div className="pw-drawer-actions">
+          {data?.projectRoomId ? <button className="pw-btn" onClick={() => { onClose(); app.openRoom(data.projectRoomId) }}>打开项目群</button> : null}
+        </div>
         {isBot && (running || finished) ? (
           <div className="pw-drawer-actions">
             {running ? <button className="pw-btn" onClick={() => { setMode('steer'); setError('') }}>纠偏</button> : null}
