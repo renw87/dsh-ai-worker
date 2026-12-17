@@ -465,3 +465,16 @@ test('a run interrupted by a service restart (pod task marked stopped) is resume
   await h.team.runtime.tick()
   assert.equal((await h.kanban.getIssue(WS.id, id2)).status, 'blocked')
 })
+
+test('a human can accept a blocked bot task whose core work is done (manual acceptance)', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  await h.team.runtime.tick()
+  const run = h.store.runsOf(id)[0]
+  h.pod.complete(run.podTaskId, 'STATUS: stuck\n截图无法执行', 'failed'); await h.team.runtime.tick()
+  assert.equal((await h.kanban.getIssue(WS.id, id)).status, 'blocked')
+  const out = await h.call('team.acceptManually', { workspaceId: WS.id, issueId: id, note: '代码已提交，截图略' })
+  assert.ok(out.ok, out.message)
+  const issue = await h.kanban.getIssue(WS.id, id)
+  assert.equal(issue.status, 'done'); assert.ok(issue.comments.some((c) => c.text.includes('人工验收通过')))
+})

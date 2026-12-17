@@ -25707,21 +25707,40 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 						}),
 						isBot && (running || finished) ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "pw-drawer-actions",
-							children: [running ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								className: "pw-btn",
-								onClick: () => {
-									setMode("steer");
-									setError("");
-								},
-								children: "纠偏"
-							}) : null, finished ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
-								className: "pw-btn",
-								onClick: () => {
-									setMode("rework");
-									setError("");
-								},
-								children: "打回重做"
-							}) : null]
+							children: [
+								running ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+									className: "pw-btn",
+									onClick: () => {
+										setMode("steer");
+										setError("");
+									},
+									children: "纠偏"
+								}) : null,
+								finished ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+									className: "pw-btn",
+									onClick: () => {
+										setMode("rework");
+										setError("");
+									},
+									children: "打回重做"
+								}) : null,
+								issue?.status === "blocked" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+									className: "pw-btn",
+									title: "核心交付已完成、仅附加验证无法执行时，由你判定完成",
+									onClick: async () => {
+										if (!window.confirm("人工验收通过？未完成的验证项将被视为已接受。")) return;
+										const out = await callWorker("acceptManually", {
+											workspaceId,
+											issueId,
+											note: "人工验收通过"
+										});
+										setError(out.ok ? "" : out.message || "操作失败");
+										await refresh();
+										onChanged?.();
+									},
+									children: "人工验收通过"
+								}) : null
+							]
 						}) : null,
 						issue?.taskType === "requirement" && data?.plan ? /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("div", {
 							className: "pw-plan",

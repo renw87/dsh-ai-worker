@@ -142,6 +142,13 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       return out
     },
 
+    'team.acceptManually': async (args) => {
+      const store = await storeOf(args && args.workspaceId)
+      if (!store || !kanban) return { ok: false, message: '看板不可用' }
+      const issue = await kanban.getIssue(store.ws.id, args.issueId)
+      if (!issue) return { ok: false, message: '任务不存在' }
+      return runtime.acceptManually(store, issue, args.note || '')
+    },
     'team.steer': async (args) => {
       const store = await storeOf(args && args.workspaceId)
       if (!store) return { ok: false, message: '工作区不可用' }

@@ -283,6 +283,16 @@ export class TaskRuntime {
     return { ok: true, message: '纠偏已送达正在执行的 Bot（原会话）' }
   }
 
+  /** 人工验收通过：核心交付已完成、仅附加验证无法执行时，由人直接判定完成（停止残留执行，记录说明）。 */
+  async acceptManually(store, issue, note = '') {
+    if (issue.status === 'done') return { ok: true, message: '已完成' }
+    if (issue.status === 'in_progress') await this.cancelRun(store, issue.id, '人工验收通过')
+    const comment = '人工验收通过' + (note ? '：' + String(note).slice(0, 300) : '') + (issue.status === 'blocked' ? '（任务原处于受阻；未完成的验证项视为已接受）' : '')
+    const out = await this.kanban.setStatus(store.ws.id, issue.id, 'done', { by: 'user', resetRun: true, comment })
+    if (out.ok) { void this.announce(store, issue.id, '「' + issue.title + '」已由人工验收通过' + (note ? '：' + String(note).slice(0, 120) : '')); void this.tick() }
+    return out
+  }
+
   /** 打回重做（已完成/受阻）：记录说明，任务回到待执行；派发时复用原会话并带上说明。 */
   async rework(store, issue, { reason = '', principle = null } = {}) {
     reason = String(reason || '').trim()
