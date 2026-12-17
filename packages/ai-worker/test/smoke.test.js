@@ -51,6 +51,7 @@ function fakePod() {
     audit,
     workspaceRoot: '/tmp/pod-smoke-' + process.pid, // writable so team rules can be written in tests
     bots: { active: () => bots, get: (id) => bots.find((b) => b.id === id), resolve: (x) => bots.find((b) => b.id === x || b.name === x), lead: () => bots[0] },
+    leadId: 'lead',
     settings: { get: () => ({ paused: false }) },
     registry: { forTask: (taskId) => [...sessions.values()].filter((s) => s.taskId === taskId) },
     registerTool: () => () => {},
@@ -413,6 +414,7 @@ test('confirming a plan creates a project group with the participating bots and 
   assert.ok(room && room.roomId.startsWith('room-p-'), 'announcement went to the project room')
   assert.equal(h.store.state.plans[id].roomId, room.roomId)
   assert.ok(h.pod._posted.some((m) => m.body.includes('计划已确认')))
+  assert.ok(h.pod._posted.every((m) => m.author === 'lead'), 'announcements are posted as the lead bot, not as an unknown author')
   // dispatching a child announces who runs it
   const child = h.store.state.plans[id].children[0]
   await h.call('team.retryIssue', { workspaceId: WS.id, issueId: child.issueId || child.id })

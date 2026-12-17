@@ -110,7 +110,9 @@ export class TaskRuntime {
         if (type === 'development' && t.stack) { const s = t.stack === 'frontend' ? '前端' : '后端'; b = this.registry.list(store).find((x) => x.name.includes(s) && x.botRole !== 'lead') || b }
         if (b) memberIds.add(b.id)
       }
-      const out = groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
+      // the lead bot (Super-Worker) is the group leader; announcements are posted in its name
+      const lead = this.pod.bots && this.pod.bots.lead ? this.pod.bots.lead() : null
+      const out = groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], leaderId: lead ? lead.id : undefined, topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
       const roomId = out && out.ok ? (out.value && out.value.id) : null
       if (roomId) await store.mutate((s) => { if (s.plans[issue.id]) s.plans[issue.id].roomId = roomId }, false)
       return roomId
@@ -127,7 +129,9 @@ export class TaskRuntime {
         for (const p of Object.values(plans)) { if ((p.children || []).some((c) => c.issueId === issueId || c.id === issueId)) { room = p.roomId; break } }
       }
       if (!room) return false
-      this.pod.rooms.post(room, { author: 'ai-worker', kind: 'text', body: '[看板] ' + text })
+      // post as the lead bot so the chat renders a real avatar (an unknown author shows up as a "deleted bot")
+      const lead = this.pod.bots && this.pod.bots.lead ? this.pod.bots.lead() : null
+      this.pod.rooms.post(room, { author: lead ? lead.id : 'ai-worker', kind: 'text', body: '[看板] ' + text, data: { source: 'ai-worker' } })
       return true
     } catch (e) { return false }
   }
