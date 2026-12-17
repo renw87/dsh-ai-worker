@@ -276,7 +276,7 @@ export class TaskRuntime {
     const p = principle ? principleByKey(principle) : null
     if (principle && !p) return { ok: false, message: '未知原则：' + principle }
     const body = '[工程纠偏 · ' + (p ? p.zh + ' / ' + p.en : '人工纠偏') + '] ' + (p ? p.fix : '') + (text ? '\n本次任务的具体要求：' + text : '') + '\n请按此调整当前做法，并在汇报里说明这条纠偏改变了哪个决定。'
-    const sent = this.pod.tasks.sendToTask(task, body, { kind: 'user' })
+    const sent = this.pod.tasks.sendToTask(task, body, { kind: 'user' }, body)
     if (!sent || sent.ok === false) return { ok: false, message: '发送纠偏失败' }
     await store.mutate((s) => s.addEvent({ taskId: issueId, runId: run.id, eventType: 'run.steered', actorType: 'USER', payload: { principle: p ? p.key : null, text: String(text || '').slice(0, 300) } }), false)
     void this.announce(store, issueId, '对「' + (this.kanban && (await this.kanban.getIssue(store.ws.id, issueId))?.title || issueId) + '」进行了纠偏' + (p ? '（' + p.zh + '）' : '') + (text ? '：' + String(text).slice(0, 200) : ''))
@@ -315,7 +315,7 @@ export class TaskRuntime {
     if (!run || !this.pod || !this.pod.tasks) return { delivered: false }
     const task = this.pod.tasks.get(run.podTaskId)
     if (!task || task.endedAt) return { delivered: false }
-    const sent = this.pod.tasks.sendToTask(task, '[看板评论 · ' + issueId + '] ' + text, { kind: 'user' })
+    const sent = this.pod.tasks.sendToTask(task, '[看板评论 · ' + issueId + '] ' + text, { kind: 'user' }, '[看板评论 · ' + issueId + '] ' + text)
     if (!sent || sent.ok === false) return { delivered: false }
     await store.mutate((s) => s.addEvent({ taskId: issueId, runId: run.id, eventType: 'run.user_comment', actorType: 'USER', payload: { text: String(text).slice(0, 200) } }), false)
     return { delivered: true }
@@ -350,11 +350,11 @@ export class TaskRuntime {
       // original ones on its task, so an edited criteria list must travel with the re-run
       try {
         const criteria = (issue.acceptanceCriteria || []).map((c) => '- ' + c).join('\n')
-        this.pod.tasks.sendToTask(last, '[继续执行 · ' + issue.id + '] 本次执行以下面的验收标准为准（看板当前版本）：\n' + (criteria || '- 按任务说明完成并提交报告') + '\n验证以构建/测试等可自动判定的方式为准；附加验证无法执行时写入「未验证项」并正常交付。', { kind: 'user' })
+        this.pod.tasks.sendToTask(last, '[继续执行 · ' + issue.id + '] 本次执行以下面的验收标准为准（看板当前版本）：\n' + (criteria || '- 按任务说明完成并提交报告') + '\n验证以构建/测试等可自动判定的方式为准；附加验证无法执行时写入「未验证项」并正常交付。', { kind: 'user' }, '[继续执行 · ' + issue.id + '] 本次执行以下面的验收标准为准（看板当前版本）：\n' + (criteria || '- 按任务说明完成并提交报告') + '\n验证以构建/测试等可自动判定的方式为准；附加验证无法执行时写入「未验证项」并正常交付。')
       } catch (e) { /* best effort */ }
       // tell the bot (in its own session) why it is being asked to redo the work
       if (rework) {
-        try { this.pod.tasks.sendToTask(last, '[打回重做 · ' + issue.id + '] 上次交付不符合要求，请在原上下文基础上修正，不要从头重做。\n上次的问题：' + rework.reason + (rework.reportUri ? '\n上次报告：' + rework.reportUri : '') + (rework.principle ? '\n参考原则：' + (principleByKey(rework.principle)?.fix || rework.principle) : ''), { kind: 'user' }) } catch (e) { /* best effort */ }
+        try { this.pod.tasks.sendToTask(last, '[打回重做 · ' + issue.id + '] 上次交付不符合要求，请在原上下文基础上修正，不要从头重做。\n上次的问题：' + rework.reason + (rework.reportUri ? '\n上次报告：' + rework.reportUri : '') + (rework.principle ? '\n参考原则：' + (principleByKey(rework.principle)?.fix || rework.principle) : ''), { kind: 'user' }, '[打回重做 · ' + issue.id + '] 上次交付不符合要求，请在原上下文基础上修正，不要从头重做。\n上次的问题：' + rework.reason + (rework.reportUri ? '\n上次报告：' + rework.reportUri : '') + (rework.principle ? '\n参考原则：' + (principleByKey(rework.principle)?.fix || rework.principle) : '')) } catch (e) { /* best effort */ }
       }
       await store.mutate((s) => {
         if (rework) s.consumeRework(rework.id)
