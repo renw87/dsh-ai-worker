@@ -56,8 +56,7 @@ function fakePod() {
     registerTool: () => () => {},
     registerTemplate: () => () => {},
     teams: { list: () => [], fromTemplate: () => ({ ok: true, value: { id: 'team1' } }) },
-    rooms: { ensureLeadRoom: () => ({ id: 'room-lead' }), post: (roomId, m) => { posted.push({ roomId, ...m }); return { id: 'msg-' + (++seq), roomId, ...m } } },
-    groups: { create: ({ name, memberIds }) => { const room = { id: 'room-p-' + (++seq), kind: 'task', title: name, memberIds }; return { ok: true, value: room } } },
+    rooms: { ensureLeadRoom: () => ({ id: 'room-lead' }), groups: { create: ({ name, memberIds }) => { const room = { id: 'room-p-' + (++seq), kind: 'task', title: name, memberIds }; return { ok: true, value: room } } }, post: (roomId, m) => { posted.push({ roomId, ...m }); return { id: 'msg-' + (++seq), roomId, ...m } } },
     async createTask(input) {
       const id = 'task_' + (++seq)
       const task = { id, title: input.title, status: 'running', createdAt: Date.now(), updatedAt: Date.now(), endedAt: null, endReason: null, note: '', ownerBotId: input.bot, result: { summary: '', files: [], assumptions: [], unverified: [] } }

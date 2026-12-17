@@ -99,7 +99,8 @@ export class TaskRuntime {
   /** 项目群（每个需求一个）：成员 = 主 bot + 各子任务对应的岗位 Bot。返回群 id。 */
   async ensureProjectRoom(store, issue, plan) {
     try {
-      if (!this.pod || !this.pod.groups || typeof this.pod.groups.create !== 'function') return null
+      const groups = this.pod && this.pod.rooms && this.pod.rooms.groups
+      if (!groups || typeof groups.create !== 'function') return null
       const existing = store.state.plans?.[issue.id]?.roomId
       if (existing) return existing
       const memberIds = new Set()
@@ -109,7 +110,7 @@ export class TaskRuntime {
         if (type === 'development' && t.stack) { const s = t.stack === 'frontend' ? '前端' : '后端'; b = this.registry.list(store).find((x) => x.name.includes(s) && x.botRole !== 'lead') || b }
         if (b) memberIds.add(b.id)
       }
-      const out = this.pod.groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
+      const out = groups.create({ name: '需求：' + String(issue.title).slice(0, 40), memberIds: [...memberIds], topic: '看板需求 ' + issue.id + ' · ' + (plan?.summary || '').slice(0, 60) }, 'ai-worker')
       const roomId = out && out.ok ? (out.value && out.value.id) : null
       if (roomId) await store.mutate((s) => { if (s.plans[issue.id]) s.plans[issue.id].roomId = roomId }, false)
       return roomId
