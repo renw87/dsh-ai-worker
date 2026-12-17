@@ -77,6 +77,7 @@ export function apply(ctx, rawConfig) {
   // ---- bind to kanban executor hook + dsh-bot extra tool (idempotent, retried until both exist) ----
   let boundKanban = false
   let unbindTemplate = null
+  let unbindToolFailures = null
   let devTeamEnsured = false
   function bindServices() {
     if (!boundKanban && live(ctx, 'kanban')) {
@@ -90,6 +91,8 @@ export function apply(ctx, rawConfig) {
       } catch (e) { warn('bind kanban failed', e) }
     }
     if (!unbindTemplate && live(ctx, 'pod')) { unbindTemplate = registerDevTeamTemplate(pod, warn) }
+    // 终端/工具失败只做观察记录
+    if (!unbindToolFailures && typeof pod.onToolResult === 'function') { unbindToolFailures = pod.onToolResult((info) => void runtime.onToolResult(info)) }
     // make the built-in bots + team group visible in the sidebar (created once)
     if (!devTeamEnsured && live(ctx, 'pod') && pod.teams && typeof pod.teams.fromTemplate === 'function') {
       const out = ensureDevTeam(pod)
@@ -99,7 +102,7 @@ export function apply(ctx, rawConfig) {
     }
   }
   bindServices()
-  ctx.effect(() => () => { try { unbindTemplate?.() } catch (e) {} }, 'ai-worker: team template')
+  ctx.effect(() => () => { try { unbindTemplate?.(); unbindToolFailures?.() } catch (e) {} }, 'ai-worker: team template')
 
   // ---- scheduler ----
   const intervalMs = Math.max(3, Number(config.schedulerIntervalSec) || 10) * 1000

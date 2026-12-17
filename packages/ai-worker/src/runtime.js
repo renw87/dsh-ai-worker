@@ -238,6 +238,33 @@ export class TaskRuntime {
     return { ok: true, round, max: cfg.maxReworks, reworkTitle, rereviewTitle }
   }
 
+  /** 工具结果观察：终端命令失败记入执行记录并累计“连续失败”，成功即清零。只做观察，不改变任务状态。 */
+  async onToolResult(info) {
+    try {
+      if (!info || !info.taskId) return
+      for (const store of this.stores.all()) {
+        if (!store.state) continue
+        const run = store.activeRuns().find((r) => r.podTaskId === info.taskId)
+        if (!run) continue
+        const isShell = info.name === 'bash' || info.name === 'shell'
+        if (info.ok) {
+          if (!isShell || !run.consecutiveFails) return
+          await store.mutate((s) => { s.updateRun(run.id, { consecutiveFails: 0 }); s.addStep(run.id, '终端命令成功，连续失败计数已清零', 'done') }, false)
+          return
+        }
+        const n = (run.consecutiveFails || 0) + 1
+        const label = (isShell ? '终端命令失败' : '工具调用失败') + '（观察，不影响任务' + (n > 1 ? '，连续 ' + n + ' 次' : '') + '）'
+        const detail = (info.command ? String(info.command).slice(0, 120) + ' -> ' : '') + String(info.detail || '').slice(0, 160)
+        await store.mutate((s) => {
+          s.updateRun(run.id, { consecutiveFails: n })
+          s.addStep(run.id, label, 'failed', detail)
+          s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'tool.failed', actorType: 'SYSTEM', payload: { tool: info.name, command: info.command ? String(info.command).slice(0, 200) : null, detail: String(info.detail || '').slice(0, 200), consecutive: n } })
+        }, false)
+        if (n === 3) void this.announce(store, run.taskId, '「' + (await this.kanban.getIssue(store.ws.id, run.taskId))?.title + '」的终端命令已连续失败 3 次，请留意是否在原地打转（任务未判失败）。')
+        return
+      }
+    } catch (e) { /* observation only */ }
+  }
   /** 纠偏（执行中）：把一句要求（可带一条工程原则）发到正在执行的 Bot 会话。 */
   async steer(store, issueId, { principle = null, text = '' } = {}) {
     if (!store || !store.state) return { ok: false, message: '工作区不可用' }

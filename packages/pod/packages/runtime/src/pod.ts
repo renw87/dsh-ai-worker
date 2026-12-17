@@ -87,6 +87,7 @@ function preparingEvent(key: string, state: PreparingState, running: boolean): P
   return { type: 'activity', sessionId: key, taskId: null, roomId: state.roomId, botId: state.botId, running, label: state.label, progress: state.progress ?? null }
 }
 
+export interface ToolResultInfo { readonly sessionId: string; readonly botId: string; readonly taskId: string | null; readonly name: string; readonly command: string | null; readonly ok: boolean; readonly detail: string }
 export interface PodRuntimeOptions {
   readonly ctx: HostContext
   readonly db: DatabaseSync
@@ -120,6 +121,8 @@ export interface PodStatus {
  * 服务之间只通过这里拿到彼此；互相引用的回调都是箭头函数，构造完成之后才会被调用。
  */
 export class PodRuntime {
+  private readonly toolResultListeners = new Set<(info: ToolResultInfo) => void>()
+
   readonly bus: PodBus
   readonly audit: Auditor
   readonly settings: SettingsService
@@ -514,7 +517,12 @@ export class PodRuntime {
       now,
       task: (taskId) => this.tasks.get(taskId),
       setTaskWaiting: (task, waiting) => this.tasks.setWaiting(task, waiting),
-      sendToTask: (task, text, quote) => (isTicket(task) ? this.tasks.sendToTask(task, text, { kind: 'user' }, quote).ok : false),
+      /** 宿主订阅工具结果观察（AI Worker 记录失败、成功时清零连续失败）。返回取消函数。 */
+  onToolResult: (fn: (info: ToolResultInfo) => void): (() => void) => {
+    this.toolResultListeners.add(fn)
+    return () => { this.toolResultListeners.delete(fn) }
+  },
+  sendToTask: (task, text, quote) => (isTicket(task) ? this.tasks.sendToTask(task, text, { kind: 'user' }, quote).ok : false),
       notify: (wait) => {
         this.notifications.wait(wait)
         this.evolutionKit.feedback.onWait(wait)
@@ -566,6 +574,11 @@ export class PodRuntime {
         onToolCall: (session, name, action, args) => {
           this.audit.record('tool.call', session.botId, session.id, { name, action })
           this.watchdog.onToolCall(session, name, args)
+        },
+        onToolResult: (session, result) => {
+          // 工具结果只做观察记录，不影响任务成败；成功结果也会通知宿主（用于清零连续失败计数）
+          if (!result.ok) this.audit.record('tool.fail', session.botId, session.id, { name: result.name, command: result.command ?? null, detail: result.detail })
+          for (const fn of this.toolResultListeners) { try { fn({ sessionId: session.id, botId: session.botId, taskId: session.taskId ?? null, ...result }) } catch (e) { /* listener must not break the session */ } }
         },
         onUsage: (session, usage) => this.meter.recordAgent(session, usage),
         onRunEnd: (session, run) => {

@@ -16216,6 +16216,7 @@ var SessionObserver = class {
 	streams = /* @__PURE__ */ new Map();
 	/** 思考流的最后一段，和等着更新进度的定时器。 */
 	thoughts = /* @__PURE__ */ new Map();
+	toolCalls = /* @__PURE__ */ new Map();
 	thoughtTimers = /* @__PURE__ */ new Map();
 	queue = [];
 	/** 这一轮已经跑完的会话：再动起来时先换一份空白的进度。 */
@@ -16344,8 +16345,9 @@ var SessionObserver = class {
 				const action = describeToolCall(name, args);
 				if (TAINTING_TOOLS.has(name) || name.startsWith("browser_")) this.registry.markTainted(session.id);
 				const actions = [...this.current(session).actions, action].slice(-5);
+				const id = typeof data.callId === "string" ? data.callId : `${at}`;
 				const step = {
-					id: typeof data.callId === "string" ? data.callId : `${at}`,
+					id,
 					label: action,
 					command: commandOf(name, args) ?? null,
 					sig: fnv1a(`${name}:${args}`),
@@ -16361,6 +16363,10 @@ var SessionObserver = class {
 					current: action,
 					progress
 				});
+				this.toolCalls.set(session.id + ":" + id, {
+					name,
+					command: step.command
+				});
 				this.hooks.onToolCall(session, name, action, args);
 				if (progress.calls === 8 && progress.plan.length === 0 && plans(session)) this.hooks.onPlanMissing?.(session);
 				return;
@@ -16368,6 +16374,14 @@ var SessionObserver = class {
 			case "tool/result": {
 				const message = record$1(data.message);
 				const id = typeof message.toolCallId === "string" ? message.toolCallId : "";
+				const call = this.toolCalls.get(session.id + ":" + id);
+				this.toolCalls.delete(session.id + ":" + id);
+				if (call && this.hooks.onToolResult) this.hooks.onToolResult(session, {
+					name: call.name,
+					command: call.command,
+					ok: !failed(message),
+					detail: textOf(message.content).slice(0, 200)
+				});
 				const progress = this.current(session).progress;
 				this.update(session, {
 					current: null,
@@ -30814,6 +30828,7 @@ function preparingEvent(key, state, running) {
 * 服务之间只通过这里拿到彼此；互相引用的回调都是箭头函数，构造完成之后才会被调用。
 */
 var PodRuntime = class {
+	toolResultListeners = /* @__PURE__ */ new Set();
 	bus;
 	audit;
 	settings;
@@ -31274,6 +31289,13 @@ var PodRuntime = class {
 			now,
 			task: (taskId) => this.tasks.get(taskId),
 			setTaskWaiting: (task, waiting) => this.tasks.setWaiting(task, waiting),
+			/** 宿主订阅工具结果观察（AI Worker 记录失败、成功时清零连续失败）。返回取消函数。 */
+			onToolResult: (fn) => {
+				this.toolResultListeners.add(fn);
+				return () => {
+					this.toolResultListeners.delete(fn);
+				};
+			},
 			sendToTask: (task, text, quote) => isTicket(task) ? this.tasks.sendToTask(task, text, { kind: "user" }, quote).ok : false,
 			notify: (wait) => {
 				this.notifications.wait(wait);
@@ -31347,6 +31369,21 @@ var PodRuntime = class {
 					action
 				});
 				this.watchdog.onToolCall(session, name, args);
+			},
+			onToolResult: (session, result) => {
+				if (!result.ok) this.audit.record("tool.fail", session.botId, session.id, {
+					name: result.name,
+					command: result.command ?? null,
+					detail: result.detail
+				});
+				for (const fn of this.toolResultListeners) try {
+					fn({
+						sessionId: session.id,
+						botId: session.botId,
+						taskId: session.taskId ?? null,
+						...result
+					});
+				} catch (e) {}
 			},
 			onUsage: (session, usage) => this.meter.recordAgent(session, usage),
 			onRunEnd: (session, run) => {

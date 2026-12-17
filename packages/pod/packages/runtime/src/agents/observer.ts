@@ -56,6 +56,8 @@ export interface ObserverHooks {
   /** 这一轮出错结束了（多半是模型服务的错，dsh 自己的重试也没救回来）：在 onTurnEnd 之前调。 */
   readonly onTurnError?: (session: PodSession, failure: TurnFailure) => void
   readonly onToolCall: (session: PodSession, name: string, action: string, args: string) => void
+  /** 工具返回了（含失败：isError / {"ok":false} / [exit code: N]）。供宿主记录观察，不参与任务成败判定。 */
+  readonly onToolResult?: (session: PodSession, result: { readonly name: string; readonly command: string | null; readonly ok: boolean; readonly detail: string }) => void
   readonly onUsage: (session: PodSession, usage: UsageReport) => void
   readonly onStream: (session: PodSession, text: string, done: boolean) => void
   readonly onActivity: (session: PodSession, activity: TaskActivity) => void
@@ -122,6 +124,7 @@ export class SessionObserver {
   private readonly streams = new Map<string, StreamState>()
   /** 思考流的最后一段，和等着更新进度的定时器。 */
   private readonly thoughts = new Map<string, string>()
+  private readonly toolCalls = new Map<string, { name: string; command: string | null }>()
   private readonly thoughtTimers = new Map<string, ReturnType<typeof setTimeout>>()
   private readonly queue: (() => void)[] = []
   /** 这一轮已经跑完的会话：再动起来时先换一份空白的进度。 */
@@ -261,6 +264,7 @@ export class SessionObserver {
         const progress = plan === undefined ? withCall(this.progressOf(session, at), step) : withPlan(this.progressOf(session, at), plan, at)
         this.thoughts.delete(session.id)
         this.update(session, { actions, current: action, progress })
+        this.toolCalls.set(session.id + ':' + id, { name, command: step.command })
         this.hooks.onToolCall(session, name, action, args)
         if (progress.calls === PLAN_NUDGE_CALLS && progress.plan.length === 0 && plans(session)) this.hooks.onPlanMissing?.(session)
         return
@@ -268,6 +272,9 @@ export class SessionObserver {
       case 'tool/result': {
         const message = record(data.message)
         const id = typeof message.toolCallId === 'string' ? message.toolCallId : ''
+        const call = this.toolCalls.get(session.id + ':' + id)
+        this.toolCalls.delete(session.id + ':' + id)
+        if (call && this.hooks.onToolResult) this.hooks.onToolResult(session, { name: call.name, command: call.command, ok: !failed(message), detail: textOf(message.content).slice(0, 200) })
         const progress = this.current(session).progress
         this.update(session, { current: null, ...(progress === null ? {} : { progress: withResult(progress, id, !failed(message), at) }) })
         return
