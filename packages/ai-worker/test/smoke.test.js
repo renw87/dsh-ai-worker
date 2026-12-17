@@ -399,7 +399,8 @@ test('rework (done): the issue goes back to todo, the same pod task/session is r
   await h.team.runtime.tick()
   assert.equal(h.pod._tasks.size, 1, 'same pod task reused')
   assert.equal(h.store.runsOf(id).length, 2, 'history kept')
-  assert.equal(sent.length, 1); assert.ok(sent[0].includes('打回重做') && sent[0].includes('没有处理空值'))
+  assert.ok(sent.some((m) => m.includes('打回重做') && m.includes('没有处理空值')), 'rework reason handed over')
+  assert.ok(sent.some((m) => m.includes('验收标准为准')), 'current acceptance criteria travel with the re-run')
   assert.equal((await h.call('team.listRules', {})).rules.some((r) => r.includes('没有处理空值')), true, 'lesson saved as a team rule')
 })
 

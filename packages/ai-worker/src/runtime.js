@@ -346,6 +346,12 @@ export class TaskRuntime {
       if (!last.endedAt && ['queued', 'running', 'waiting', 'paused'].includes(last.status)) return false // already live
       const out = this.pod.tasks.control(last.id, 'retry', 'ai-worker', '看板任务再次执行')
       if (!out || out.ok === false) return false
+      // always hand the bot the CURRENT acceptance criteria of the kanban issue: dsh-bot keeps the
+      // original ones on its task, so an edited criteria list must travel with the re-run
+      try {
+        const criteria = (issue.acceptanceCriteria || []).map((c) => '- ' + c).join('\n')
+        this.pod.tasks.sendToTask(last, '[继续执行 · ' + issue.id + '] 本次执行以下面的验收标准为准（看板当前版本）：\n' + (criteria || '- 按任务说明完成并提交报告') + '\n验证以构建/测试等可自动判定的方式为准；附加验证无法执行时写入「未验证项」并正常交付。', { kind: 'user' })
+      } catch (e) { /* best effort */ }
       // tell the bot (in its own session) why it is being asked to redo the work
       if (rework) {
         try { this.pod.tasks.sendToTask(last, '[打回重做 · ' + issue.id + '] 上次交付不符合要求，请在原上下文基础上修正，不要从头重做。\n上次的问题：' + rework.reason + (rework.reportUri ? '\n上次报告：' + rework.reportUri : '') + (rework.principle ? '\n参考原则：' + (principleByKey(rework.principle)?.fix || rework.principle) : ''), { kind: 'user' }) } catch (e) { /* best effort */ }
