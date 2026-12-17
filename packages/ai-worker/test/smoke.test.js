@@ -423,3 +423,25 @@ test('confirming a plan creates a project group with the participating bots and 
   const d = await h.call('team.getTaskDetail', { workspaceId: WS.id, issueId: child.issueId || child.id })
   assert.equal(d.projectRoomId, room.roomId)
 })
+
+test('comments on an issue reach the bot: clarify answers and user notes appear in the planning and task briefs', async () => {
+  const h = await boot()
+  const id = await makeIssue(h)
+  const board = h.routes.find((r) => r.path === '/dsh-task-board').handler
+  const callBoard = async (method, args) => { let out; const res = { setHeader() {}, writeHead() {}, end: (b) => { out = JSON.parse(b) } }; const req = Readable.from([Buffer.from(JSON.stringify({ method, args }))]); req.method = 'POST'; await board(req, res); return out }
+  await callBoard('kanban.addComment', { workspaceId: WS.id, id, text: '导出格式用 CSV，不要 Excel' })
+  const issue = await h.kanban.getIssue(WS.id, id)
+  const { commentsBlock } = await import('../src/plan.js')
+  const block = commentsBlock(issue).join('\n')
+  assert.ok(block.includes('导出格式用 CSV'), 'user comment is in the brief block')
+  assert.ok(!block.includes('已交给'), 'system status lines are not noise in the brief')
+})
+
+test('submitting a requirement from the workbench creates a kanban requirement (plan → gate → confirm → room), not just a lead message', async () => {
+  const h = await boot()
+  const out = await h.call('team.submitRequirement', { workspaceId: WS.id, title: '订单导出', description: '导出订单为 CSV' })
+  assert.ok(out.ok && out.issueId, out.message)
+  const issue = await h.kanban.getIssue(WS.id, out.issueId)
+  assert.equal(issue.taskType, 'requirement')
+  assert.equal(h.pod._posted.filter((m) => m.body.includes('订单导出')).length, 0, 'no lead-room chatter; the board drives it')
+})

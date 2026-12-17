@@ -80,7 +80,7 @@ export const ACTIVE_RUN_STATUSES = new Set([RUN_STATUS.QUEUED, RUN_STATUS.RUNNIN
 export function emptyState() {
   return {
     version: STORE_VERSION, seq: 1,
-    runs: [], events: [], artifacts: [], plans: {}, reworks: [], rules: [],
+    runs: [], events: [], artifacts: [], plans: {}, reworks: [],
     config: { ...DEFAULT_CONFIG, botMaxConcurrency: { ...DEFAULT_CONFIG.botMaxConcurrency } },
     botRoles: JSON.parse(JSON.stringify(DEFAULT_ROLES)),
   }
@@ -97,7 +97,6 @@ export function normalizeState(parsed) {
     events: Array.isArray(parsed.events) ? parsed.events : [],
     artifacts: Array.isArray(parsed.artifacts) ? parsed.artifacts : [],
     reworks: Array.isArray(parsed.reworks) ? parsed.reworks : [],
-    rules: Array.isArray(parsed.rules) ? parsed.rules : [],
     plans: parsed.plans && typeof parsed.plans === 'object' ? parsed.plans : {},
     config: { ...base.config, ...cfg, botMaxConcurrency: { ...base.config.botMaxConcurrency, ...(cfg.botMaxConcurrency || {}) } },
     botRoles: { ...base.botRoles, ...(parsed.botRoles || {}) },

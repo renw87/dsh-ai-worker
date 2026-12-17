@@ -26023,13 +26023,15 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 				}
 				setBusy(true);
 				const out = await callWorker("submitRequirement", {
+					workspaceId: wsId,
 					title,
 					description: req
 				});
 				setBusy(false);
 				if (out.ok) {
 					setReq("");
-					setNotice("已交给 Super-Worker，它会在群组里组队推进；进度见任务看板。");
+					setNotice("已创建需求，Super-Worker 正在规划；计划生成后在工作台「需要你处理」里确认，即自动建群并拆分子任务。");
+					refresh();
 				} else setNotice(out.message || "提交失败");
 			};
 			const Card = ({ id, title, right, sub }) => /* @__PURE__ */ (0, react_jsx_runtime.jsxs)("button", {

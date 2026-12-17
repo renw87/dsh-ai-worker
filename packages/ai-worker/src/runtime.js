@@ -349,6 +349,7 @@ export class TaskRuntime {
         s.addEvent({ taskId: issue.id, runId: r.id, eventType: 'run.adopted', actorType: 'SYSTEM', payload: { podTaskId: podTask.id } })
       })
       this.log?.('ai-worker: ' + issue.id + ' 接管了已在执行的 dsh-bot 任务 ' + podTask.id)
+      void this.announce(store, issue.id, '服务已重启，已接管「' + issue.title + '」继续执行')
       // the bot session died with the previous process: let dsh-bot resume the same task
       // (same session when it can, a fresh turn otherwise) instead of leaving it stalled
       if (!this.sessionLive({ podTaskId: podTask.id }, podTask)) {
@@ -553,6 +554,7 @@ export class TaskRuntime {
       if (podTask.status === 'stopped' && !podTask.endedAt) {
         if (!run.waitingFlagged) {
           await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.WAITING_INPUT, waitingFlagged: true }); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.watchdog_stopped', actorType: 'SYSTEM', payload: { note: podTask.note || null } }) }, false)
+          void this.announce(store, run.taskId, '「' + issue.title + '」被看门狗停止：' + (podTask.note || '长时间没有汇报') + '。已保留原会话，可在 dsh-bot 中重试。')
           await this.kanban.setStatus(run.workspaceId, run.taskId, 'blocked', { by: 'system', comment: 'dsh-bot 看门狗已停止该任务（' + (podTask.note || '长时间没有汇报') + '）。已在原会话中保留现场：在 dsh-bot 的任务对话里点「重试」即从原会话继续，或在这里取消。' })
         }
         continue
@@ -721,6 +723,7 @@ export class TaskRuntime {
     } else if (status === RUN_STATUS.FAILED && isStuck(result.summary)) {
       await this.requestRetro(store, run, '卡住', stuckReason(result.summary))
       // the bot stopped on purpose at a genuine dead end (pstack "逃生口"): no blind retry
+      void this.announce(store, issue.id, '「' + issue.title + '」卡住了：' + (stuckReason(result.summary) || '未说明原因') + '。需要人工处理后重试。')
       await this.kanban.setStatus(run.workspaceId, issue.id, 'blocked', { by: 'system', comment: withRef('Bot 卡住，等待人工处理: ' + (stuckReason(result.summary) || '未说明原因')) + '；排除障碍后在 dsh-bot 中重试即可从原会话继续。' })
     } else if (status === RUN_STATUS.FAILED) {
       await this.requestRetro(store, run, '执行失败', head || outcome.error)

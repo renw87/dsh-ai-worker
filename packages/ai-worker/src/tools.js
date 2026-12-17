@@ -7,7 +7,6 @@
 import { TASK_TYPES } from './store.js'
 import { PRINCIPLES } from './principles.js'
 import { appendTeamRule } from './adapter.js'
-import { submitRequirement } from './pipeline.js'
 
 /** Default acceptance criteria per task type (used when a task does not define its own). */
 const CRITERIA = {
@@ -66,8 +65,10 @@ export function createTools({ runtime, registry, stores, kanban, pod, workspaceR
       async (a, exec) => {
         const store = await storeFor(exec, a.workspacePath)
         const noBot = needBot(); if (noBot || !store) return { ok: false, message: noBot || '无法解析工作区' }
-        const out = submitRequirement(pod, { title: a.title, description: a.description })
-        return out
+        // 统一路径：需求作为看板任务进入规划流程（门禁 → 确认 → 项目群 → 子任务）
+        const out = await kanban.createIssue(store.ws.id, { title: a.title, description: a.description, taskType: 'requirement', assigneeType: 'bot', labels: ['AI 任务'], status: 'todo', priority: 'high' })
+        if (out.ok) void runtime.tick()
+        return out.ok ? { ...out, message: '已创建需求 ' + out.issueId + '，Super-Worker 正在规划；计划生成后在任务详情中确认即可建群拆分' } : out
       }),
 
     toolDef('ai_worker_create_task', '创建单个看板任务并交给指定 Bot（或按类型自动匹配）执行。类型：design 架构师 / development 开发 / review 审核 / test 测试。',

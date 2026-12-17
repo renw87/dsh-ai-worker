@@ -3,7 +3,6 @@ import { TASK_TYPES, DEFAULT_CONFIG, DEFAULT_ROLES } from './store.js'
 import { criteriaFor } from './tools.js'
 import { PRINCIPLES } from './principles.js'
 import { appendTeamRule, listTeamRules } from './adapter.js'
-import { submitRequirement } from './pipeline.js'
 
 export function createRpc({ stores, kanban, pod, registry, runtime, workspaceRegistry, agents }) {
   function sessionCwd() {
@@ -46,7 +45,12 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       if (!registry.available()) return { ok: false, message: 'dsh-bot 不可用' }
       const title = String((args && args.title) || '').trim()
       if (!title) return { ok: false, message: '标题不能为空' }
-      return submitRequirement(pod, { title, description: String((args && args.description) || '') })
+      const store = await storeOf(args && args.workspaceId)
+      if (!store || !kanban) return { ok: false, message: '看板不可用' }
+      // 需求进入看板：规划 → 门禁 → 确认计划 → 建群拆子任务
+      const out = await kanban.createIssue(store.ws.id, { title, description: String((args && args.description) || ''), taskType: 'requirement', assigneeType: 'bot', labels: ['AI 任务'], status: 'todo', priority: 'high' })
+      if (out.ok) void runtime.tick()
+      return out.ok ? { ...out, message: '已创建需求，Super-Worker 正在规划；计划生成后在任务详情中确认即可建群拆分' } : out
     },
     'team.getWorkspaces': async () => {
       const workspaces = workspaceRegistry ? workspaceRegistry.list().map((w) => ({ id: w.id, title: w.title, path: w.path })) : []
@@ -80,7 +84,12 @@ export function createRpc({ stores, kanban, pod, registry, runtime, workspaceReg
       const type = TASK_TYPES.includes(args.type) ? args.type : 'development'
       const store2 = store
       // hand the requirement to the lead bot: it forms a team and coordinates the subtasks
-      if (args.mode === 'pipeline') return submitRequirement(pod, { title, description })
+      if (args.mode === 'pipeline') {
+        // 统一路径：需求进看板（规划 → 门禁 → 确认 → 建群拆子任务），而不是只在主 bot 对话里说一句
+        const out = await kanban.createIssue(store2.ws.id, { title, description, taskType: 'requirement', assigneeType: 'bot', labels: ['AI 任务'], status: 'todo', priority: args.priority || 'high' })
+        if (out.ok) void runtime.tick()
+        return out
+      }
       const bot = (args.assigneeBotId && registry.get(args.assigneeBotId, store2)) || registry.pickFor(type, store2)
       if (!bot && registry.available()) return { ok: false, message: '没有匹配的 Bot，请先指定 Bot 或调整角色映射' }
       const out = await kanban.createIssue(store2.ws.id, {

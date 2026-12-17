@@ -33,9 +33,9 @@ export function HomeView(props: { readonly onGoBoard: () => void }) {
     const title = (req.split('\n')[0] || '').slice(0, 40).trim()
     if (!title) { setNotice('先用一句话描述需求'); return }
     setBusy(true)
-    const out = await callWorker('submitRequirement', { title, description: req })
+    const out = await callWorker('submitRequirement', { workspaceId: wsId, title, description: req })
     setBusy(false)
-    if (out.ok) { setReq(''); setNotice('已交给 Super-Worker，它会在群组里组队推进；进度见任务看板。') } else setNotice(out.message || '提交失败')
+    if (out.ok) { setReq(''); setNotice('已创建需求，Super-Worker 正在规划；计划生成后在工作台「需要你处理」里确认，即自动建群并拆分子任务。'); void refresh() } else setNotice(out.message || '提交失败')
   }
 
   const Card = ({ id, title, right, sub }: { id: string; title: string; right?: any; sub?: string }) => (

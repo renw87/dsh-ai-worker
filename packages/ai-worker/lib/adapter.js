@@ -1,5 +1,5 @@
 import { disciplineText } from './principles.js'
-import { planBrief } from './plan.js'
+import { planBrief, commentsBlock } from './plan.js'
 import { readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 /**
@@ -208,6 +208,7 @@ export class BotExecutionAdapter {
       for (const u of upstream) lines.push('- ' + u)
     }
     lines.push('',
+      ...commentsBlock(issue),
       ...(rework ? ['打回重做（重要）：上次交付不符合要求，请在原上下文基础上修正，不要从头重做。', '上次的问题：' + rework.reason + (rework.reportUri ? '（上次报告：' + rework.reportUri + '）' : ''), ''] : []),
       ...(rework ? ['打回重做（重要）：上次交付不符合要求，请在原上下文基础上修正，不要从头重做。', '上次的问题：' + rework.reason + (rework.reportUri ? '（上次报告：' + rework.reportUri + '）' : ''), ''] : []),
       ...disciplineText(type),

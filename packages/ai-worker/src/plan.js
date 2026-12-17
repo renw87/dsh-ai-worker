@@ -10,6 +10,14 @@ export const REQUIREMENT_TYPE = 'requirement'
 const TYPES = ['design', 'development', 'review', 'test']
 
 /** The brief the lead bot receives for a requirement. */
+/** Recent human/AI comments on the issue — answers to clarify questions and corrections must reach the bot. */
+export function commentsBlock(issue) {
+  // only human notes and bot replies; automated status lines (who: system / ai-worker) are noise here
+  const cs = (issue.comments || []).filter((c) => c && c.text && (c.who === 'user' || c.who === 'bot')).slice(-6)
+  if (!cs.length) return []
+  return ['', '任务评论（含用户补充与澄清回答，优先遵循）：', ...cs.map((c) => '- [' + (c.who || '') + '] ' + String(c.text).slice(0, 400))]
+}
+
 export function planBrief({ ws, issue, rules }) {
   return [
     '你是 AI 研发团队的主 bot（规划者）。请为下面这条需求制定执行计划，不要自己动手实现。',
@@ -19,6 +27,7 @@ export function planBrief({ ws, issue, rules }) {
     '需求描述:',
     issue.description || '（无）',
     (issue.acceptanceCriteria || []).length ? '验收标准:\n' + issue.acceptanceCriteria.map((c) => '- ' + c).join('\n') : '',
+    ...commentsBlock(issue),
     rules ? '\n团队守则（必须遵守）：\n' + rules : '',
     '',
     ...disciplineText('general').filter((l) => !l.includes('STATUS: stuck')),
