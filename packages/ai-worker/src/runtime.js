@@ -159,6 +159,8 @@ export class TaskRuntime {
   /** Parents roll up: a requirement whose children are all done/canceled is done. */
   async rollUpParents(store) {
     const parents = await this.kanban.listIssues(store.ws.id, (i) => (i.taskType || 'general') === REQUIREMENT_TYPE && i.status === 'in_progress' && !i.archivedAt)
+    // self-heal: a confirmed plan without its project room (e.g. created before the room fix) gets one now
+    for (const p of parents) { const plan = store.state.plans?.[p.id]; if (plan && plan.confirmedAt && !plan.roomId) await this.ensureProjectRoom(store, p, plan) }
     for (const p of parents) {
       const children = await this.kanban.listIssues(store.ws.id, (c) => c.parentId === p.id && !c.archivedAt)
       if (children.length && children.every((c) => c.status === 'done' || c.status === 'canceled')) {
