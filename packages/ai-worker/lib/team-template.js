@@ -9,7 +9,7 @@
 import { personaLines } from './principles.js'
 
 const ROLE_TYPE = { '架构师': 'design', '开发工程师': 'development', '前端工程师': 'development', '后端工程师': 'development', '代码审核员': 'review', '测试工程师': 'test', '研发负责人': 'general', 'Super-Worker': 'general' }
-export const CARD_VERSION = 'v4'
+export const CARD_VERSION = 'v5'
 const persona = (role, title, positioning, goal, scope, method, io, done, collaborate, avoid) =>
   [
     '角色：' + role + '（' + title + '）',
@@ -135,7 +135,7 @@ export const AI_DEV_TEAM_TEMPLATE = {
         '审核结论在项目群 @ 研发负责人与作者；返工点写成作者能直接执行的句子',
         '不审自己的代码；不直接修改被审代码；不在工作区以外写文件',
       ),
-      capabilities: ['代码审核', '审查', '安全', '测试'],
+      capabilities: ['代码审核', '审查', '安全'],
       duties: '代码审核、返工点输出',
       toolProfile: 'exec',
     },

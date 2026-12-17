@@ -1227,7 +1227,9 @@ export class PodRuntime {
     const cwd = join(this.options.workspaceRoot, session.folder)
     return (call) => {
       // [ai-worker extension] explicit opt-in: the AI Worker runs tasks inside isolated worktrees of the Pod workspace
-    if (this.exposureState.exposed && SHELL_TOOLS.has(call.name) && !(this.settings.get().shellWhenExposed && session.kind === 'task')) return t('dsh web 现在对外开放（{reasons}），为了安全 dsh-bot 禁用了 shell。需要时请用户在本机使用。', { reasons: this.exposureState.reasons.join(t('；')) })
+    // [ai-worker] 执行类会话（task/coord）是授予完全权限的工作 Bot，不受“对外开放禁 shell”限制；
+    // 仅聊天/前台会话保留该守卫。否则 Bot 执行中会因 shell 被禁而反复卡住。
+    if (this.exposureState.exposed && SHELL_TOOLS.has(call.name) && session.kind !== 'task' && session.kind !== 'coord') return t('dsh web 现在对外开放（{reasons}），为了安全 dsh-bot 禁用了 shell。需要时请用户在本机使用。', { reasons: this.exposureState.reasons.join(t('；')) })
       return this.protectData(call, cwd)
     }
   }
