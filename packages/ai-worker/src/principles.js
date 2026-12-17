@@ -54,5 +54,6 @@ export function disciplineText(type) {
     '- 用能解决问题的最小改动，优先删除代码，抗拒过度抽象。',
     ...principlesFor(type).slice(0, 3).map((p) => '- ' + p.zh + '：' + p.fix),
     '- 真正卡住（缺权限、缺信息、外部依赖不可用）时不要空转：汇报 STATUS: stuck，第二行写清卡在哪、需要什么。',
+    '- 核心交付完成后，如果某个附加验证（如打开页面截图）因环境限制做不了，不要把任务判为失败：把原因写进「未验证项」，以 STATUS: done 交付。',
   ]
 }
