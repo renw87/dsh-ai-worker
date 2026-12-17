@@ -1527,7 +1527,8 @@ window.__ModuleLoader__.load({
 		            // [ai-worker extension] the selection belongs to one conversation: when the conversation
 		            // (and thus its workspace) changes, follow it; inside the same conversation a manual choice stays
 		            const sessionChanged = !!r.defaultWorkspaceId && store.sessionId !== store.selWsSession
-		            if (sessionChanged || !selWs || !r.workspaces.some(w => w.id === selWs.id)) {
+		            // an empty/transient list never clears a valid selection
+		            if ((sessionChanged || !selWs || !r.workspaces.some(w => w.id === selWs.id)) && r.workspaces.length) {
 		              const next = r.workspaces.find(w => w.id === r.defaultWorkspaceId) || r.workspaces.find(w => w.id === store.selectedWsId) || r.workspaces[0] || null
 		              store.selectedWsId = next ? next.id : null
 		              store.selWsSession = store.sessionId
@@ -2280,7 +2281,7 @@ window.__ModuleLoader__.load({
 		            el('button', { className: 'kb-btn kb-btn-ghost', disabled: !selWs, onClick: () => setShowCfg(true), title: 'AI Worker 执行设置：验收方式、并发、重试、开发门禁、返工上限' }, '⚙ 执行设置'),
 		            el('button', { className: 'kb-btn kb-btn-primary', disabled: !selWs, onClick: () => { setAddStatus('backlog'); setShowAdd(true) }, title: '新建 (C)' }, '＋ 新建需求'),
 		            // [ai-worker extension] 导出 CSV：下载当前工作区的未归档任务（宿主侧 GET dsh-task-board/export.csv）
-		            el('button', { className: 'kb-btn kb-btn-ghost', disabled: !selWs || !(state.issues || []).some(i => !i.archivedAt), title: selWs ? '导出当前工作区的未归档任务为 CSV' : '请先选择工作区', onClick: () => {
+		            el('button', { className: 'kb-btn kb-btn-ghost', disabled: !selWs || !((state && state.issues) || []).some(i => !i.archivedAt), title: selWs ? '导出当前工作区的未归档任务为 CSV' : '请先选择工作区', onClick: () => {
 		              if (!selWs) return
 		              const a = document.createElement('a')
 		              a.href = new URL('dsh-task-board/export.csv?workspaceId=' + encodeURIComponent(selWs.id), document.baseURI)
