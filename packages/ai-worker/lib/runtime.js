@@ -122,6 +122,27 @@ export class TaskRuntime {
     } catch (e) { return null }
   }
 
+  /** 验收标准（群播报用） */
+  acceptanceLines(issue) {
+    const cs = (issue && issue.acceptanceCriteria) || []
+    return cs.length ? '\n验收标准：\n' + cs.slice(0, 6).map((c) => '- ' + String(c).slice(0, 100)).join('\n') : ''
+  }
+
+  /** 交付播报：把报告里的关键部分带进群，而不只是一行标题。 */
+  async deliverToRoom(store, issue, run, result, ref) {
+    let text = String((result && result.summary) || '').trim()
+    if (text.length < 200 && ref) { const full = await this.readReportText(store, run); if (full) text = full }
+    const keep = []
+    for (const line of text.split('\n')) {
+      const l = line.trim()
+      if (!l || /^STATUS:/.test(l)) continue
+      if (/^##?\s*(验证证据|决策记录|未验证项|结论|变更|实现|测试)/.test(l)) keep.push('\n' + l)
+      else if (keep.length < 28 && (l.startsWith('-') || l.startsWith('*') || /^#{1,3} /.test(l) || l.length < 160)) keep.push(l)
+    }
+    const body = keep.join('\n').replace(/\n{3,}/g, '\n\n').slice(0, 1800)
+    void this.announce(store, issue.id, '「' + issue.title + '」已交付（' + (run.botName || 'Bot') + '）' + (result.verdict ? '，结论：' + (result.verdict === 'pass' ? '通过' : '不通过') : '') + (ref ? '\n报告：' + ref : '') + (body ? '\n' + body : ''))
+  }
+
   /** 向需求的项目群播报（子任务通过 parentId 找到所属需求）。 */
   async announce(store, issueId, text) {
     try {
@@ -560,7 +581,7 @@ export class TaskRuntime {
           s.addEvent({ taskId: issue.id, runId: run.id, eventType: 'run.started', actorType: 'BOT', actorId: bot.id, payload: { podTaskId: out.podTaskId, worktreePath: out.worktreePath, branch: out.branch } })
         })
         this.log('ai-worker: ' + issue.id + ' → ' + bot.name + ' (pod ' + out.podTaskId + ')')
-        void this.announce(store, issue.id, '「' + issue.title + '」已交给 ' + bot.name + ' 开始执行（第 ' + run.attempt + ' 次）')
+        void this.announce(store, issue.id, '「' + issue.title + '」已交给 ' + bot.name + ' 开始执行（第 ' + run.attempt + ' 次）' + this.acceptanceLines(issue))
         return true
       } catch (e) {
         this.warn?.('ai-worker: 派发失败 ' + issue.id, e)
@@ -607,7 +628,7 @@ export class TaskRuntime {
       if (podTask.status === 'stopped' && !podTask.endedAt) {
         if (!run.waitingFlagged) {
           await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.WAITING_INPUT, waitingFlagged: true }); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.watchdog_stopped', actorType: 'SYSTEM', payload: { note: podTask.note || null } }) }, false)
-          void this.announce(store, run.taskId, '「' + issue.title + '」被看门狗停止：' + (podTask.note || '长时间没有汇报') + '。已保留原会话，可在 dsh-bot 中重试。')
+          if (podTask.note) void this.announce(store, run.taskId, '「' + issue.title + '」被看门狗停止：' + (podTask.note || '长时间没有汇报') + '。已保留原会话，可在 dsh-bot 中重试。')
           await this.kanban.setStatus(run.workspaceId, run.taskId, 'blocked', { by: 'system', comment: 'dsh-bot 看门狗已停止该任务（' + (podTask.note || '长时间没有汇报') + '）。已在原会话中保留现场：在 dsh-bot 的任务对话里点「重试」即从原会话继续，或在这里取消。' })
         }
         continue
@@ -641,6 +662,7 @@ export class TaskRuntime {
       // live state → mirror waiting/running on the kanban
       if (st.status === RUN_STATUS.WAITING_INPUT && !run.waitingFlagged) {
         await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.WAITING_INPUT, waitingFlagged: true }); s.addEvent({ taskId: run.taskId, runId: run.id, eventType: 'run.waiting_input', actorType: 'SYSTEM', payload: { podStatus: podTask.status } }) })
+        void this.announce(store, run.taskId, '「' + issue.title + '」的 ' + (run.botName || 'Bot') + ' 有问题需要你回答：\n' + (podTask.note || '（见任务会话）') + '\n→ 在任务会话里回答，或在工作台对该任务纠偏。')
         await this.kanban.setStatus(run.workspaceId, run.taskId, 'blocked', { by: 'system', comment: 'Bot 正在等待你的输入或被暂停：请在 dsh-bot 的任务对话中回答或继续；恢复后会自动回到执行中' })
       } else if (st.status === RUN_STATUS.RUNNING && run.waitingFlagged) {
         await store.mutate((s) => { s.updateRun(run.id, { status: RUN_STATUS.RUNNING, waitingFlagged: false }) })
@@ -721,7 +743,7 @@ export class TaskRuntime {
     const ref = (await store.artifactsOf(issue.id)).at(-1)?.uri
     const withRef = (t) => t + (ref ? '（详见 ' + ref + '）' : '')
     // 项目群播报：交付 / 失败 / 受阻
-    if (status === RUN_STATUS.SUCCEEDED) void this.announce(store, issue.id, '「' + issue.title + '」已交付（' + (run.botName || 'Bot') + '）：' + (head || '完成') + (ref ? '\n报告：' + ref : ''))
+    if (status === RUN_STATUS.SUCCEEDED) void this.deliverToRoom(store, issue, run, result, ref)
     else void this.announce(store, issue.id, '「' + issue.title + '」' + (status === RUN_STATUS.FAILED ? '执行失败' : '已停止') + '：' + (outcome.error || head || '见执行记录'))
     let ref2 = null
     const withRef2 = (t) => t + (ref2 ? '（验收报告 ' + ref2 + '）' : '')
