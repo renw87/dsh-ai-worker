@@ -304,6 +304,17 @@ export class TaskRuntime {
     return { ok: true, message: '纠偏已送达正在执行的 Bot（原会话）' }
   }
 
+  /** 发起合并请求：验收后把任务分支推到远端并给出 PR 链接（不并 master）。 */
+  async createMergeRequest(store, issue) {
+    const run = store.runsOf(issue.id).filter((r) => r.branch).at(-1)
+    if (!run || !run.branch) return { ok: false, message: '该任务没有可合并的任务分支' }
+    const out = await this.adapter.createMergeRequest(store.ws, run.branch)
+    if (!out.ok) return { ok: false, message: out.error || '推送分支失败' }
+    await this.kanban.comment(store.ws.id, issue.id, 'ai-worker', '已发起合并请求：分支 ' + out.branch + (out.url ? ' → ' + out.url : '') + '（请在 PR 里评审并决定是否合并，不自动并 master）')
+    void this.announce(store, issue.id, '「' + issue.title + '」已发起合并请求' + (out.url ? '：' + out.url : ''))
+    return { ok: true, branch: out.branch, url: out.url }
+  }
+
   /** 人工验收通过：核心交付已完成、仅附加验证无法执行时，由人直接判定完成（停止残留执行，记录说明）。 */
   async acceptManually(store, issue, note = '') {
     if (issue.status === 'done') return { ok: true, message: '已完成' }

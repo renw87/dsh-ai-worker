@@ -65,6 +65,7 @@ export function TaskDrawer({ issueId, workspaceId, onClose, onChanged }: Props) 
             {running ? <button className="pw-btn" onClick={() => { setMode('steer'); setError('') }}>纠偏</button> : null}
             {finished ? <button className="pw-btn" onClick={() => { setMode('rework'); setError('') }}>打回重做</button> : null}
             {issue?.status === 'blocked' ? <button className="pw-btn" title="核心交付已完成、仅附加验证无法执行时，由你判定完成" onClick={async () => { if (!window.confirm('人工验收通过？未完成的验证项将被视为已接受。')) return; const out = await callWorker('acceptManually', { workspaceId, issueId, note: '人工验收通过' }); setError(out.ok ? '' : out.message || '操作失败'); await refresh(); onChanged?.() }}>人工验收通过</button> : null}
+            {issue?.status === 'done' ? <button className="pw-btn" title="把任务分支推到远端并生成 PR 链接，由你在 PR 里决定是否合并（不自动并 master）" onClick={async () => { const out = await callWorker('createMergeRequest', { workspaceId, issueId }); if (out.ok && out.url) { window.open(out.url, '_blank'); setError('') } else setError(out.message || '发起合并请求失败'); await refresh(); onChanged?.() }}>发起合并请求</button> : null}
           </div>
         ) : null}
         {issue?.taskType === 'requirement' && data?.plan ? (

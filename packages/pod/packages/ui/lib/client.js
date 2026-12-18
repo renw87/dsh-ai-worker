@@ -25739,6 +25739,23 @@ button.pod-act-row:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(
 										onChanged?.();
 									},
 									children: "人工验收通过"
+								}) : null,
+								issue?.status === "done" ? /* @__PURE__ */ (0, react_jsx_runtime.jsx)("button", {
+									className: "pw-btn",
+									title: "把任务分支推到远端并生成 PR 链接，由你在 PR 里决定是否合并（不自动并 master）",
+									onClick: async () => {
+										const out = await callWorker("createMergeRequest", {
+											workspaceId,
+											issueId
+										});
+										if (out.ok && out.url) {
+											window.open(out.url, "_blank");
+											setError("");
+										} else setError(out.message || "发起合并请求失败");
+										await refresh();
+										onChanged?.();
+									},
+									children: "发起合并请求"
 								}) : null
 							]
 						}) : null,

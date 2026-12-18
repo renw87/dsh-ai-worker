@@ -173,6 +173,17 @@ export class BotExecutionAdapter {
     return run
   }
 
+  /** 发起合并请求：把任务分支推到远端并给出 PR 创建链接；不合并 master（合并由人在 PR 里决定）。 */
+  async createMergeRequest(ws, branch) {
+    if (!ws || !ws.path || !this.shell) return { ok: false, error: 'shell 不可用' }
+    const push = await this.git('-C ' + JSON.stringify(ws.path) + ' push -u origin ' + JSON.stringify(branch), ws.path, 120000)
+    if (push.exitCode !== 0) return { ok: false, error: firstLine(push.stderr.text, 300) }
+    const rem = await this.git('-C ' + JSON.stringify(ws.path) + ' remote get-url origin', ws.path)
+    const m = String(rem.stdout.text || '').trim().match(/github\.com[:/]([^/]+)\/([^/.]+)/)
+    const url = m ? 'https://github.com/' + m[1] + '/' + m[2] + '/compare/master...' + encodeURIComponent(branch) + '?expand=1' : null
+    return { ok: true, branch, url }
+  }
+
   /** Compose the brief handed to the bot (pure; exported for tests). */
   buildBrief({ ws, issue, bot, worktree, upstream = [], rules, rework = null }) {
     const type = issue.taskType || 'general'
