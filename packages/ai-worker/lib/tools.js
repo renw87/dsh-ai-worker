@@ -59,7 +59,7 @@ export function createTools({ runtime, registry, stores, kanban, pod, workspaceR
         return { ok: true, message: JSON.stringify({ bots, mapping }), issues: bots, mapping }
       }),
 
-    toolDef('ai_worker_submit_requirement', '把一个研发需求交给主 bot（Super-Worker）：它会组建 AI 研发团队（架构师/开发/审核/测试）并协调完成。用于完整的研发需求。',
+    toolDef('ai_worker_submit_requirement', '把一个研发需求交给主 bot（Super-Worker）：它会组建 AI 研发团队（全栈开发工程师/技术负责人/测试工程师）并协调完成。用于完整的研发需求。',
       { title: str('需求标题'), description: str('需求描述'), workspacePath: str('可选：工作区路径') },
       ['title', 'description'],
       async (a, exec) => {
@@ -71,7 +71,7 @@ export function createTools({ runtime, registry, stores, kanban, pod, workspaceR
         return out.ok ? { ...out, message: '已创建需求 ' + out.issueId + '，Super-Worker 正在规划；计划生成后在任务详情中确认即可建群拆分' } : out
       }),
 
-    toolDef('ai_worker_create_task', '创建单个看板任务并交给指定 Bot（或按类型自动匹配）执行。类型：design 架构师 / development 开发 / review 审核 / test 测试。',
+    toolDef('ai_worker_create_task', '创建单个看板任务并交给指定 Bot（或按类型自动匹配）执行。类型：design 技术负责人 / development 全栈开发工程师 / review 技术负责人 / test 测试工程师。',
       { title: str('标题'), description: str('说明'), type: str('任务类型'), assigneeBotId: str('可选：Bot id 或名称'), parentId: str('可选：父任务 id'), dependsOn: strList('可选：依赖的任务 id'), acceptanceCriteria: strList('可选：验收标准'), workspacePath: str('可选：工作区路径') },
       ['title', 'description'],
       async (a, exec) => {

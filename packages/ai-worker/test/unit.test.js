@@ -50,7 +50,7 @@ test('adapter brief pins the worktree, acceptance criteria and the STATUS/VERDIC
   assert.equal(worktreePathFor(ws, issue, '/home/u/Pod'), '/home/u/Pod/ai-worker/worktrees/k-1')
   assert.equal(branchFor(issue), 'at/k-1')
   const brief = adapter.buildBrief({ ws, issue, bot: { name: '审核员' }, worktree: { path: '/repo/proj-at-k-1', branch: 'at/k-9', detached: true }, upstream: ['方案 → .dsh/ai-worker-reports/k-0.md'] })
-  assert.match(brief, /代码审核员（审核员）/)
+  assert.match(brief, /技术负责人（审核员）/)
   assert.match(brief, /\/repo\/proj-at-k-1/)
   assert.match(brief, /只读审核副本/)
   assert.match(brief, /VERDICT: pass 或 VERDICT: fail/)

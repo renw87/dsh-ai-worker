@@ -14,7 +14,7 @@ import { dirname as pathDirname } from 'node:path'
 import { RUN_STATUS, ROLE_FOR_TYPE } from './store.js'
 import { runStatusFromPod, isDelivered, parseVerdict, firstLine, ARTIFACT_TYPE_FOR_TASK } from './pod-status.js'
 
-const ROLE_LABEL = { design: '架构师', development: '开发工程师', review: '代码审核员', test: '测试工程师', general: '团队成员' }
+const ROLE_LABEL = { design: '技术负责人', development: '全栈开发工程师', review: '技术负责人', test: '测试工程师', general: '团队成员' }
 
 function err(e) { return e instanceof Error ? e.message : String(e) }
 
