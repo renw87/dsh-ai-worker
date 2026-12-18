@@ -66,8 +66,8 @@ window.__ModuleLoader__.load({
 		      }, [])
 		      return offline
 		    }
-		    // [ai-worker extension] talk to the AI Worker host (纠偏 / 打回重做 / 团队规则)
-		    async function callWorker(method, args) {
+		    // [ai-worker extension] talk to the AI Worker host (纠偏 / 打回重做 / 团队规则)。独立命名，避免与下方同名函数冲突。
+		    async function callTeam(method, args) {
 		      const res = await fetch(new URL('dsh-ai-worker', document.baseURI).toString(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ method: 'team.' + method, args: args || {} }) })
 		      return res.json()
 		    }
@@ -83,14 +83,14 @@ window.__ModuleLoader__.load({
 		      const isBot = issue && issue.assigneeType === 'bot'
 		      const running = isBot && issue.status === 'in_progress' && issue.run && issue.run.status === 'running'
 		      const finished = isBot && ['done', 'blocked', 'in_review'].includes(issue.status)
-		      React.useEffect(() => { if (!open) return; setText(''); setPrinciple(''); setSaveRule(false); setError(''); callWorker('getPrinciples', {}).then((r) => setPrinciples((r && r.principles) || [])).catch(() => {}) }, [open])
+		      React.useEffect(() => { if (!open) return; setText(''); setPrinciple(''); setSaveRule(false); setError(''); callTeam('getPrinciples', {}).then((r) => setPrinciples((r && r.principles) || [])).catch(() => {}) }, [open])
 		      if (!isBot || (!running && !finished)) return null
 		      const submit = async () => {
 		        if (!text.trim()) { setError(open === 'steer' ? '请写一句具体要求' : '请说明哪里不对、期望是什么'); return }
 		        setBusy(true)
 		        const out = open === 'steer'
-		          ? await callWorker('steer', { workspaceId: wsId, issueId: issue.id, principle: principle || null, text, saveRule })
-		          : await callWorker('rework', { workspaceId: wsId, issueId: issue.id, reason: text, principle: principle || null, saveRule })
+		          ? await callTeam('steer', { workspaceId: wsId, issueId: issue.id, principle: principle || null, text, saveRule })
+		          : await callTeam('rework', { workspaceId: wsId, issueId: issue.id, reason: text, principle: principle || null, saveRule })
 		        setBusy(false)
 		        if (out && out.ok) { setOpen(null); if (onDone) onDone(out) } else setError((out && out.message) || '操作失败')
 		      }
