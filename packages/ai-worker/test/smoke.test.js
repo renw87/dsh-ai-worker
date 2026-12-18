@@ -183,7 +183,7 @@ test('the lead bot is never the executor when a role bot matches the task type',
   const id = await makeIssue(h, { assigneeBotId: 'lead', type: 'test' })
   await h.team.runtime.tick()
   const run = h.store.runsOf(id)[0]
-  assert.equal(run.botId, 'tst', 'test task goes to the tester, not to Super-Worker')
+  assert.equal(run.botId, 'dev', 'test task folds into self-test -> developer, never the lead')
 })
 
 test('failures retry with back-off up to maxAttempts, then block', async () => {

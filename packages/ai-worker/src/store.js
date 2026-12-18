@@ -69,7 +69,7 @@ export const DEFAULT_ROLES = Object.freeze({
 })
 
 export const TASK_TYPES = ['general', 'design', 'development', 'review', 'test', 'requirement']
-export const ROLE_FOR_TYPE = Object.freeze({ general: 'developer', design: 'architect', development: 'developer', review: 'reviewer', test: 'tester', requirement: 'lead' })
+export const ROLE_FOR_TYPE = Object.freeze({ general: 'developer', design: 'architect', development: 'developer', review: 'reviewer', test: 'developer', requirement: 'lead' })
 
 export const RUN_STATUS = Object.freeze({
   QUEUED: 'QUEUED', RUNNING: 'RUNNING', WAITING_INPUT: 'WAITING_INPUT', WAITING_APPROVAL: 'WAITING_APPROVAL',
