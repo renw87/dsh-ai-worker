@@ -213,8 +213,12 @@ export class TaskRuntime {
   async requestRetro(store, run, kind, detail) {
     if (!this.pod || !this.pod.rooms || run.retroRequested) return
     try {
-      const room = this.pod.rooms.ensureLeadRoom()
-      if (!room) return
+      // 复盘请求发到该需求的项目群（没有项目群则跳过），不再堆进主管的主对话
+      const plans = store.state.plans || {}
+      let roomId = plans[run.taskId]?.roomId
+      if (!roomId) { for (const p of Object.values(plans)) { if ((p.children || []).some((c) => c.issueId === run.taskId || c.id === run.taskId)) { roomId = p.roomId; break } } }
+      if (!roomId) return
+      const room = { id: roomId }
       const issue = await this.kanban.getIssue(run.workspaceId, run.taskId)
       this.pod.rooms.post(room.id, { author: 'owner', kind: 'text', data: { source: 'ai-worker', title: '复盘' }, body: [
         '【复盘请求 · ' + kind + '】请复盘下面这次任务执行，并把教训固化下来：',
